@@ -182,6 +182,18 @@ unimodal_limits_var_max <- function(y, top, p) {
     top * (top + 1) * p / 3
 }
 
+# Internal: the position of the mean on 0, ..., top, or without a mean, the
+# position at which the variance ceiling given the counts at the limits is
+# largest. The ceiling depends on the mean through the distance `far` to the
+# farther limit, as a quadratic with its peak at (4 top - 3) / 6, which lies
+# at or above the midpoint top / 2 from top = 3 on.
+limits_position <- function(mean, lower, top) {
+  if (is.null(mean)) {
+    return(max((4 * top - 3) / 6, top / 2))
+  }
+  mean - lower
+}
+
 # Internal: the validation shared by the two functions on the counts at the
 # scale limits.
 check_limits_design <- function(
@@ -201,15 +213,15 @@ check_limits_design <- function(
     min = 2,
     call = call
   )
-  if (!is.numeric(mean)) {
-    cli::cli_abort("{.arg mean} must be numeric", call = call)
+  if (!is.null(mean) && !is.numeric(mean)) {
+    cli::cli_abort("{.arg mean} must be numeric or NULL", call = call)
   }
 }
 
 #' Maximum SD of unimodal integer data given the counts at the scale limits
 #'
-#' A ceiling on the sample SD of `n` whole numbers in `[lower, upper]` with a
-#' given mean, if neither scale limit holds more than `n_at_limit`
+#' A ceiling on the sample SD of `n` whole numbers in `[lower, upper]`, with
+#' or without a given mean, if neither scale limit holds more than `n_at_limit`
 #' observations and the frequencies of the values strictly between the limits
 #' are unimodal (they rise, or stay level, up to a mode and then fall, or stay
 #' level). Every unimodal sample satisfies this condition, whatever its
@@ -232,7 +244,13 @@ check_limits_design <- function(
 #' these counts must be whole numbers, so the ceiling is attained only for
 #' some combinations of `n`, mean and `n_at_limit`.
 #'
-#' @param mean Numeric vector, mean(s) in `[lower, upper]`.
+#' Without the mean, the ceiling is the largest one over all means. For at
+#' least four scale values, it is reached at the means
+#' `(4 * (upper - lower) - 3) / 6` from the farther limit, if `n_at_limit / n`
+#' is small enough.
+#'
+#' @param mean Numeric vector, mean(s) in `[lower, upper]`, or NULL for the
+#'   ceiling over all means.
 #' @param n Integer scalar, sample size, `n >= 2`.
 #' @param lower,upper Whole numbers, the limits of the scale, at least two
 #'   steps apart.
@@ -247,8 +265,18 @@ check_limits_design <- function(
 #' # the ceiling if neither 1 nor 5 was chosen more than three times
 #' sd_max_unimodal(mean = 3, n = 30, lower = 1, upper = 5)
 #' sd_max_unimodal_limits(mean = 3, n = 30, lower = 1, upper = 5, n_at_limit = 3)
+#'
+#' # the same without the mean
+#' sd_max_unimodal(n = 30, lower = 1, upper = 5)
+#' sd_max_unimodal_limits(n = 30, lower = 1, upper = 5, n_at_limit = 3)
 #' @export
-sd_max_unimodal_limits <- function(mean, n, lower, upper, n_at_limit) {
+sd_max_unimodal_limits <- function(
+  mean = NULL,
+  n,
+  lower,
+  upper,
+  n_at_limit
+) {
   check_limits_design(mean, n, lower, upper)
   check_scalar(n_at_limit, "n_at_limit", whole = TRUE, min = 0)
   if (n_at_limit > n) {
@@ -256,7 +284,7 @@ sd_max_unimodal_limits <- function(mean, n, lower, upper, n_at_limit) {
   }
 
   top <- upper - lower
-  y <- mean - lower
+  y <- limits_position(mean, lower, top)
   variance <- unimodal_limits_var_max(y, top, n_at_limit / n)
   out <- sd_from_ss(n * variance, n)
   out[
@@ -270,9 +298,10 @@ sd_max_unimodal_limits <- function(mean, n, lower, upper, n_at_limit) {
 #'
 #' A lower limit for the larger of the numbers of observations at `lower` and
 #' at `upper` among the samples of `n` whole numbers in `[lower, upper]` with
-#' a given mean and SD whose frequencies at the values strictly between the
-#' limits are unimodal. Every unimodal sample satisfies this condition. It is
-#' [sd_max_unimodal_limits()] solved for `n_at_limit`.
+#' a given SD, and a given mean if one is known, whose frequencies at the
+#' values strictly between the limits are unimodal. Every unimodal sample
+#' satisfies this condition. It is [sd_max_unimodal_limits()] solved for
+#' `n_at_limit`.
 #'
 #' Even an SD below the unimodal ceiling of [sd_max_unimodal()] can thus
 #' require many observations at a scale limit, more than a roughly normal
@@ -287,6 +316,8 @@ sd_max_unimodal_limits <- function(mean, n, lower, upper, n_at_limit) {
 #' result over the attainable means that round to it.
 #'
 #' @inheritParams sd_max_unimodal_limits
+#' @param mean Numeric vector, mean(s) in `[lower, upper]`, or NULL for the
+#'   lower limit that holds at every mean.
 #' @param sd Numeric vector, sample SD(s), recycled with `mean`.
 #' @return Integer vector, the lower limit at each mean and SD (0 if the
 #'   statistics imply nothing). `NA` where no such sample exists, because the
@@ -299,15 +330,18 @@ sd_max_unimodal_limits <- function(mean, n, lower, upper, n_at_limit) {
 #' # one such sample
 #' x <- rep(1:5, c(5, 5, 9, 7, 4))
 #' c(mean(x), sd(x))
+#'
+#' # without the mean, the SD alone implies the same here
+#' limit_count_min_unimodal(sd = 1.285, n = 30, lower = 1, upper = 5)
 #' @export
-limit_count_min_unimodal <- function(mean, sd, n, lower, upper) {
+limit_count_min_unimodal <- function(mean = NULL, sd, n, lower, upper) {
   check_limits_design(mean, n, lower, upper)
   if (!is.numeric(sd) || any(sd < 0, na.rm = TRUE)) {
     cli::cli_abort("{.arg sd} must be numeric and not negative")
   }
 
   top <- upper - lower
-  y <- mean - lower
+  y <- limits_position(mean, lower, top)
   variance <- sd^2 * (n - 1) / n
   # The variance minus the ceiling at the proportion 0, divided by the
   # ceiling's growth per unit of proportion.

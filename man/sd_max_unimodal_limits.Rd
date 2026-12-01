@@ -4,10 +4,11 @@
 \alias{sd_max_unimodal_limits}
 \title{Maximum SD of unimodal integer data given the counts at the scale limits}
 \usage{
-sd_max_unimodal_limits(mean, n, lower, upper, n_at_limit)
+sd_max_unimodal_limits(mean = NULL, n, lower, upper, n_at_limit)
 }
 \arguments{
-\item{mean}{Numeric vector, mean(s) in \verb{[lower, upper]}.}
+\item{mean}{Numeric vector, mean(s) in \verb{[lower, upper]}, or NULL for the
+ceiling over all means.}
 
 \item{n}{Integer scalar, sample size, \code{n >= 2}.}
 
@@ -23,8 +24,8 @@ where no sample with this mean has at most \code{n_at_limit} observations at
 each limit, or where the mean lies outside the scale.
 }
 \description{
-A ceiling on the sample SD of \code{n} whole numbers in \verb{[lower, upper]} with a
-given mean, if neither scale limit holds more than \code{n_at_limit}
+A ceiling on the sample SD of \code{n} whole numbers in \verb{[lower, upper]}, with
+or without a given mean, if neither scale limit holds more than \code{n_at_limit}
 observations and the frequencies of the values strictly between the limits
 are unimodal (they rise, or stay level, up to a mode and then fall, or stay
 level). Every unimodal sample satisfies this condition, whatever its
@@ -47,12 +48,21 @@ count at the values from \code{lower + 1} to \code{upper - 2}, and at least this
 count at \code{upper - 1}; below the midpoint, the mirror images. For a sample,
 these counts must be whole numbers, so the ceiling is attained only for
 some combinations of \code{n}, mean and \code{n_at_limit}.
+
+Without the mean, the ceiling is the largest one over all means. For at
+least four scale values, it is reached at the means
+\code{(4 * (upper - lower) - 3) / 6} from the farther limit, if \code{n_at_limit / n}
+is small enough.
 }
 \examples{
 # 30 responses on a 1-5 scale with the mean 3: the unimodal ceiling, and
 # the ceiling if neither 1 nor 5 was chosen more than three times
 sd_max_unimodal(mean = 3, n = 30, lower = 1, upper = 5)
 sd_max_unimodal_limits(mean = 3, n = 30, lower = 1, upper = 5, n_at_limit = 3)
+
+# the same without the mean
+sd_max_unimodal(n = 30, lower = 1, upper = 5)
+sd_max_unimodal_limits(n = 30, lower = 1, upper = 5, n_at_limit = 3)
 }
 \seealso{
 \code{\link[=limit_count_min_unimodal]{limit_count_min_unimodal()}} reads the ceiling backwards.

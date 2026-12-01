@@ -4,10 +4,11 @@
 \alias{limit_count_min_unimodal}
 \title{Fewest observations at a scale limit of unimodal integer data}
 \usage{
-limit_count_min_unimodal(mean, sd, n, lower, upper)
+limit_count_min_unimodal(mean = NULL, sd, n, lower, upper)
 }
 \arguments{
-\item{mean}{Numeric vector, mean(s) in \verb{[lower, upper]}.}
+\item{mean}{Numeric vector, mean(s) in \verb{[lower, upper]}, or NULL for the
+lower limit that holds at every mean.}
 
 \item{sd}{Numeric vector, sample SD(s), recycled with \code{mean}.}
 
@@ -24,9 +25,10 @@ lower limit exceeds \code{n}, or where the mean lies outside the scale.
 \description{
 A lower limit for the larger of the numbers of observations at \code{lower} and
 at \code{upper} among the samples of \code{n} whole numbers in \verb{[lower, upper]} with
-a given mean and SD whose frequencies at the values strictly between the
-limits are unimodal. Every unimodal sample satisfies this condition. It is
-\code{\link[=sd_max_unimodal_limits]{sd_max_unimodal_limits()}} solved for \code{n_at_limit}.
+a given SD, and a given mean if one is known, whose frequencies at the
+values strictly between the limits are unimodal. Every unimodal sample
+satisfies this condition. It is \code{\link[=sd_max_unimodal_limits]{sd_max_unimodal_limits()}} solved for
+\code{n_at_limit}.
 }
 \details{
 Even an SD below the unimodal ceiling of \code{\link[=sd_max_unimodal]{sd_max_unimodal()}} can thus
@@ -49,4 +51,7 @@ limit_count_min_unimodal(mean = 3, sd = 1.285, n = 30, lower = 1, upper = 5)
 # one such sample
 x <- rep(1:5, c(5, 5, 9, 7, 4))
 c(mean(x), sd(x))
+
+# without the mean, the SD alone implies the same here
+limit_count_min_unimodal(sd = 1.285, n = 30, lower = 1, upper = 5)
 }

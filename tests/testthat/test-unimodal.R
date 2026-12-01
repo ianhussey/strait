@@ -319,3 +319,32 @@ test_that("sd_max_unimodal_limits() is attained on a long scale", {
   moved <- counts + c(rep(0, 28), 1, -1, 0)
   expect_lt(at(moved)[1], at(moved)[2] - 1e-6)
 })
+
+test_that("without the mean, the functions take the largest ceiling over all means", {
+  for (design in list(c(2, 12), c(3, 10), c(4, 9), c(6, 7))) {
+    top <- design[1]
+    n <- design[2]
+    s <- inner_unimodal_counts(top, n)
+    ceiling <- vapply(s$at_limit, \(k) {
+      sd_max_unimodal_limits(n = n, lower = 0, upper = top, n_at_limit = k)
+    }, numeric(1))
+    expect_true(all(s$sd <= ceiling + 1e-9))
+    # the largest ceiling lies (4 top - 3) / 6 from the farther limit, or at
+    # the midpoint for three scale values
+    at <- max((4 * top - 3) / 6, top / 2)
+    at_peak <- vapply(s$at_limit, \(k) {
+      sd_max_unimodal_limits(at, n, 0, top, k)
+    }, numeric(1))
+    expect_equal(ceiling, at_peak, tolerance = 1e-12)
+    lower_limit <- limit_count_min_unimodal(sd = s$sd, n = n, lower = 0, upper = top)
+    expect_true(all(lower_limit <= limit_count_min_unimodal(s$mean, s$sd, n, 0, top)))
+  }
+  # the example of 30 responses on a 1-5 scale, without the mean
+  expect_identical(
+    limit_count_min_unimodal(sd = 1.285, n = 30, lower = 1, upper = 5),
+    5L
+  )
+  s <- inner_unimodal_counts(4, 30)
+  keep <- apply(s$counts, 1, is_unimodal_counts) & s$sd >= 1.285
+  expect_identical(min(s$at_limit[keep]), 5)
+})

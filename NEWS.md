@@ -18,7 +18,8 @@
 * `sd_max_unimodal_limits()` lowers the unimodal ceiling further, given the
   larger of the numbers of observations at the two scale limits: the fewer
   observations at the limits, the smaller the SD. It needs unimodal
-  frequencies only at the values strictly between the limits.
+  frequencies only at the values strictly between the limits, and works
+  with or without the mean.
   `limit_count_min_unimodal()` reads it backwards: from a reported mean and
   SD, a lower limit for the number of observations at the fuller limit of a
   unimodal sample. An SD below the unimodal ceiling can thereby still imply
