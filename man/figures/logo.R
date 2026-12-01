@@ -19,6 +19,7 @@
 # Run from the package root: Rscript man/figures/logo.R
 pkgload::load_all(quiet = TRUE)
 out <- "man/figures/logo.png"
+out_large <- "man/figures/logo-large.png"
 
 navy <- "#173d63"
 border <- "#0d2740"
@@ -147,6 +148,9 @@ svg <- c(
   "</svg>"
 )
 
+# out is at the size of usethis::use_logo() and ships with the package;
+# out_large is for print, and .Rbuildignore keeps it out
 svg_path <- tempfile(fileext = ".svg")
 writeLines(svg, svg_path)
-rsvg::rsvg_png(svg_path, out, width = 520)
+rsvg::rsvg_png(svg_path, out, width = 240)
+rsvg::rsvg_png(svg_path, out_large, width = 1040)

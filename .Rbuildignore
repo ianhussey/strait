@@ -13,3 +13,5 @@
 ^paper$
 ^app$
 ^dev$
+^man/figures/logo\.R$
+^man/figures/logo-large\.png$
