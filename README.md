@@ -1,6 +1,4 @@
-<img src="man/figures/logo.png" width="30%" alt="strait logo" />
-
-# strait: Bounds checks for reported summary statistics 
+# strait: Bounds checks for reported summary statistics <img src="man/figures/logo.png" align="right" height="139" alt="" />
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/ianhussey/strait/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ianhussey/strait/actions/workflows/R-CMD-check.yaml)
