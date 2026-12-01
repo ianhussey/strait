@@ -205,3 +205,117 @@ test_that("sd_region_data() takes shape = 'unimodal' for the integer rule only",
     "only for"
   )
 })
+
+# Every vector of counts of n observations on the positions 0, ..., top, one
+# per row (stars and bars), with its mean, sample SD, and the larger count at
+# the two limits. Kept are the vectors whose counts strictly between the
+# limits are unimodal, the condition of the ceiling given the counts at the
+# limits.
+inner_unimodal_counts <- function(top, n) {
+  bars <- utils::combn(n + top, top)
+  counts <- t(diff(rbind(0, bars, n + top + 1)) - 1)
+  inner <- apply(counts[, 2:top, drop = FALSE], 1, is_unimodal_counts)
+  counts <- counts[inner, , drop = FALSE]
+  pos <- 0:top
+  mean <- drop(counts %*% pos) / n
+  ss <- drop(counts %*% pos^2) - n * mean^2
+  list(
+    counts = counts,
+    mean = mean,
+    sd = sqrt(pmax(ss, 0) / (n - 1)),
+    at_limit = pmax(counts[, 1], counts[, top + 1])
+  )
+}
+
+# The distributions named as attaining the ceiling: equal counts at the
+# limits, a common count at 1, ..., top - 2, and at least this count at
+# top - 1, or the mirror image.
+attains_limits_ceiling <- function(counts) {
+  top <- length(counts) - 1
+  form <- \(c) {
+    c[1] == c[top + 1] &&
+      length(unique(c[seq_len(top - 2) + 1])) <= 1 &&
+      c[2] <= c[top]
+  }
+  form(counts) || form(rev(counts))
+}
+
+test_that("sd_max_unimodal_limits() is a ceiling, attained by the stated counts", {
+  for (design in list(c(2, 12), c(3, 10), c(4, 9), c(5, 9), c(6, 7), c(8, 6))) {
+    top <- design[1]
+    n <- design[2]
+    s <- inner_unimodal_counts(top, n)
+    ceiling <- vapply(seq_along(s$mean), \(i) {
+      sd_max_unimodal_limits(s$mean[i], n, 0, top, s$at_limit[i])
+    }, numeric(1))
+    expect_true(all(s$sd <= ceiling + 1e-9))
+    # compared as variances, since the square root magnifies rounding errors
+    # near 0
+    at_ceiling <- abs(s$sd^2 - ceiling^2) < 1e-9
+    named <- apply(s$counts, 1, attains_limits_ceiling)
+    expect_identical(at_ceiling, named)
+    expect_gt(sum(at_ceiling), 0)
+  }
+})
+
+test_that("limit_count_min_unimodal() never exceeds the count of a sample", {
+  for (design in list(c(2, 12), c(4, 9), c(5, 9), c(6, 7))) {
+    top <- design[1]
+    n <- design[2]
+    s <- inner_unimodal_counts(top, n)
+    lower_limit <- limit_count_min_unimodal(s$mean, s$sd, n, 0, top)
+    expect_true(all(lower_limit <= s$at_limit))
+    # it is the smallest n_at_limit whose ceiling admits the sample's SD
+    # (with one observation fewer, the ceiling is lower, or no sample with
+    # this mean exists)
+    above <- mapply(\(mean, sd, k) {
+      if (k == 0) {
+        return(TRUE)
+      }
+      fewer <- sd_max_unimodal_limits(mean, n, 0, top, k - 1)
+      is.na(fewer) || sd > fewer + 1e-9
+    }, s$mean, s$sd, lower_limit)
+    expect_true(all(above))
+  }
+})
+
+test_that("limit_count_min_unimodal() reproduces the example of 30 responses", {
+  # mean 3 and SD reported as 1.29 on a 1-5 scale
+  expect_identical(
+    limit_count_min_unimodal(mean = 3, sd = 1.285, n = 30, lower = 1, upper = 5),
+    5L
+  )
+  # the fewest observations at a limit among all unimodal samples with these
+  # statistics is also five
+  s <- inner_unimodal_counts(4, 30)
+  unimodal <- apply(s$counts, 1, is_unimodal_counts)
+  keep <- unimodal & abs(s$mean - 2) < 1e-9 & s$sd >= 1.285
+  expect_identical(min(s$at_limit[keep]), 5)
+})
+
+test_that("the functions on the counts at the limits return NA where nothing fits", {
+  # with no 5 at all, the mean of 1-5 data is at most 4
+  expect_true(is.na(sd_max_unimodal_limits(4.9, 10, 1, 5, n_at_limit = 0)))
+  expect_false(is.na(sd_max_unimodal_limits(4, 10, 1, 5, n_at_limit = 0)))
+  expect_true(is.na(sd_max_unimodal_limits(5.5, 10, 1, 5, n_at_limit = 2)))
+  # an SD that needs more than n observations at a limit
+  expect_true(is.na(limit_count_min_unimodal(3, 3, 10, 1, 5)))
+  expect_identical(limit_count_min_unimodal(3, 0.5, 10, 1, 5), 0L)
+  expect_error(sd_max_unimodal_limits(1.5, 10, 1, 2, 3), "upper - lower")
+  expect_error(sd_max_unimodal_limits(3, 10, 1, 5, 11), "at most")
+})
+
+test_that("sd_max_unimodal_limits() is attained on a long scale", {
+  # 0-30, n = 100: two observations at each limit, three at each of 1-28 and
+  # the remaining twelve at 29 attain the ceiling, and so does the mirror
+  # image; one observation moved from 29 to 28 falls below it
+  counts <- c(2, rep(3, 28), 12, 2)
+  at <- \(counts) {
+    x <- rep(0:30, counts)
+    c(sd(x), sd_max_unimodal_limits(mean(x), 100, 0, 30, max(counts[c(1, 31)])))
+  }
+  expect_equal(at(counts)[1], at(counts)[2], tolerance = 1e-12)
+  expect_equal(at(rev(counts))[1], at(rev(counts))[2], tolerance = 1e-12)
+  moved <- counts + c(rep(0, 28), 1, -1, 0)
+  expect_lt(at(moved)[1], at(moved)[2] - 1e-6)
+})

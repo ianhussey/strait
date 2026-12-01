@@ -15,6 +15,15 @@
 * `sd_max_unimodal()` is the corresponding primitive, at given means or over
   all means.
 
+* `sd_max_unimodal_limits()` lowers the unimodal ceiling further, given the
+  larger of the numbers of observations at the two scale limits: the fewer
+  observations at the limits, the smaller the SD. It needs unimodal
+  frequencies only at the values strictly between the limits.
+  `limit_count_min_unimodal()` reads it backwards: from a reported mean and
+  SD, a lower limit for the number of observations at the fuller limit of a
+  unimodal sample. An SD below the unimodal ceiling can thereby still imply
+  more answers at a scale limit than a roughly normal shape allows.
+
 * `brimmer_map()` passes `shape` on to `brimmer()`.
 
 * `umbrella_data()` takes `shape`. Under `"unimodal"` its grid still runs to

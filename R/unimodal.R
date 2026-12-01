@@ -163,3 +163,157 @@ sd_max_unimodal <- function(mean = NULL, n, lower, upper) {
   out[whole] <- sd_from_ss(pmax(table[y + 1] - y^2 / n, 0), n)
   out
 }
+
+# Internal: the largest population variance of a distribution on the
+# positions 0, ..., top with the mean position y, if its proportions at the
+# positions strictly between the limits are unimodal and neither limit holds
+# more than the proportion p. It lies below the unimodal bound given the mean,
+# (4 top - 1) far / 3 - far^2 - top (top - 1) / 3, by
+# 2 far / 3 - top (top + 1) p / 3, where far is the distance from the mean to
+# the farther limit. A negative value means that no such distribution has
+# this mean.
+unimodal_limits_var_max <- function(y, top, p) {
+  far <- pmax(y, top - y)
+  (4 * top - 3) *
+    far /
+    3 -
+    far^2 -
+    top * (top - 1) / 3 +
+    top * (top + 1) * p / 3
+}
+
+# Internal: the validation shared by the two functions on the counts at the
+# scale limits.
+check_limits_design <- function(
+  mean,
+  n,
+  lower,
+  upper,
+  call = rlang::caller_env()
+) {
+  check_scalar(n, "n", whole = TRUE, min = 2, call = call)
+  check_scalar(lower, "lower", call = call)
+  check_scalar(upper, "upper", call = call)
+  check_scalar(
+    upper - lower,
+    "upper - lower",
+    whole = TRUE,
+    min = 2,
+    call = call
+  )
+  if (!is.numeric(mean)) {
+    cli::cli_abort("{.arg mean} must be numeric", call = call)
+  }
+}
+
+#' Maximum SD of unimodal integer data given the counts at the scale limits
+#'
+#' A ceiling on the sample SD of `n` whole numbers in `[lower, upper]` with a
+#' given mean, if neither scale limit holds more than `n_at_limit`
+#' observations and the frequencies of the values strictly between the limits
+#' are unimodal (they rise, or stay level, up to a mode and then fall, or stay
+#' level). Every unimodal sample satisfies this condition, whatever its
+#' frequencies at the limits.
+#'
+#' The flat distribution puts `1 / (upper - lower + 1)` of the observations on
+#' each limit, and it has the largest SD of any unimodal distribution with
+#' the mean at the midpoint. Data with a clear peak inside the scale have
+#' fewer observations at the limits, and the ceiling falls with
+#' `n_at_limit`. For unimodal samples, the smaller of this ceiling and that
+#' of [sd_max_unimodal()] applies. If `n_at_limit / n` is below
+#' `1 / (upper - lower + 1)`, this ceiling is the smaller one in large
+#' samples, at every mean.
+#'
+#' The ceiling is a bound on the population variance, multiplied by
+#' `n / (n - 1)`. For a mean at or above the midpoint, the distributions that
+#' attain it are those with `n_at_limit` observations at each limit, a common
+#' count at the values from `lower + 1` to `upper - 2`, and at least this
+#' count at `upper - 1`; below the midpoint, the mirror images. For a sample,
+#' these counts must be whole numbers, so the ceiling is attained only for
+#' some combinations of `n`, mean and `n_at_limit`.
+#'
+#' @param mean Numeric vector, mean(s) in `[lower, upper]`.
+#' @param n Integer scalar, sample size, `n >= 2`.
+#' @param lower,upper Whole numbers, the limits of the scale, at least two
+#'   steps apart.
+#' @param n_at_limit Whole number from 0 to `n`, the larger of the numbers of
+#'   observations at `lower` and at `upper`, or an upper limit for it.
+#' @return Numeric vector, the ceiling on the sample SD at each mean. `NA`
+#'   where no sample with this mean has at most `n_at_limit` observations at
+#'   each limit, or where the mean lies outside the scale.
+#' @seealso [limit_count_min_unimodal()] reads the ceiling backwards.
+#' @examples
+#' # 30 responses on a 1-5 scale with the mean 3: the unimodal ceiling, and
+#' # the ceiling if neither 1 nor 5 was chosen more than three times
+#' sd_max_unimodal(mean = 3, n = 30, lower = 1, upper = 5)
+#' sd_max_unimodal_limits(mean = 3, n = 30, lower = 1, upper = 5, n_at_limit = 3)
+#' @export
+sd_max_unimodal_limits <- function(mean, n, lower, upper, n_at_limit) {
+  check_limits_design(mean, n, lower, upper)
+  check_scalar(n_at_limit, "n_at_limit", whole = TRUE, min = 0)
+  if (n_at_limit > n) {
+    cli::cli_abort("{.arg n_at_limit} must be at most {.arg n}")
+  }
+
+  top <- upper - lower
+  y <- mean - lower
+  variance <- unimodal_limits_var_max(y, top, n_at_limit / n)
+  out <- sd_from_ss(n * variance, n)
+  out[
+    is.na(y) | y < -TOLERANCE | y > top + TOLERANCE | variance < -TOLERANCE
+  ] <-
+    NA_real_
+  out
+}
+
+#' Fewest observations at a scale limit of unimodal integer data
+#'
+#' A lower limit for the larger of the numbers of observations at `lower` and
+#' at `upper` among the samples of `n` whole numbers in `[lower, upper]` with
+#' a given mean and SD whose frequencies at the values strictly between the
+#' limits are unimodal. Every unimodal sample satisfies this condition. It is
+#' [sd_max_unimodal_limits()] solved for `n_at_limit`.
+#'
+#' Even an SD below the unimodal ceiling of [sd_max_unimodal()] can thus
+#' require many observations at a scale limit, more than a roughly normal
+#' shape suggests. The result is a lower limit; the fewest observations that
+#' a unimodal sample with these statistics actually has at a limit can be
+#' larger.
+#'
+#' The function takes the mean and SD as exact values. For a rounded SD,
+#' pass the smallest value that rounds to it (1.285 for a reported 1.29),
+#' since the result grows with the SD. The result does not change
+#' monotonically with the mean, so for a rounded mean take the smallest
+#' result over the attainable means that round to it.
+#'
+#' @inheritParams sd_max_unimodal_limits
+#' @param sd Numeric vector, sample SD(s), recycled with `mean`.
+#' @return Integer vector, the lower limit at each mean and SD (0 if the
+#'   statistics imply nothing). `NA` where no such sample exists, because the
+#'   lower limit exceeds `n`, or where the mean lies outside the scale.
+#' @examples
+#' # 30 responses on a 1-5 scale with the mean 3 and the SD reported as 1.29:
+#' # every unimodal sample has at least five 1s or at least five 5s
+#' limit_count_min_unimodal(mean = 3, sd = 1.285, n = 30, lower = 1, upper = 5)
+#'
+#' # one such sample
+#' x <- rep(1:5, c(5, 5, 9, 7, 4))
+#' c(mean(x), sd(x))
+#' @export
+limit_count_min_unimodal <- function(mean, sd, n, lower, upper) {
+  check_limits_design(mean, n, lower, upper)
+  if (!is.numeric(sd) || any(sd < 0, na.rm = TRUE)) {
+    cli::cli_abort("{.arg sd} must be numeric and not negative")
+  }
+
+  top <- upper - lower
+  y <- mean - lower
+  variance <- sd^2 * (n - 1) / n
+  # The variance minus the ceiling at the proportion 0, divided by the
+  # ceiling's growth per unit of proportion.
+  share <- (variance - unimodal_limits_var_max(y, top, 0)) /
+    (top * (top + 1) / 3)
+  out <- as.integer(pmax(ceiling(n * share - TOLERANCE), 0))
+  out[is.na(y) | y < -TOLERANCE | y > top + TOLERANCE | out > n] <- NA_integer_
+  out
+}
