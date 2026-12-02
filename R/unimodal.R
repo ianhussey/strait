@@ -351,3 +351,203 @@ limit_count_min_unimodal <- function(mean = NULL, sd, n, lower, upper) {
   out[is.na(y) | y < -TOLERANCE | y > top + TOLERANCE | out > n] <- NA_integer_
   out
 }
+
+# Internal: the largest population variance of a unimodal distribution on
+# the positions 0, ..., top with the mean position y, whose largest
+# proportion lies strictly between the limits and exceeds the larger
+# proportion at a limit by rho. For a peak at the position j, the variance is
+# at most
+#   top (top + 2) / 12 - t^2 + min(((2j + 1 - top) t - j (top + 1 - j) rho) / 3,
+#                                  ((2j - 1 - top) t - (top - j)(j + 1) rho) / 3)
+# with t = y - top / 2, a distribution with a flat part, a block from the
+# fuller limit to j and a spike of height rho at j attains it, and the peak
+# can lie at j only if j (1 + rho) <= 2 y and (top - j)(1 + rho) <= 2 (top - y).
+# The maximum over these j is sharp; NA where no j qualifies, so that no such
+# distribution has this mean.
+unimodal_peak_var_max <- function(y, top, rho) {
+  if (length(y) == 0) {
+    return(numeric(0))
+  }
+  t <- y - top / 2
+  by_peak <- vapply(
+    seq_len(top - 1),
+    \(j) {
+      bound <- top *
+        (top + 2) /
+        12 -
+        t^2 +
+        pmin(
+          ((2 * j + 1 - top) * t - j * (top + 1 - j) * rho) / 3,
+          ((2 * j - 1 - top) * t - (top - j) * (j + 1) * rho) / 3
+        )
+      possible <- j * (1 + rho) <= 2 * y + TOLERANCE &
+        (top - j) * (1 + rho) <= 2 * (top - y) + TOLERANCE
+      ifelse(possible, bound, -Inf)
+    },
+    numeric(length(y))
+  )
+  by_peak <- matrix(by_peak, nrow = length(y))
+  out <- apply(by_peak, 1, max)
+  out[!is.finite(out)] <- NA_real_
+  out
+}
+
+# Internal: the ceiling on the population variance given the height of the
+# peak, at the given mean positions, or without a mean, the largest one over
+# all means that a sample of n observations can have.
+peak_var_ceiling <- function(y, top, n, rho) {
+  if (is.null(y)) {
+    variance <- unimodal_peak_var_max((0:(n * top)) / n, top, rho)
+    if (all(is.na(variance))) {
+      return(NA_real_)
+    }
+    return(max(variance, na.rm = TRUE))
+  }
+  out <- rep(NA_real_, length(y))
+  inside <- !is.na(y) & y > -TOLERANCE & y < top + TOLERANCE
+  out[inside] <- unimodal_peak_var_max(y[inside], top, rho)
+  out
+}
+
+#' Maximum SD of unimodal integer data given the height of the peak
+#'
+#' A sharp ceiling on the sample SD of `n` whole numbers in `[lower, upper]`
+#' with a unimodal frequency distribution, with or without a given mean, if
+#' the largest count lies at a value strictly between the limits and exceeds
+#' the larger of the counts at `lower` and at `upper` by `peak_height`. The
+#' height of the peak is 0 for flat data and large for data with a clear peak
+#' in the middle of the scale.
+#'
+#' The unimodal ceiling of [sd_max_unimodal()] is attained by flat data, or
+#' flat data with additional observations at one limit. A large SD therefore
+#' leaves little room for a peak. This ceiling falls as `peak_height` grows,
+#' so it also holds if `peak_height` is only a lower limit for the height.
+#'
+#' The ceiling is a bound on the population variance, multiplied by
+#' `n / (n - 1)`. For each possible position of the peak, a distribution made
+#' of a flat part, a block of equal counts from the fuller limit to the peak,
+#' and the peak itself attains it; the ceiling is the largest of these values
+#' over the positions at which a peak of this height is possible with this
+#' mean. For a sample, the counts must be whole numbers, so the ceiling is
+#' attained only for some combinations of `n`, mean and `peak_height`.
+#' Without the mean, it is the largest ceiling over the means that a sample of
+#' `n` observations can have.
+#'
+#' @inheritParams sd_max_unimodal_limits
+#' @param peak_height Whole number from 0 to `n`, the largest count minus the
+#'   larger of the counts at `lower` and at `upper`, or a lower limit for it.
+#' @return Numeric vector, the ceiling on the sample SD at each mean. `NA`
+#'   where no unimodal sample with this mean has a peak of this height
+#'   strictly between the limits, or where the mean lies outside the scale.
+#' @seealso [peak_height_max_unimodal()] reads the ceiling backwards.
+#' @examples
+#' # 30 responses on a 1-5 scale with the mean 3: the unimodal ceiling, and
+#' # the ceiling if the most frequent answer, inside the scale, was chosen six
+#' # times more often than 1 or 5, whichever was chosen more often
+#' sd_max_unimodal(mean = 3, n = 30, lower = 1, upper = 5)
+#' sd_max_unimodal_peak(mean = 3, n = 30, lower = 1, upper = 5, peak_height = 6)
+#'
+#' # the same without the mean
+#' sd_max_unimodal_peak(n = 30, lower = 1, upper = 5, peak_height = 6)
+#' @export
+sd_max_unimodal_peak <- function(
+  mean = NULL,
+  n,
+  lower,
+  upper,
+  peak_height
+) {
+  check_limits_design(mean, n, lower, upper)
+  check_scalar(peak_height, "peak_height", whole = TRUE, min = 0)
+  if (peak_height > n) {
+    cli::cli_abort("{.arg peak_height} must be at most {.arg n}")
+  }
+
+  top <- upper - lower
+  y <- if (is.null(mean)) NULL else mean - lower
+  variance <- peak_var_ceiling(y, top, n, peak_height / n)
+  sd_from_ss(n * variance, n)
+}
+
+#' Highest peak of unimodal integer data
+#'
+#' An upper limit for the height of the peak among the samples of `n` whole
+#' numbers in `[lower, upper]` with a unimodal frequency distribution and a
+#' given SD, and a given mean if one is known. The height of the peak is the
+#' largest count minus the larger of the counts at `lower` and at `upper`. It
+#' is [sd_max_unimodal_peak()] solved for `peak_height`.
+#'
+#' Together with [limit_count_min_unimodal()], the result shows how far the
+#' sample can be from a roughly normal shape: an SD close to the unimodal
+#' ceiling of [sd_max_unimodal()] implies many answers at a limit and a low
+#' peak. The result is an upper limit; the highest peak that a unimodal
+#' sample with these statistics actually has can be lower.
+#'
+#' The function takes the mean and SD as exact values. For a rounded SD, pass
+#' the smallest value that rounds to it (1.285 for a reported 1.29), since the
+#' result falls as the SD grows. For a rounded mean, take the largest result
+#' over the attainable means that round to it.
+#'
+#' @inheritParams limit_count_min_unimodal
+#' @param mean Numeric vector, mean(s) in `[lower, upper]`, or NULL for the
+#'   upper limit that holds at every mean.
+#' @return Integer vector, the upper limit at each mean and SD. It is 0 where
+#'   no unimodal sample with these statistics has its largest count strictly
+#'   between the limits, so that the largest count of every such sample lies
+#'   at a limit. `NA` where the mean lies outside the scale. The function does
+#'   not check that a unimodal sample with these statistics exists; see
+#'   [sd_max_unimodal()].
+#' @examples
+#' # 30 responses on a 1-5 scale with the mean 3 and the SD reported as 1.29:
+#' # in every unimodal sample, the most frequent answer is chosen at most six
+#' # times more often than 1 or 5, whichever is chosen more often
+#' peak_height_max_unimodal(mean = 3, sd = 1.285, n = 30, lower = 1, upper = 5)
+#'
+#' # without the mean
+#' peak_height_max_unimodal(sd = 1.285, n = 30, lower = 1, upper = 5)
+#' @export
+peak_height_max_unimodal <- function(mean = NULL, sd, n, lower, upper) {
+  check_limits_design(mean, n, lower, upper)
+  if (!is.numeric(sd) || any(sd < 0, na.rm = TRUE)) {
+    cli::cli_abort("{.arg sd} must be numeric and not negative")
+  }
+
+  top <- upper - lower
+  variance <- sd^2 * (n - 1) / n
+  fits <- function(y, v, h) {
+    ceiling <- peak_var_ceiling(y, top, n, h / n)
+    !is.na(ceiling) && ceiling >= v - TOLERANCE
+  }
+  # The ceiling falls as the height grows, and no height fits once none
+  # does, so a binary search over 0, ..., n finds the largest height that
+  # still admits the variance.
+  highest <- function(y, v) {
+    if (!is.null(y) && (is.na(y) || y < -TOLERANCE || y > top + TOLERANCE)) {
+      return(NA_integer_)
+    }
+    if (is.na(v)) {
+      return(NA_integer_)
+    }
+    if (!fits(y, v, 0)) {
+      return(0L)
+    }
+    low <- 0
+    high <- n
+    while (low < high) {
+      mid <- ceiling((low + high) / 2)
+      if (fits(y, v, mid)) {
+        low <- mid
+      } else {
+        high <- mid - 1
+      }
+    }
+    as.integer(low)
+  }
+  if (is.null(mean)) {
+    return(vapply(variance, \(v) highest(NULL, v), integer(1)))
+  }
+  size <- max(length(mean), length(variance))
+  y <- rep_len(mean - lower, size)
+  variance <- rep_len(variance, size)
+  vapply(seq_len(size), \(i) highest(y[i], variance[i]), integer(1))
+}

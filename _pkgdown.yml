@@ -47,6 +47,8 @@ reference:
       - sd_max_unimodal
       - sd_max_unimodal_limits
       - limit_count_min_unimodal
+      - sd_max_unimodal_peak
+      - peak_height_max_unimodal
       - sd_min_integer
       - sd_min_quasi_integer
       - sd_min_one_pin

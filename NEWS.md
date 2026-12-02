@@ -25,6 +25,16 @@
   unimodal sample. An SD below the unimodal ceiling can thereby still imply
   more answers at a scale limit than a roughly normal shape allows.
 
+* `sd_max_unimodal_peak()` lowers the unimodal ceiling given the height of
+  the peak: how far the largest count, at a value strictly between the
+  limits, exceeds the larger of the counts at the two limits. The ceiling is
+  sharp in the population variance for every mean, and works with or
+  without the mean. `peak_height_max_unimodal()` reads it backwards: from a
+  reported SD, and the mean if known, an upper limit for the height of the
+  peak of a unimodal sample. An SD close to the unimodal ceiling leaves
+  little room for a peak, and above a certain value the largest count of
+  every unimodal sample lies at a limit.
+
 * `brimmer_map()` passes `shape` on to `brimmer()`.
 
 * `umbrella_data()` takes `shape`. Under `"unimodal"` its grid still runs to

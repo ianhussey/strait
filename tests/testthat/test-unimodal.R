@@ -348,3 +348,142 @@ test_that("without the mean, the functions take the largest ceiling over all mea
   keep <- apply(s$counts, 1, is_unimodal_counts) & s$sd >= 1.285
   expect_identical(min(s$at_limit[keep]), 5)
 })
+
+# Every unimodal vector of counts of n observations on the positions
+# 0, ..., top whose largest count lies strictly between the limits, with its
+# mean, sample SD and the height of its peak (the largest count minus the
+# larger count at the two limits).
+inner_peak_counts <- function(top, n) {
+  bars <- utils::combn(n + top, top)
+  counts <- t(diff(rbind(0, bars, n + top + 1)) - 1)
+  keep <- apply(counts, 1, is_unimodal_counts) &
+    apply(counts, 1, \(c) max(c[2:top]) == max(c))
+  counts <- counts[keep, , drop = FALSE]
+  pos <- 0:top
+  mean <- drop(counts %*% pos) / n
+  ss <- drop(counts %*% pos^2) - n * mean^2
+  list(
+    counts = counts,
+    mean = mean,
+    sd = sqrt(pmax(ss, 0) / (n - 1)),
+    height = apply(counts, 1, max) - pmax(counts[, 1], counts[, top + 1])
+  )
+}
+
+# The form of the samples that can attain the ceiling given the height of
+# the peak: a position j of the largest count with equal counts at all
+# positions below j and equal counts at all positions above j.
+attains_peak_form <- function(counts) {
+  top <- length(counts) - 1
+  any(vapply(
+    2:top,
+    \(j) {
+      counts[j] == max(counts) &&
+        length(unique(counts[seq_len(j - 1)])) == 1 &&
+        length(unique(counts[(j + 1):(top + 1)])) == 1
+    },
+    logical(1)
+  ))
+}
+
+test_that("sd_max_unimodal_peak() is a ceiling, attained only by the stated form", {
+  for (design in list(c(2, 12), c(3, 10), c(4, 9), c(5, 9), c(6, 7), c(8, 6))) {
+    top <- design[1]
+    n <- design[2]
+    s <- inner_peak_counts(top, n)
+    ceiling <- vapply(seq_along(s$mean), \(i) {
+      sd_max_unimodal_peak(s$mean[i], n, 0, top, s$height[i])
+    }, numeric(1))
+    expect_false(anyNA(ceiling))
+    expect_true(all(s$sd <= ceiling + 1e-9))
+    at_ceiling <- abs(s$sd^2 - ceiling^2) < 1e-9
+    expect_gt(sum(at_ceiling), 0)
+    expect_true(all(apply(s$counts[at_ceiling, , drop = FALSE], 1, attains_peak_form)))
+    # without the mean, the ceiling is at least the one at the sample's mean
+    free <- vapply(s$height, \(h) {
+      sd_max_unimodal_peak(n = n, lower = 0, upper = top, peak_height = h)
+    }, numeric(1))
+    expect_true(all(free >= ceiling - 1e-12))
+  }
+})
+
+test_that("sd_max_unimodal_peak() is sharp for proportions given by a mean and a height", {
+  # On 0-4 with the mean 2, the ceiling given the height h of the peak is
+  # 2 - 2 h / n in the population variance; on 0-6 with the mean 3, it is
+  # 4 - 10 h / (3 n) up to h / n = 1/5 and 4 - 4 h / n above. The
+  # distributions that attain it, with whole counts:
+  attained <- list(
+    # flat, a block on 0-3 and a peak of height 2 at 3
+    list(top = 4, counts = c(2, 2, 2, 4, 1)),
+    # flat and a peak of height 4 at 2
+    list(top = 4, counts = c(1, 1, 5, 1, 1)),
+    # flat, a block on 0-5 and a peak of height 3 at 5
+    list(top = 6, counts = c(3, 3, 3, 3, 3, 6, 1)),
+    # flat, a block on 0-4 and a peak of height 5 at 4
+    list(top = 6, counts = c(2, 2, 2, 2, 7, 1, 1))
+  )
+  for (case in attained) {
+    counts <- case$counts
+    n <- sum(counts)
+    x <- rep(0:case$top, counts)
+    height <- max(counts) - max(counts[c(1, case$top + 1)])
+    expect_equal(mean(x), case$top / 2)
+    expect_equal(
+      sd(x),
+      sd_max_unimodal_peak(mean(x), n, 0, case$top, height),
+      tolerance = 1e-12
+    )
+  }
+})
+
+test_that("peak_height_max_unimodal() never falls below the height of a sample", {
+  for (design in list(c(2, 12), c(4, 9), c(5, 9), c(6, 7))) {
+    top <- design[1]
+    n <- design[2]
+    s <- inner_peak_counts(top, n)
+    upper_limit <- peak_height_max_unimodal(s$mean, s$sd, n, 0, top)
+    expect_true(all(upper_limit >= s$height))
+    # it is the largest height whose ceiling admits the sample's SD
+    above <- mapply(\(mean, sd, h) {
+      if (h == n) {
+        return(TRUE)
+      }
+      higher <- sd_max_unimodal_peak(mean, n, 0, top, h + 1)
+      is.na(higher) || sd > higher + 1e-9
+    }, s$mean, s$sd, upper_limit)
+    expect_true(all(above))
+    free <- peak_height_max_unimodal(sd = s$sd, n = n, lower = 0, upper = top)
+    expect_true(all(free >= upper_limit))
+  }
+})
+
+test_that("peak_height_max_unimodal() reproduces the example of 30 responses", {
+  # mean 3 and SD reported as 1.29 on a 1-5 scale: at most six with the mean,
+  # nine without it; the unimodal samples reach five and eight
+  expect_identical(
+    peak_height_max_unimodal(mean = 3, sd = 1.285, n = 30, lower = 1, upper = 5),
+    6L
+  )
+  expect_identical(
+    peak_height_max_unimodal(sd = 1.285, n = 30, lower = 1, upper = 5),
+    9L
+  )
+  s <- inner_peak_counts(4, 30)
+  keep <- s$sd >= 1.285
+  expect_identical(max(s$height[keep & abs(s$mean - 2) < 1e-9]), 5)
+  expect_identical(max(s$height[keep]), 8)
+})
+
+test_that("the functions on the height of the peak handle the edge cases", {
+  # a peak of height 30 at the mean 3 of 30 responses is all 3s
+  expect_equal(sd_max_unimodal_peak(3, 30, 1, 5, peak_height = 30), 0)
+  # no peak of height 30 can lie inside the scale with the mean 4.5
+  expect_true(is.na(sd_max_unimodal_peak(4.5, 30, 1, 5, peak_height = 30)))
+  expect_true(is.na(sd_max_unimodal_peak(5.5, 30, 1, 5, peak_height = 2)))
+  # an SD beyond every ceiling with a peak inside the scale: the largest
+  # count lies at a limit
+  expect_identical(peak_height_max_unimodal(3, 1.5, 30, 1, 5), 0L)
+  expect_true(is.na(peak_height_max_unimodal(6, 1, 30, 1, 5)))
+  expect_error(sd_max_unimodal_peak(3, 10, 1, 5, 11), "at most")
+  expect_error(sd_max_unimodal_peak(1.5, 10, 1, 2, 1), "upper - lower")
+})
