@@ -103,6 +103,59 @@ test_that("sd_max_unimodal() reproduces known values", {
   expect_equal(sd_max_unimodal(mean(x), n = 14, lower = 1, upper = 7), sd(x))
 })
 
+test_that("the band of the formula has the known half-widths", {
+  expect_identical(
+    vapply(3:10, unimodal_band_half_width, numeric(1)),
+    c(1, 3, 5, 10, 15, 20, 25, 30)
+  )
+  expect_identical(unimodal_band_half_width(100), 1966)
+})
+
+test_that("the formula is exact outside the band and an upper limit inside", {
+  # every exception on these scales has n below 6 times the largest Psi:
+  # 27 on 4 values, 47 on 5 values
+  designs <- rbind(
+    expand.grid(n = 2:12, top = 1:2),
+    expand.grid(n = 2:26, top = 3),
+    expand.grid(n = c(2:30, 35, 40, 46), top = 4)
+  )
+  for (i in seq_len(nrow(designs))) {
+    n <- designs$n[i]
+    top <- designs$top[i]
+    exact <- unimodal_max_sum_of_squares(n, top)
+    formula <- unimodal_max_sum_of_squares_formula(n, top)
+    sharp <- attr(formula, "sharp")
+    expect_identical(as.vector(formula[sharp]), exact[sharp])
+    expect_true(all(formula[!sharp] >= exact[!sharp]))
+  }
+})
+
+test_that("designs too large for the recursion take the formula", {
+  # 0-100 with n = 100 exceeds the recursion's size limit; the band covers
+  # the means within 19.66 of the midpoint
+  ceiling <- sd_max_unimodal(c(5, 50, 95), n = 100, lower = 0, upper = 100)
+  bound <- sqrt(100 / 99 * (5 * 95 - 5 * 99 / 3))
+  expect_lt(ceiling[1], bound)
+  expect_equal(ceiling[1], ceiling[3])
+  expect_identical(
+    unimodal_sharp(c(5, 50, 95), 100, 0, 100),
+    c(TRUE, FALSE, TRUE)
+  )
+  rule <- function(mean) {
+    sd_bounds(
+      l = 0,
+      u = 100,
+      n = 100,
+      mean = mean,
+      digits_mean = 3,
+      granularity = "integer",
+      shape = "unimodal"
+    )$max_rule
+  }
+  expect_match(rule(95), "sharp")
+  expect_match(rule(50), "upper limit")
+})
+
 test_that("brimmer() flags an SD that only a non-unimodal sample can have", {
   # c(rep(1, 20), rep(7, 9), 6): mean 2.97, sd 2.83, bimodal
   args <- list(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,

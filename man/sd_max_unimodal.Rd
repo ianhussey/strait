@@ -19,7 +19,7 @@ Numeric vector, the maximum sample SD at each mean (one value if
 \code{mean} is NULL).
 }
 \description{
-The sharp ceiling on the sample SD of \code{n} whole numbers in
+The ceiling on the sample SD of \code{n} whole numbers in
 \verb{[lower, upper]} whose frequency distribution is unimodal: the frequencies
 of the values \verb{lower, lower + 1, ..., upper} rise, or stay level, up to a
 mode and then fall, or stay level, where a value that no observation takes
@@ -35,7 +35,22 @@ nested runs of neighbouring values, each adding one observation to each of
 its values. Without the mean, it is a closed-form maximum over all means.
 The recursion's cost grows with \code{n^2} and the cube of the
 number of scale values; it answers every mean of a design at once, and the
-answer is cached for the session. Defined only at GRIM-consistent means; the
+answer is cached for the session.
+
+Designs too large for the recursion (on a 1-5 scale, \code{n} above about
+2900; on a 1-7 scale, above about 1700; for the mean of four items on a
+1-5 scale, above about 450; on a 0-100 scale, above 30) take a formula
+instead. It is exact except for means within a band around the midpoint,
+where the result is the smaller of the bound for unimodal distributions
+with the given mean and the ceiling over all means: an upper limit that
+can lie above the largest SD, so it can miss reports but never flags a
+unimodal sample. \code{\link[=sd_bounds]{sd_bounds()}} says so in \code{max_rule}. The band is
+\code{h / n} scale steps wide on each side of the midpoint, where \code{h} grows
+roughly with the square of the number of scale values (\code{h = 3} on a 1-5
+scale, about 1966 on a 0-100 scale). Its width rests on a proof checked
+by computer, whose formal statement a human has yet to read.
+
+Defined only at GRIM-consistent means; the
 caller is responsible for that check (see \code{\link[=is_grim_consistent]{is_grim_consistent()}}), and the
 result is \code{NA} at any other mean.
 

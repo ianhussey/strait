@@ -35,6 +35,14 @@
   little room for a peak, and above a certain value the largest count of
   every unimodal sample lies at a limit.
 
+* `sd_max_unimodal()`, and with it `shape = "unimodal"`, no longer refuses
+  designs too large for its exact recursion (on a 1-5 scale, `n` above about
+  2900; on a 0-100 scale, above 30). It then uses a formula that is exact
+  except for means in a band around the midpoint, where it gives an upper
+  limit, the smaller of the bound for unimodal distributions with the given
+  mean and the ceiling over all means. `sd_bounds()` names that case in
+  `max_rule`.
+
 * `brimmer_map()` passes `shape` on to `brimmer()`.
 
 * `umbrella_data()` takes `shape`. Under `"unimodal"` its grid still runs to

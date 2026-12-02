@@ -114,8 +114,10 @@ sd_bounds_core <- function(
     out$max_sd <- sd_max_unimodal(mean, n, lower, upper)
     out$max_rule <- if (is.null(mean)) {
       "unimodal ceiling (maximum over all means)"
-    } else {
+    } else if (unimodal_sharp(mean, n, lower, upper)) {
       "unimodal ceiling (sharp mean-conditional)"
+    } else {
+      "unimodal ceiling (upper limit near the midpoint of a large design)"
     }
   }
 

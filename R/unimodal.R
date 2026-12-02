@@ -33,10 +33,9 @@ unimodal_max_sum_of_squares <- function(n, top) {
 
   cells <- (top + 1) * (top + 2) / 2 * (n + 1) * (n * top + 1)
   if (cells > MAX_UNIMODAL_CELLS) {
-    cli::cli_abort(paste(
-      "the unimodal ceiling for n = {n} on {top + 1} scale values is too",
-      "large to compute ({format(cells, big.mark = ',')} table cells)"
-    ))
+    result <- unimodal_max_sum_of_squares_formula(n, top)
+    unimodal_cache[[key]] <- result
+    return(result)
   }
 
   # Only the empty stack.
@@ -97,9 +96,98 @@ unimodal_ssd_max_any_mean <- function(n, top) {
   max((2 * w - 1) * b / 6 - b^2 / (4 * n))
 }
 
+# Internal: the half-width of the band around the midpoint inside which the
+# formula of unimodal_max_sum_of_squares_formula() can fail, as a distance
+# n * top / 2 - Z of the sum of positions from the middle (Z as there). For
+# top >= 3 it is G - 3 top / 2, where G is the largest value of
+# (top / 2) g(y) - y over 0 <= y < top (top + 1) / 2, and g(y) is the sum of
+# c + 1 over the greedy list of y: the largest c with c (c + 1) / 2 <= y,
+# then the greedy list of the rest. The proof is checked by computer (in
+# Lean); a human reading of its formal statement is still pending. For
+# top <= 2 the formula holds at every mean.
+unimodal_band_half_width <- function(top) {
+  if (top <= 2) {
+    return(-Inf)
+  }
+  g <- function(y) {
+    total <- 0
+    while (y > 0) {
+      c <- floor((sqrt(8 * y + 1) - 1) / 2)
+      c <- c - (c * (c + 1) / 2 > y) + ((c + 1) * (c + 2) / 2 <= y)
+      total <- total + c + 1
+      y <- y - c * (c + 1) / 2
+    }
+    total
+  }
+  y <- 0:(top * (top + 1) / 2 - 1)
+  max(top / 2 * vapply(y, g, numeric(1)) - y) - 3 * top / 2
+}
+
+# Internal: the largest sum of squared positions of a unimodal sample, as
+# unimodal_max_sum_of_squares() returns it, for designs too large for the
+# recursion. Let Z be the distance of the sum of positions Y from the nearer
+# of 0 and n * top. The bound on the variance of a unimodal distribution with
+# a given mean limits the sum of squared deviations to
+# Y (n top - Y) / n - Z (top - 1) / 3. Outside the band of
+# unimodal_band_half_width(), the largest sum of squared deviations lies below
+# this by Psi(Z), the smallest total of (w - 1) w (top + 1 - w) / 3 over the
+# lists of whole numbers 2 <= w <= top + 1, repetitions allowed, whose
+# (w - 1) w / 2 add up to Z. Inside the band, the bound and the largest sum of
+# squared deviations over all means are only upper limits, and the attribute
+# "sharp" is FALSE there.
+unimodal_max_sum_of_squares_formula <- function(n, top) {
+  y <- 0:(n * top)
+  z <- pmin(y, n * top - y)
+  outside <- n * top / 2 - z > unimodal_band_half_width(top) + TOLERANCE
+  bound <- y * (n * top - y) / n - z * (top - 1) / 3
+
+  # 3 Psi(Z), whole numbers, for Z up to the largest Z outside the band.
+  # ponytail: an R loop over Z, about 5 s per million; shorten it if
+  # designs with millions of observations matter.
+  w <- 2:(top + 1)
+  size <- (w - 1) * w / 2
+  cost <- (w - 1) * w * (top + 1 - w)
+  psi <- numeric(max(c(0, z[outside])) + 1)
+  for (zz in seq_along(psi)[-1] - 1) {
+    fits <- size <= zz
+    psi[zz + 1] <- min(cost[fits] + psi[zz - size[fits] + 1])
+  }
+
+  ssd <- pmin(bound, unimodal_ssd_max_any_mean(n, top))
+  ssd[outside] <- bound[outside] - psi[z[outside] + 1] / 3
+  # The sum of squares is a whole number: rounded where the formula is
+  # exact, rounded down where it is an upper limit. The relative tolerance
+  # keeps rounding errors from taking a whole number one below itself, which
+  # would make the ceiling too low; too large a tolerance only loosens it.
+  squares <- ssd + y^2 / n
+  squares <- ifelse(
+    outside,
+    round(squares),
+    floor(squares * (1 + 1e-9) + TOLERANCE)
+  )
+  structure(squares, sharp = outside)
+}
+
+# Internal: whether sd_max_unimodal() is sharp at each mean. FALSE only near
+# the midpoint of designs too large for the recursion.
+unimodal_sharp <- function(mean, n, lower, upper) {
+  sharp <- attr(
+    unimodal_max_sum_of_squares(round(n), round(upper - lower)),
+    "sharp"
+  )
+  out <- rep(TRUE, length(mean))
+  if (is.null(sharp)) {
+    return(out)
+  }
+  y <- round(n * (mean - lower))
+  known <- !is.na(y) & y >= 0 & y < length(sharp)
+  out[known] <- sharp[y[known] + 1]
+  out
+}
+
 #' Maximum SD of unimodal integer data
 #'
-#' The sharp ceiling on the sample SD of `n` whole numbers in
+#' The ceiling on the sample SD of `n` whole numbers in
 #' `[lower, upper]` whose frequency distribution is unimodal: the frequencies
 #' of the values `lower, lower + 1, ..., upper` rise, or stay level, up to a
 #' mode and then fall, or stay level, where a value that no observation takes
@@ -114,7 +202,22 @@ unimodal_ssd_max_any_mean <- function(n, top) {
 #' its values. Without the mean, it is a closed-form maximum over all means.
 #' The recursion's cost grows with `n^2` and the cube of the
 #' number of scale values; it answers every mean of a design at once, and the
-#' answer is cached for the session. Defined only at GRIM-consistent means; the
+#' answer is cached for the session.
+#'
+#' Designs too large for the recursion (on a 1-5 scale, `n` above about
+#' 2900; on a 1-7 scale, above about 1700; for the mean of four items on a
+#' 1-5 scale, above about 450; on a 0-100 scale, above 30) take a formula
+#' instead. It is exact except for means within a band around the midpoint,
+#' where the result is the smaller of the bound for unimodal distributions
+#' with the given mean and the ceiling over all means: an upper limit that
+#' can lie above the largest SD, so it can miss reports but never flags a
+#' unimodal sample. [sd_bounds()] says so in `max_rule`. The band is
+#' `h / n` scale steps wide on each side of the midpoint, where `h` grows
+#' roughly with the square of the number of scale values (`h = 3` on a 1-5
+#' scale, about 1966 on a 0-100 scale). Its width rests on a proof checked
+#' by computer, whose formal statement a human has yet to read.
+#'
+#' Defined only at GRIM-consistent means; the
 #' caller is responsible for that check (see [is_grim_consistent()]), and the
 #' result is `NA` at any other mean.
 #'
