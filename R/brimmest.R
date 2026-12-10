@@ -311,15 +311,18 @@ brimmest <- function(
   # Lattice: enumerate every attainable pair once and match against it. Cost
   # is per design regardless of how many tuples are asked about, so it wins
   # once there are enough of them, as when brimmest() is handed a whole grid.
-  # A small lattice is so cheap to build, and now cached, that it beats the
-  # targeted route even for one tuple; the targeted route earns its overhead
-  # only once the lattice is genuinely large, and is the sole option once the
-  # lattice will not fit at all.
+  #
+  # Measured costs: building the lattice takes about 1-2 microseconds per
+  # cell, and the targeted route about 1 millisecond per tuple and rule
+  # (median; 99% under 10 ms). So an uncached lattice pays off only once there
+  # are more than about cells / 500 tuple-rule pairs. A cached lattice is
+  # always used. The targeted route is the sole option once the lattice will
+  # not fit at all.
   W <- as.integer(round(mg * (u - l)))
   cells <- lattice_cells(l, u, n, mg)
   affordable <- !is.na(cells) && cells <= max_cells
   use_target <- !affordable ||
-    (cells > 1e6 && n_reports * length(rounding) <= 64)
+    (!lattice_is_cached(l, u, n, mg) && n_reports * length(rounding) * 500 < cells)
 
   targets_of <- function(i, rule) {
     target_states(l, u, n, mg, mean[i], sd[i], digits_mean, digits_sd, rule)
