@@ -3,6 +3,9 @@
 0 errors | 0 warnings | 1 note
 
 * This is a new submission.
+* "Possibly misspelled words in DESCRIPTION: Allard, Cronbach's, Heathers".
+  These are spelled correctly: Allard and Heathers are cited authors, and
+  Cronbach's alpha is a standard reliability statistic.
 
 ## Notes
 
@@ -23,5 +26,6 @@
   returns 403, because the publisher (SAGE) blocks automated requests; the DOI
   resolves in a browser.
 * GitHub Actions: macOS and Windows (release), Ubuntu (release, oldrel-1)
-* win-builder (R-devel and R-release): to be run on the final version before
-  submission
+* win-builder (Windows Server 2022), R-release 4.6.2: 1 NOTE (above)
+  (strait 0.6.10)
+* win-builder, R-devel: result pending
