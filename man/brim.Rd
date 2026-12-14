@@ -23,7 +23,7 @@ brim(
 
 \item{observed_min, observed_max}{(\eqn{a}, \eqn{b} in the article) Numeric scalars or NULL, observed (attained) extremes.}
 
-\item{n}{Integer scalar, sample size.}
+\item{n}{Integer scalar or NULL, sample size (\code{n >= 2} when given).}
 
 \item{mean}{Numeric scalar or NULL, the reported mean.}
 
@@ -38,7 +38,8 @@ as in scrutiny (default \code{"up_or_down"}); NULL treats inputs as exact. See
 
 \item{scoring}{"singleitem" (default), "sumscored", or "meanscored".}
 
-\item{n_items}{Positive whole number of response items (default 1).}
+\item{n_items}{Positive whole number of response items (default 1). Must be
+1 for \code{scoring = "singleitem"}.}
 }
 \value{
 A one-row tibble of class \code{strait_check}: \code{check} (\code{"brim"}),
@@ -80,4 +81,12 @@ brim(observed_min = 1, observed_max = 7, n = 30, mean = 1.10, digits_mean = 2)
 \seealso{
 \code{\link[=brimmer]{brimmer()}} for the SD-side test, \code{\link[=brimmest]{brimmest()}} for the exact
 certificate.
+
+Other report checks: 
+\code{\link{brimmer}()},
+\code{\link{brimmer_batch}()},
+\code{\link{brimmest}()},
+\code{\link{brimmest_batch}()},
+\code{\link{implied_range}()}
 }
+\concept{report checks}

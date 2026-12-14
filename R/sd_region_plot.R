@@ -276,9 +276,9 @@ is_band <- function(data) {
 #' testing membership means rounding the candidate first: an exact sample SD of
 #' 0.5270463 matches nothing until it becomes 0.53.
 #'
+#' @inheritParams sd_bounds
 #' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, the scale limits (mean-score units when
 #'   `n_items > 1` and `scoring` is left at its default).
-#' @param n Integer scalar, sample size.
 #' @param rule Which constraint set; see Details.
 #' @param scoring One of `"singleitem"`, `"sumscored"`, `"meanscored"`, as in
 #'   [sd_bounds()]. Defaults to `"meanscored"` when `n_items > 1` and
@@ -307,6 +307,7 @@ is_band <- function(data) {
 #'   (`"integer"`, `"integer_alpha"`, `"attainable"`, `"attainable_alpha"`)
 #'   fill `sd` with the tuples passing every applicable test and leave
 #'   `min_sd` and `max_sd` `NA`.
+#' @family plot data
 #' @examples
 #' # a band rule returns (mean, min_sd, max_sd) across the scale
 #' band <- sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "quasi")
@@ -537,6 +538,7 @@ sd_region_data <- function(
 #'   Applied to both axes.
 #' @param fill,line_colour,reference_colour,point_colour,point_size Appearance.
 #' @return A ggplot object.
+#' @family plots
 #' @examples
 #' quasi <- sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "quasi")
 #' sd_region_plot(quasi)                                   # sharp, GRIM-free

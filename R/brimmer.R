@@ -54,9 +54,7 @@
 #' `rounding = NULL` to treat the inputs as exact instead (digits then
 #' unused).
 #'
-#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, logical limits.
-#' @param observed_min,observed_max (\eqn{a}, \eqn{b} in the article) Numeric scalars or NULL, observed (attained) extremes.
-#' @param n Integer scalar, sample size.
+#' @inheritParams sd_bounds
 #' @param mean Numeric scalar or NULL, the reported mean.
 #' @param digits_mean Integer scalar or NULL, its reported decimal places
 #'   (required when `mean` and `rounding` are both given).
@@ -68,10 +66,6 @@
 #' @param rounding Rounding method for unrounding the reported values, named
 #'   as in scrutiny (default `"up_or_down"`); NULL treats inputs as exact. See
 #'   [sd_bounds()] and [roundwork::unround()].
-#' @param granularity "continuous" (default), "integer", or "quasiinteger".
-#' @param scoring "singleitem" (default), "sumscored", or "meanscored".
-#' @param n_items Positive whole number of response items (default 1).
-#' @param alpha Numeric scalar or NULL, reported Cronbach's alpha.
 #'
 #' @return A one-row tibble of class `strait_check`: `check` (`"brimmer"`),
 #'   `consistent` (logical), `failed_tests` (comma-separated
@@ -85,6 +79,7 @@
 #' @seealso [brim()] for the mean-side test, [brimmest()] for the exact
 #'   certificate that settles what this test can only screen, and
 #'   [brimmer_batch()] to apply this across a data frame.
+#' @family report checks
 #' @examples
 #' # a perfectly ordinary report on a 1-7 scale
 #' # (witnessed by c(rep(1, 20), rep(7, 9), 6): mean 2.9667, sd 2.8343)
@@ -326,6 +321,7 @@ brimmer_na <- function(note) {
 #'   `max_mean`, `pomp_mean`, and `note`.
 #' @seealso [brimmer()] for the SD-side test, [brimmest()] for the exact
 #'   certificate.
+#' @family report checks
 #' @examples
 #' # an ordinary mean on a 1-7 scale
 #' brim(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2)
@@ -425,6 +421,7 @@ brim <- function(
 #'   row per input row
 #'   (optionally with the inputs prepended). A row with a missing input gets
 #'   a missing verdict, as in [brimmer()].
+#' @family report checks
 #' @examples
 #' reports <- data.frame(mean = c(2.97, 3.51, 4.20),
 #'                       sd   = c(2.83, 3.50, 0.90),
@@ -531,10 +528,8 @@ bind_inputs <- function(data, results) {
 #' floor, which exists only at GRIM means. Returns raw bounds and their
 #' parity-normalised counterparts for the POMP plot.
 #'
-#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, limits.
-#' @param n Integer scalar, sample size.
+#' @inheritParams sd_bounds
 #' @param granularity `"quasiinteger"` (default) gives a hole-free floor.
-#' @param scoring,n_items,alpha As in [sd_bounds()].
 #' @param by Numeric or NULL; mean-grid spacing (default ~ `(u - l) / 1000`).
 #' @return A tibble: `mean`, `min_sd`, `max_sd`, `feasible`, `pomp_mean`,
 #'   `parity_max`, `ceil_parity` (= `max_sd / parity_max`), `floor_parity`.
@@ -544,6 +539,7 @@ bind_inputs <- function(data, results) {
 #'   cannot be recovered from the returned means, and a consumer that needs to
 #'   tell a sampling gap from a genuine gap in the band (as `band_polygon()`
 #'   and hence [sd_bounds_plot()] must) has to be told. See [sd_bounds_plot()].
+#' @family plot data
 #' @examples
 #' curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.1)
 #' head(curve[, c("mean", "min_sd", "max_sd")])
@@ -624,11 +620,9 @@ sd_bounds_curve <- function(
 #' than only the passing tuples, so the plotting layer can render failures as
 #' well as the passing "umbrella".
 #'
-#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, limits.
-#' @param n Integer scalar, sample size.
+#' @inheritParams sd_bounds
 #' @param digits Integer, reported decimal places (grid step `10^-digits`).
 #' @param granularity Response granularity (default `"integer"`).
-#' @param scoring,n_items As in [sd_bounds()].
 #' @param alpha Optional reported Cronbach's alpha; when supplied the bounds each
 #'   cell is tested against are the alpha-conditional ones, so the grid shows the
 #'   jointly GRIM-, GRIMMER- and alpha-consistent tuples.
@@ -639,6 +633,7 @@ sd_bounds_curve <- function(
 #'   sharp bounds (elsewhere the tuple is already inconsistent and `grimmer`
 #'   is `NA`); GRIM-inconsistent means are pruned before any SD is tested,
 #'   which is why they are absent from the grid.
+#' @family plot data
 #' @examples
 #' # the full grid of reportable (mean, sd) pairs for a small design
 #' # (a 3-point scale at 1 decimal place, to keep the example quick)

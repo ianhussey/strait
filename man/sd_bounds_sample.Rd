@@ -14,7 +14,7 @@ sd_bounds_sample(
 )
 }
 \arguments{
-\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars, the scale limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, logical limits.}
 
 \item{n}{Integer scalar, sample size (\code{n >= 2}).}
 
@@ -50,3 +50,10 @@ x <- sd_bounds_sample(scale_min = 1, scale_max = 7, n = 30, mean = 2.9667, which
 c(mean = mean(x), sd = sd(x))          # 2.9667 and the max-SD bound
 table(sd_bounds_sample(scale_min = 1, scale_max = 7, n = 30, mean = 89/30, which = "max"))
 }
+\seealso{
+Other bounds: 
+\code{\link{feasible_mean_band}()},
+\code{\link{sd_bounds}()},
+\code{\link{sd_bounds_alpha}()}
+}
+\concept{bounds}

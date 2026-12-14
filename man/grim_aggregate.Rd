@@ -26,7 +26,9 @@ grim_aggregate(
 
 \item{digits_x}{Decimal places of the reported means, as reported
 (\code{5.10} has 2). Required: give it here or as a column of \code{data}, not
-both. A single value or one per row.}
+both. A single value or one per row. This function keeps scrutiny's
+argument names (\code{digits_x}, \code{items_averaged}) rather than strait's,
+since it is expected to move to scrutiny.}
 
 \item{...}{Must be empty. Arguments after the dots must be named in full.}
 
@@ -78,6 +80,9 @@ columns \code{step}, \code{quantity}, \code{value} (point quantities), \code{low
 }
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+}
+\details{
 \code{grim_aggregate()} GRIM-tests every reported mean in \code{data} and pools the
 results into an \emph{assumption ladder}: a short list of quantities, each
 reported next to the assumptions it rests on, so that you can stop at
@@ -172,4 +177,9 @@ res$summary
 \seealso{
 \code{\link[=grim_aggregate_by]{grim_aggregate_by()}} for one summary per group,
 \code{\link[=grim_sensitivity]{grim_sensitivity()}} for a sweep over counterfactuals.
+
+Other GRIM aggregation: 
+\code{\link{grim_aggregate_by}()},
+\code{\link{grim_sensitivity}()}
 }
+\concept{GRIM aggregation}

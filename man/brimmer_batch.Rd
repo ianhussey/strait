@@ -46,3 +46,12 @@ out <- brimmer_batch(reports, scale_min = 1, scale_max = 7,
                                 digits_mean = 2, digits_sd = 2)
 out[, c("mean", "sd", "n", "consistent", "failed_tests")]
 }
+\seealso{
+Other report checks: 
+\code{\link{brim}()},
+\code{\link{brimmer}()},
+\code{\link{brimmest}()},
+\code{\link{brimmest_batch}()},
+\code{\link{implied_range}()}
+}
+\concept{report checks}

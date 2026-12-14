@@ -360,6 +360,8 @@ grim_aggregate_row <- function(
 
 #' Pool many GRIM tests into quantities tagged with their assumptions
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' `grim_aggregate()` GRIM-tests every reported mean in `data` and pools the
 #' results into an *assumption ladder*: a short list of quantities, each
 #' reported next to the assumptions it rests on, so that you can stop at
@@ -436,7 +438,9 @@ grim_aggregate_row <- function(
 #'   `n` (sample sizes), and optionally `digits_x` and `items_averaged`.
 #' @param digits_x Decimal places of the reported means, as reported
 #'   (`5.10` has 2). Required: give it here or as a column of `data`, not
-#'   both. A single value or one per row.
+#'   both. A single value or one per row. This function keeps scrutiny's
+#'   argument names (`digits_x`, `items_averaged`) rather than strait's,
+#'   since it is expected to move to scrutiny.
 #' @param ... Must be empty. Arguments after the dots must be named in full.
 #' @param items_averaged Number of items averaged per mean. Required, as an
 #'   argument or a column of `data`, like `digits_x`.
@@ -476,6 +480,7 @@ grim_aggregate_row <- function(
 #'   * `settings`: the rounding settings and counterfactual used.
 #' @seealso [grim_aggregate_by()] for one summary per group,
 #'   [grim_sensitivity()] for a sweep over counterfactuals.
+#' @family GRIM aggregation
 #' @examples
 #' dat <- data.frame(
 #'   x = c(3.41, 2.87, 4.12, 3.05, 2.66, 3.90),
@@ -892,6 +897,8 @@ grim_aggregate_wide <- function(summary) {
 
 #' GRIM aggregation by group
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' Runs [grim_aggregate()] separately within each group of `data` (e.g. one
 #' group per paper) and returns one row per group. A missing `by` value forms
 #' its own group.
@@ -905,6 +912,7 @@ grim_aggregate_wide <- function(summary) {
 #'   point quantity and `_lower` / `_upper` columns per interval. Groups with
 #'   no informative values have `NA` for everything past `F`.
 #' @seealso [grim_aggregate()]
+#' @family GRIM aggregation
 #' @examples
 #' dat <- data.frame(
 #'   paper = rep(c("A", "B"), each = 4),
@@ -945,6 +953,8 @@ grim_aggregate_by <- function(data, by, ...) {
 
 #' GRIM aggregation across counterfactual digit distributions
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' Runs [grim_aggregate()] under each digit distribution in `g_list` (plus
 #' the uniform one) so you can see whether conclusions hold across
 #' counterfactuals, e.g. avoidance of, or heaping on, final digits 0 and 5.
@@ -958,6 +968,7 @@ grim_aggregate_by <- function(data, by, ...) {
 #'   `counterfactual`, `k`, `F`, `E`, `O_E`, `p_fewer_than_random` and
 #'   `p_more_than_random`.
 #' @seealso [grim_aggregate()]
+#' @family GRIM aggregation
 #' @examples
 #' dat <- data.frame(
 #'   x = c(3.41, 2.87, 4.12, 3.05, 2.66, 3.90),

@@ -150,3 +150,10 @@ sd_bounds(scale_min = 3, scale_max = 15, n = 20, mean = 9, granularity = "intege
 sd_bounds(scale_min = 1, scale_max = 5, n = 20, mean = 3, granularity = "integer",
           scoring = "meanscored", n_items = 3, alpha = 0.8)
 }
+\seealso{
+Other bounds: 
+\code{\link{feasible_mean_band}()},
+\code{\link{sd_bounds_alpha}()},
+\code{\link{sd_bounds_sample}()}
+}
+\concept{bounds}

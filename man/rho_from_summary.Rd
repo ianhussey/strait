@@ -7,8 +7,8 @@
 rho_from_summary(scale_min, scale_max, n, mean, sd, ..., rho_var = NULL)
 }
 \arguments{
-\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Scale limits (scalars); \code{u - l} a whole number \eqn{\ge 2}
-(on a two-point scale \eqn{\rho} is not identified).}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Scale limits (scalars). \code{u - l} must be a whole number: the
+model is for integer scores. Rescale mean-scored scales to sum scores.}
 
 \item{n, mean, sd}{Reported sample size, mean and SD (vectors, each of
 length 1 or a common length).}
@@ -23,6 +23,9 @@ passes the shrunken corpus prediction here.}
 A tibble with \code{mu_hat}, \code{rho_hat} and \code{var_rho}.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+}
+\details{
 \eqn{\hat\mu = (mean - l)/m} and \eqn{\hat\rho = [sd^2/(m\hat\mu(1 -
 \hat\mu)) - 1]/(m - 1)}. \eqn{\hat\rho} is linear in \eqn{S^2}, so it is
 unbiased for \eqn{\rho} (given \eqn{\mu}), with sampling variance
@@ -37,3 +40,12 @@ except near the scale limits.
 \examples{
 rho_from_summary(0, 63, n = c(50, 120), mean = c(25, 12), sd = c(8, 7))
 }
+\seealso{
+Other plausibility: 
+\code{\link{bb_cumulants}()},
+\code{\link{predict.rho_corpus}()},
+\code{\link{rho_corpus_fit}()},
+\code{\link{s2_exact}()},
+\code{\link{sd_plausibility}()}
+}
+\concept{plausibility}

@@ -27,6 +27,9 @@ sorted by \code{s2}. The attribute \code{lost} is the probability mass discarded
 by pruning (values and sums below \eqn{10^{-17}}).
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+}
+\details{
 The exact distribution of the unbiased sample variance \eqn{S^2} of \eqn{n}
 iid BetaBinomial\eqn{(m, \mu, \rho)} scores, by dynamic programming over
 the joint state \eqn{(\sum X, \sum X^2)}. Feasible because \eqn{X} is a
@@ -38,3 +41,12 @@ d <- s2_exact(m = 4, mu = 0.4, rho = 0.1, n = 5)[["5"]]
 sum(d$prob)
 sum(d$s2 * d$prob)   # equals the population variance
 }
+\seealso{
+Other plausibility: 
+\code{\link{bb_cumulants}()},
+\code{\link{predict.rho_corpus}()},
+\code{\link{rho_corpus_fit}()},
+\code{\link{rho_from_summary}()},
+\code{\link{sd_plausibility}()}
+}
+\concept{plausibility}

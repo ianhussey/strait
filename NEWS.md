@@ -1,3 +1,16 @@
+# strait 0.6.3
+
+## Documentation
+
+* `?strait` has a Conventions section: argument names, the shared result
+  layout, batches and lifecycle.
+* Help pages link to their siblings through families (report checks,
+  bounds, bound primitives, plot data, plots, plausibility, GRIM
+  aggregation) and inherit shared argument descriptions from `sd_bounds()`
+  rather than repeating them.
+* The SD plausibility model, GRIM aggregation and the alpha-conditional
+  bounds carry an *Experimental* lifecycle badge.
+
 # strait 0.6.2
 
 ## Breaking changes

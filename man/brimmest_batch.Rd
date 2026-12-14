@@ -13,7 +13,7 @@ brimmest_batch(data, ..., include_inputs = TRUE)
 
 \item{include_inputs}{If TRUE (default), returns \code{data} column-bound to the
 results; if FALSE, only the result columns (same row order), for drop-in
-use inside a \code{dplyr::mutate()} / \code{purrr} pipeline.}
+use inside a \code{dplyr::mutate()}/\code{purrr} pipeline.}
 }
 \value{
 A tibble of class \code{strait_check} with the \code{\link[=brimmest]{brimmest()}} columns,
@@ -64,4 +64,12 @@ brimmest_batch(mixed, scale_min = 1, scale_max = 5, digits_mean = 1, digits_sd =
 \seealso{
 \code{\link[=brimmest]{brimmest()}} for one design at a time, \code{\link[=brimmer_batch]{brimmer_batch()}} for the
 closed-form screen to run first.
+
+Other report checks: 
+\code{\link{brim}()},
+\code{\link{brimmer}()},
+\code{\link{brimmer_batch}()},
+\code{\link{brimmest}()},
+\code{\link{implied_range}()}
 }
+\concept{report checks}

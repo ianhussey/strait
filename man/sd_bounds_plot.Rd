@@ -65,3 +65,10 @@ sd_bounds_plot(curve, reports = checked)
 # the previous look, with the feasible band filled
 sd_bounds_plot(curve, reports = checked, shade = "inside")
 }
+\seealso{
+Other plots: 
+\code{\link{sd_bounds_pomp_plot}()},
+\code{\link{sd_region_plot}()},
+\code{\link{umbrella_plot}()}
+}
+\concept{plots}

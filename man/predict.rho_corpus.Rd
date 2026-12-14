@@ -20,7 +20,7 @@ error), \code{tau} (between-study SD) and \code{tau_total} \eqn{=\sqrt{\tau^2 +
 prediction's own uncertainty should count.
 }
 \description{
-Predict rho and tau from a corpus fit
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 }
 \examples{
 if (requireNamespace("metafor", quietly = TRUE)) {
@@ -36,4 +36,12 @@ if (requireNamespace("metafor", quietly = TRUE)) {
 }
 \seealso{
 \code{\link[=rho_corpus_fit]{rho_corpus_fit()}}
+
+Other plausibility: 
+\code{\link{bb_cumulants}()},
+\code{\link{rho_corpus_fit}()},
+\code{\link{rho_from_summary}()},
+\code{\link{s2_exact}()},
+\code{\link{sd_plausibility}()}
 }
+\concept{plausibility}

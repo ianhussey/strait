@@ -98,6 +98,7 @@ sd_from_ss <- function(ss, n) sqrt(pmax(0, ss) / (n - 1))
 #'
 #' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, the effective lower and upper limits.
 #' @return `(upper - lower) / sqrt(2)`.
+#' @family bound primitives
 #' @examples
 #' # the n-free maximum for a 1-7 scale, attained at n = 2
 #' sd_max_span(scale_min = 1, scale_max = 7)
@@ -119,6 +120,7 @@ sd_max_span <- function(scale_min, scale_max) {
 #' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, the effective limits.
 #' @param n Integer vector, sample size(s), `n >= 2`.
 #' @return Numeric, the maximum sample SD.
+#' @family bound primitives
 #' @examples
 #' # an even n splits exactly; an odd n pays the parity correction
 #' sd_max_span_n(scale_min = 1, scale_max = 7, n = 30)
@@ -158,6 +160,7 @@ sd_max_span_n <- function(scale_min, scale_max, n) {
 #' @param n Integer scalar, sample size, `n >= 2`.
 #' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, the limits.
 #' @return Numeric vector, the Muilwijk / Bhatia-Davis maximum sample SD.
+#' @family bound primitives
 #' @examples
 #' # the smooth arch, highest at the scale midpoint
 #' sd_max_muilwijk(mean = c(2, 4, 6), n = 30, scale_min = 1, scale_max = 7)
@@ -186,6 +189,7 @@ sd_max_muilwijk <- function(mean, n, scale_min, scale_max) {
 #' @param n Integer scalar, sample size, `n >= 2`.
 #' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, the effective limits.
 #' @return Numeric vector, the maximum sample SD at each mean.
+#' @family bound primitives
 #' @examples
 #' # the sharp mean-conditional ceiling across a 1-7 scale
 #' sd_max_structure_s(mean = c(2, 4, 6), n = 30, scale_min = 1, scale_max = 7)
@@ -226,6 +230,7 @@ sd_max_structure_s <- function(mean, n, scale_min, scale_max) {
 #' @param mean Numeric vector, GRIM-consistent mean(s).
 #' @param n Integer scalar, sample size, `n >= 2`.
 #' @return Numeric vector, the minimum sample SD at each mean.
+#' @family bound primitives
 #' @examples
 #' # zero at a whole-number mean, largest half way between two integers
 #' sd_min_integer(mean = 3, n = 30)
@@ -246,6 +251,7 @@ sd_min_integer <- function(mean, n) {
 #' @param mean Numeric vector, mean(s).
 #' @param n Integer scalar, sample size, `n >= 2`.
 #' @return Numeric vector, the minimum sample SD at each mean.
+#' @family bound primitives
 #' @examples
 #' # at a GRIM-consistent mean it agrees with the strict-integer floor
 #' sd_min_quasi_integer(mean = 3.5, n = 30)
@@ -278,6 +284,7 @@ sd_min_quasi_integer <- function(mean, n) {
 #' @param mean Numeric scalar or NULL. If NULL, the mean-agnostic floor.
 #' @param granularity One of "continuous", "integer", "quasiinteger".
 #' @return Numeric scalar, the minimum sample SD.
+#' @family bound primitives
 #' @examples
 #' # mean-agnostic floor: one observation pinned at each observed extreme
 #' sd_min_two_pin(observed_min = 1, observed_max = 7, n = 30)
@@ -331,6 +338,7 @@ sd_min_two_pin <- function(observed_min, observed_max, n, mean = NULL, granulari
 #' @param granularity One of "continuous", "integer", "quasiinteger".
 #' @param side "max" if the pin is the observed maximum, "min" if the minimum.
 #' @return Numeric scalar, the minimum sample SD.
+#' @family bound primitives
 #' @examples
 #' # an observed maximum of 7 alongside a mean of 3 forces some spread
 #' sd_min_one_pin(observed = 7, n = 30, mean = 3)
@@ -383,6 +391,7 @@ sd_min_one_pin <- function(
 #' @param min_attained,max_attained Logical: is `scale_min` (respectively `scale_max`) an attained observed extreme rather than a wall?
 #' @param n Integer scalar or NULL.
 #' @return Numeric length-2 vector, the closed feasible mean interval.
+#' @family bounds
 #' @examples
 #' # walls alone admit any mean on the scale
 #' feasible_mean_band(scale_min = 1, scale_max = 7, n = 30)
@@ -427,6 +436,8 @@ feasible_mean_band <- function(
 
 #' Allocation maximum of the item-variance sum (Theorem H3)
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' The quasi-integer maximum of the summed item variances of a k-item integer
 #' battery at a given sum-score mean (the STRAIT article, Appendix H).
 #'
@@ -435,6 +446,7 @@ feasible_mean_band <- function(
 #' @param n Integer scalar, sample size.
 #' @param item_min,item_max Numeric scalars, the per-item limits.
 #' @return Numeric vector, the maximum of the population item-variance sum.
+#' @family bound primitives
 #' @examples
 #' # a 3-item 1-5 battery (sum score 3-15) at a sum-score mean of 9
 #' v_max_alpha(mean_sum = 9, n_items = 3, n = 50, item_min = 1, item_max = 5)
@@ -572,6 +584,8 @@ alpha_gini_envelope <- function(l, u, n, m, max_profiles = MAX_GINI_PROFILES) {
 
 #' SD bounds for a k-item composite with reported Cronbach's alpha
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' Bounds of the sum score's sample SD given the composite limits, n, sum-score
 #' mean, granularity, and a reported alpha (the STRAIT article, Appendix H).
 #' Ceiling: the mean-conditional ceiling divided by
@@ -591,6 +605,7 @@ alpha_gini_envelope <- function(l, u, n, m, max_profiles = MAX_GINI_PROFILES) {
 #' @param alpha Numeric scalar, reported Cronbach's alpha, `alpha < 1`.
 #' @param n_items Integer scalar, number of items (\eqn{k} in the article), `n_items >= 1`.
 #' @return List with `min_sd`, `max_sd`, `feasible`, `min_rule`, `note`.
+#' @family bounds
 #' @examples
 #' # a 3-item 1-5 battery, so the sum score runs 3-15
 #' sd_bounds_alpha(scale_min = 3, scale_max = 15, n = 50, mean = 9.4, granularity = "continuous",

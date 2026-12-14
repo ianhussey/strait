@@ -24,7 +24,7 @@ sd_region_data(
 \item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars, the scale limits (mean-score units when
 \code{n_items > 1} and \code{scoring} is left at its default).}
 
-\item{n}{Integer scalar, sample size.}
+\item{n}{Integer scalar or NULL, sample size (\code{n >= 2} when given).}
 
 \item{rule}{Which constraint set; see Details.}
 
@@ -138,3 +138,9 @@ pts <- sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "attainable")
 head(pts)
 attr(pts, "type")
 }
+\seealso{
+Other plot data: 
+\code{\link{sd_bounds_curve}()},
+\code{\link{umbrella_data}()}
+}
+\concept{plot data}

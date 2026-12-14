@@ -23,6 +23,9 @@ sd_bounds_alpha(scale_min, scale_max, n, mean, granularity, alpha, n_items)
 List with \code{min_sd}, \code{max_sd}, \code{feasible}, \code{min_rule}, \code{note}.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+}
+\details{
 Bounds of the sum score's sample SD given the composite limits, n, sum-score
 mean, granularity, and a reported alpha (the STRAIT article, Appendix H).
 Ceiling: the mean-conditional ceiling divided by
@@ -44,3 +47,10 @@ sd_bounds_alpha(scale_min = 3, scale_max = 15, n = 50, mean = 9.4, granularity =
 sd_bounds_alpha(scale_min = 3, scale_max = 15, n = 50, mean = 9.4, granularity = "integer",
                 alpha = 0.8, n_items = 3)
 }
+\seealso{
+Other bounds: 
+\code{\link{feasible_mean_band}()},
+\code{\link{sd_bounds}()},
+\code{\link{sd_bounds_sample}()}
+}
+\concept{bounds}

@@ -40,3 +40,10 @@ feasible_mean_band(scale_min = 1, scale_max = 7, max_attained = TRUE, n = 30)
 feasible_mean_band(scale_min = 1, scale_max = 7, min_attained = TRUE,
                    max_attained = TRUE, n = 30)
 }
+\seealso{
+Other bounds: 
+\code{\link{sd_bounds}()},
+\code{\link{sd_bounds_alpha}()},
+\code{\link{sd_bounds_sample}()}
+}
+\concept{bounds}

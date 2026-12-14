@@ -21,6 +21,9 @@ A tibble with one row per counterfactual and columns
 \code{p_more_than_random}.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+}
+\details{
 Runs \code{\link[=grim_aggregate]{grim_aggregate()}} under each digit distribution in \code{g_list} (plus
 the uniform one) so you can see whether conclusions hold across
 counterfactuals, e.g. avoidance of, or heaping on, final digits 0 and 5.
@@ -37,4 +40,9 @@ grim_sensitivity(dat, list(
 }
 \seealso{
 \code{\link[=grim_aggregate]{grim_aggregate()}}
+
+Other GRIM aggregation: 
+\code{\link{grim_aggregate}()},
+\code{\link{grim_aggregate_by}()}
 }
+\concept{GRIM aggregation}

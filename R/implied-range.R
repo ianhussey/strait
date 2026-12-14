@@ -42,6 +42,7 @@
 #'   missing input gives `NA` results, as in [brimmer()].
 #' @seealso [brimmer()], whose question this extends from "is the report
 #'   possible?" to "what must the data look like?".
+#' @family report checks
 #' @examples
 #' # an SD near the ceiling of a 1-7 scale: the data must include both a 1
 #' # and a 7

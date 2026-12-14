@@ -56,6 +56,7 @@ bounds_point_layer <- function(reports, xvar, yvar) {
 #'   axes. The limits always stretch to include `reports`, so an out-of-bounds
 #'   report is never clipped out of view.
 #' @return A ggplot object.
+#' @family plots
 #' @examples
 #' curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.1)
 #' sd_bounds_plot(curve, title = "Feasible SDs, 1-7 scale, n = 30")
@@ -171,6 +172,7 @@ sd_bounds_plot <- function(
 #' @param reference `"sharp"` (default) or `"parity"`.
 #' @param title Optional plot title.
 #' @return A ggplot object.
+#' @family plots
 #' @examples
 #' curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.1)
 #'
@@ -326,6 +328,7 @@ sd_bounds_pomp_plot <- function(
 #' @param expand Padding as a proportion of the scale width, as in
 #'   [sd_bounds_plot()].
 #' @return A ggplot object.
+#' @family plots
 #' @examples
 #' grid <- umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits = 1)
 #' umbrella_plot(grid, title = "n = 12, 1-3 scale")
