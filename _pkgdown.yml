@@ -34,6 +34,7 @@ reference:
   - title: Package overview and conventions
     contents:
       - strait-package
+      - run_app
 
   - title: Report checking
     desc: >

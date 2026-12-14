@@ -168,6 +168,10 @@ articles:
 
 Scale limits are `scale_min` and `scale_max`, and attained extremes `observed_min` and `observed_max`; the documentation keeps the article's notation `l`, `u`, `a` and `b`. Other arguments and rounding methods follow scrutiny: reported values are numbers with their decimal places in `digits_mean` and `digits_sd` (count them from strings with `scrutiny::decimal_places()`), `rounding` takes scrutiny's names (`"up_or_down"` by default, `"up"`, `"even"`, `"trunc"`, ...), results are tibbles, and a missing input gives a missing verdict.
 
+## Shiny app
+
+`run_app()` opens a point-and-click app for checking one reported mean, SD and sample size, with the bounds, verdicts and plots. It needs the suggested packages 'shiny' and 'bslib'.
+
 ## Limitations
 
 - **A small residual blind spot at the umbrella's edge.** A handful of reported (mean, SD) tuples pass GRIM, GRIMMER *and* the SD bounds yet still have no integer-data solution. These are rare and predictably located, hugging the mean-conditional ceiling at the very top of the umbrella. The closed-form screen is *necessary but not sufficient*: it never rejects a report real integer data can produce, but it does admit these. `brimmest()` settles them exactly — see [Exact certification](#exact-certification) above. See also the [Validation](https://ianhussey.github.io/strait/articles/validation.html) article.
