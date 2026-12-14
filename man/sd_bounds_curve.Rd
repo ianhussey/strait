@@ -33,7 +33,7 @@ The \code{"step"} attribute records the uniform grid spacing \code{by} actually
 used. The mean grid is deliberately NOT uniform - the kinks and their
 neighbourhoods are sampled far more densely than \code{by} - so the spacing
 cannot be recovered from the returned means, and a consumer that needs to
-tell a sampling gap from a genuine gap in the band (as \code{\link[=band_polygon]{band_polygon()}}
+tell a sampling gap from a genuine gap in the band (as \code{band_polygon()}
 and hence \code{\link[=sd_bounds_plot]{sd_bounds_plot()}} must) has to be told. See \code{\link[=sd_bounds_plot]{sd_bounds_plot()}}.
 }
 \description{

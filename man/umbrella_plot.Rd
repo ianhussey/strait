@@ -42,7 +42,7 @@ few hundred is a solid mass at twenty thousand.}
 \item{line_colour}{Colour of the outline under \code{style = "contour"}.}
 
 \item{contour_by}{Mean spacing that separates a true gap in the umbrella
-from its striping under \code{style = "contour"}; see \code{\link[=umbrella_contour]{umbrella_contour()}}.}
+from its striping under \code{style = "contour"}; see \code{umbrella_contour()}.}
 
 \item{reference_colour}{Colour of the \code{bounds} lines.}
 
@@ -80,7 +80,7 @@ interference banding that obscures the striping.
 
 \code{style = "contour"} draws the outline of the consistent tuples instead of the
 tuples themselves: at each mean, the lowest and highest consistent SD, from
-\code{\link[=umbrella_contour]{umbrella_contour()}}. Where the striping of the lattice would only add noise,
+\code{umbrella_contour()}. Where the striping of the lattice would only add noise,
 this shows the shape of the umbrella.
 
 A band, with \code{min_sd} and \code{max_sd} instead of \code{sd}, is the umbrella itself,

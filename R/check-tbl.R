@@ -1,5 +1,5 @@
 # The result layout shared by the checks: brim(), brimmer(), brimmest() and
-# their data-frame forms. Every result leads with `check`, `consistent` and
+# their _batch() forms. Every result leads with `check`, `consistent` and
 # `failed_tests`, has the check's own columns after them, and ends with
 # `note`. Every test is exact (GRIM and GRIMMER via scrutiny >= 1.0.0), so a
 # failed test proves that no dataset has the reported statistics.

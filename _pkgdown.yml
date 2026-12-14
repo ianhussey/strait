@@ -12,8 +12,8 @@ reference:
       - brim
       - brimmer
       - brimmest
-      - brimmer_map
-      - brimmest_map
+      - brimmer_batch
+      - brimmest_batch
       - implied_range
 
   - title: Bounds
@@ -36,8 +36,6 @@ reference:
       - sd_bounds_curve
       - sd_region_data
       - umbrella_data
-      - umbrella_contour
-      - band_polygon
 
   - title: Bound primitives
     desc: One closed-form formula each; the pieces `sd_bounds()` dispatches to.

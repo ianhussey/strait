@@ -30,7 +30,7 @@ when that column is present, as in \code{\link[=umbrella_data]{umbrella_data()}}
 
 \item{shade}{For a band, \code{"outside"} (default) shades the infeasible region
 and leaves the feasible one clear, matching \code{\link[=sd_bounds_plot]{sd_bounds_plot()}}; \code{"inside"}
-fills the band. The outside form is drawn with \code{\link[=band_polygon]{band_polygon()}}, so a band
+fills the band. The outside form is drawn with \code{band_polygon()}, so a band
 that is undefined at some means — the alpha rules near each limit — leaves
 those means shaded rather than blank.}
 

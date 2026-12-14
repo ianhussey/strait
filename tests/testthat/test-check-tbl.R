@@ -49,7 +49,7 @@ test_that("GRIMMER is not tested when GRIM already fails", {
 
 test_that("printing counts consistent and inconsistent reports", {
   reports <- data.frame(mean = c(2.97, 3.51), sd = c(2.83, 3.5), n = 30)
-  out <- brimmer_map(reports, scale_min = 1, scale_max = 7,
+  out <- brimmer_batch(reports, scale_min = 1, scale_max = 7,
                      digits_mean = 2, digits_sd = 2)
   expect_s3_class(out, "strait_check")
   expect_output(print(out), "Results: +1 consistent, 1 inconsistent")

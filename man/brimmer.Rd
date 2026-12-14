@@ -132,5 +132,5 @@ brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2,
 \seealso{
 \code{\link[=brim]{brim()}} for the mean-side test, \code{\link[=brimmest]{brimmest()}} for the exact
 certificate that settles what this test can only screen, and
-\code{\link[=brimmer_map]{brimmer_map()}} to apply this across a data frame.
+\code{\link[=brimmer_batch]{brimmer_batch()}} to apply this across a data frame.
 }

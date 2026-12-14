@@ -44,7 +44,7 @@ bounds_point_layer <- function(reports, xvar, yvar) {
 #'   "outside"`; a band built by hand, without that attribute, should be on a
 #'   uniform grid, from which the spacing is inferred.
 #' @param reports Optional data frame of reported values, with `mean`, `sd`,
-#'   and (optionally) `consistent`; e.g. the output of [brimmer_map()].
+#'   and (optionally) `consistent`; e.g. the output of [brimmer_batch()].
 #' @param title Optional plot title.
 #' @param fill,line_colour Band fill and outline colours. `fill` is used only
 #'   by `shade = "inside"`; the infeasible shading has its own fixed grey.
@@ -63,7 +63,7 @@ bounds_point_layer <- function(reports, xvar, yvar) {
 #' # overlay reported values, coloured by consistency (the second is
 #' # above the ceiling, so it plots as inconsistent)
 #' reports <- data.frame(mean = c(2.97, 3.51), sd = c(2.83, 3.50))
-#' checked <- brimmer_map(reports, scale_min = 1, scale_max = 7, n = 30,
+#' checked <- brimmer_batch(reports, scale_min = 1, scale_max = 7, n = 30,
 #'                             digits_mean = 2, digits_sd = 2)
 #' sd_bounds_plot(curve, reports = checked)
 #'
@@ -167,7 +167,7 @@ sd_bounds_plot <- function(
 #' @param data Output of [sd_bounds_curve()] (used for the parity band).
 #' @param reports Optional data frame of reported values, with `pomp_mean` and
 #'   `pomp_sd_parity` / `pomp_sd_sharp` and `consistent` (e.g. from
-#'   [brimmer_map()]).
+#'   [brimmer_batch()]).
 #' @param reference `"sharp"` (default) or `"parity"`.
 #' @param title Optional plot title.
 #' @return A ggplot object.
@@ -274,7 +274,7 @@ sd_bounds_pomp_plot <- function(
 #'
 #' `style = "contour"` draws the outline of the consistent tuples instead of the
 #' tuples themselves: at each mean, the lowest and highest consistent SD, from
-#' [umbrella_contour()]. Where the striping of the lattice would only add noise,
+#' `umbrella_contour()`. Where the striping of the lattice would only add noise,
 #' this shows the shape of the umbrella.
 #'
 #' A band, with `min_sd` and `max_sd` instead of `sd`, is the umbrella itself,
@@ -318,7 +318,7 @@ sd_bounds_pomp_plot <- function(
 #'   few hundred is a solid mass at twenty thousand.
 #' @param line_colour Colour of the outline under `style = "contour"`.
 #' @param contour_by Mean spacing that separates a true gap in the umbrella
-#'   from its striping under `style = "contour"`; see [umbrella_contour()].
+#'   from its striping under `style = "contour"`; see `umbrella_contour()`.
 #' @param reference_colour Colour of the `bounds` lines.
 #' @param shade `"outside"` (default) shades the panel where the umbrella is
 #'   not, as [sd_bounds_plot()] does; `"none"` leaves it clear, so the plot can

@@ -1,3 +1,13 @@
+# strait 0.6.2
+
+## Breaking changes
+
+* `brimmer_map()` and `brimmest_map()` are now `brimmer_batch()` and
+  `brimmest_batch()`.
+* `band_polygon()` and `umbrella_contour()` are internal. They build the
+  shapes that `sd_region_plot()` and `umbrella_plot(style = "contour")`
+  draw.
+
 # strait 0.6.1
 
 ## Breaking changes
