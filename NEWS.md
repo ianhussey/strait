@@ -1,3 +1,8 @@
+# strait 0.6.11
+
+* The Shiny app is online at <https://errors.shinyapps.io/brimmer/>. The
+  README, the website's menu bar and `?run_app` link to it.
+
 # strait 0.6.10
 
 * `cran-comments.md` records the local macOS `devtools::check(remote = TRUE,

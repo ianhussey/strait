@@ -6,7 +6,11 @@ template:
 navbar:
   structure:
     left: [intro, reference, articles, news]
-    right: [search, github]
+    right: [search, app, github]
+  components:
+    app:
+      text: Shiny app
+      href: https://errors.shinyapps.io/brimmer/
 
 articles:
   - title: Checking reports

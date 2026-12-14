@@ -13,7 +13,9 @@
 # Hussey, I. (2026). strait: Bounds checks for reported summary statistics.
 # https://doi.org/10.5281/zenodo.21439905
 #
-# Run with: strait::run_app()
+# Run with: strait::run_app(). Online: https://errors.shinyapps.io/brimmer/
+# Redeploy with rsconnect::deployApp("inst/apps/strait",
+#                                    appName = "brimmer").
 
 library(shiny)
 library(bslib)

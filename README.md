@@ -170,7 +170,7 @@ Scale limits are `scale_min` and `scale_max`, and attained extremes `observed_mi
 
 ## Shiny app
 
-`run_app()` opens a point-and-click app for checking one reported mean, SD and sample size, with the bounds, verdicts and plots. It needs the suggested packages 'shiny' and 'bslib'.
+A point-and-click app checks one reported mean, SD and sample size, with the bounds, verdicts and plots. Use it online at <https://errors.shinyapps.io/brimmer/>, or run it on your own computer with `run_app()` (it needs the suggested packages 'shiny' and 'bslib').
 
 ## Limitations
 
