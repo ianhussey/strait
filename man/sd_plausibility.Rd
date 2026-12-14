@@ -65,6 +65,9 @@ bounds), \code{clipped} (which side, if any, was clipped) and \code{note}. A
 missing input or a mean outside the scale gives \code{NA} bounds with a note.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+}
+\details{
 Quantiles of the sampling distribution of the sample SD under a
 beta-binomial data-generating process: the range of SDs that samples of
 size \code{n} would produce at mean \code{mean} if scores were
@@ -142,4 +145,12 @@ sd_plausibility(0, 63, n = 50, mean = 25, rho = 0.05, tau = 0.02)
 \seealso{
 \code{\link[=sd_min_integer]{sd_min_integer()}}, \code{\link[=sd_max_structure_s]{sd_max_structure_s()}} for the hard bounds;
 \code{\link[=rho_from_summary]{rho_from_summary()}}, \code{\link[=rho_corpus_fit]{rho_corpus_fit()}} for estimating \code{rho}.
+
+Other plausibility: 
+\code{\link{bb_cumulants}()},
+\code{\link{predict.rho_corpus}()},
+\code{\link{rho_corpus_fit}()},
+\code{\link{rho_from_summary}()},
+\code{\link{s2_exact}()}
 }
+\concept{plausibility}

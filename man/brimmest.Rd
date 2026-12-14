@@ -40,7 +40,8 @@ tuple is possible if it is reachable under any of them.}
 
 \item{scoring}{"singleitem" (default), "sumscored", or "meanscored".}
 
-\item{n_items}{Positive whole number of response items (default 1).}
+\item{n_items}{Positive whole number of response items (default 1). Must be
+1 for \code{scoring = "singleitem"}.}
 
 \item{max_cells}{Guard on the dynamic program's state space (default
 \code{2e7}); the enumeration errors rather than exhausting memory above it.}
@@ -178,4 +179,12 @@ brimmest(scale_min = 1, scale_max = 5, n = 9, digits_mean = 1, digits_sd = 1,
 \seealso{
 \code{\link[=brim]{brim()}} and \code{\link[=brimmer]{brimmer()}} for the closed-form screens to run
 first, and \code{\link[=sd_region_data]{sd_region_data()}} for the lattice itself.
+
+Other report checks: 
+\code{\link{brim}()},
+\code{\link{brimmer}()},
+\code{\link{brimmer_batch}()},
+\code{\link{brimmest_batch}()},
+\code{\link{implied_range}()}
 }
+\concept{report checks}

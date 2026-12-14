@@ -16,7 +16,7 @@
 #' `Z_{n-1}` relaxation used throughout the package); pass `granularity = "integer"` to
 #' require a GRIM-consistent mean, so the whole sample is integer.
 #'
-#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, the scale limits.
+#' @inheritParams sd_bounds
 #' @param n Integer scalar, sample size (`n >= 2`).
 #' @param mean Numeric scalar, the target mean in `[l, u]`.
 #' @param which `"max"` (default) or `"min"`.
@@ -24,6 +24,7 @@
 #'   `"integer"` (requires a GRIM-consistent mean).
 #' @return A numeric vector of length `n` whose mean is `mean` and whose sample
 #'   SD equals the requested bound.
+#' @family bounds
 #' @examples
 #' x <- sd_bounds_sample(scale_min = 1, scale_max = 7, n = 30, mean = 2.9667, which = "max")
 #' c(mean = mean(x), sd = sd(x))          # 2.9667 and the max-SD bound

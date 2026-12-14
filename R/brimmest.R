@@ -165,6 +165,7 @@ round_exact <- function(num, den, rounding, root = FALSE) {
 #' [roundwork::unround()] does, since software does not reliably round decimal
 #' ties to even.
 #'
+#' @inheritParams sd_bounds
 #' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, the scale limits. Integer-valued (in mean-score
 #'   units when `n_items > 1` and `scoring` is `"meanscored"`).
 #' @param n Integer scalar, sample size.
@@ -177,8 +178,6 @@ round_exact <- function(num, den, rounding, root = FALSE) {
 #'   scrutiny: `"up_or_down"` (default), `"ceiling_or_floor"`, `"up"`,
 #'   `"down"`, `"even"`, `"ceiling"`, `"floor"`, `"trunc"`, `"anti_trunc"`. A
 #'   tuple is possible if it is reachable under any of them.
-#' @param scoring "singleitem" (default), "sumscored", or "meanscored".
-#' @param n_items Positive whole number of response items (default 1).
 #' @param max_cells Guard on the dynamic program's state space (default
 #'   `2e7`); the enumeration errors rather than exhausting memory above it.
 #' @param search_budget Node budget for the constructive search (default
@@ -200,6 +199,7 @@ round_exact <- function(num, den, rounding, root = FALSE) {
 #'   and `note`.
 #' @seealso [brim()] and [brimmer()] for the closed-form screens to run
 #'   first, and [sd_region_data()] for the lattice itself.
+#' @family report checks
 #' @examples
 #' # a report a real 1-5 scale sample can produce
 #' brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 3.0, sd = 1.0, digits_mean = 1,
@@ -496,17 +496,15 @@ brimmest_tbl <- function(mean, sd, consistent, rules) {
 #' than one value per row, and the others are controls on the call; passing
 #' any of them as a column is an error rather than a silent per-row reading.
 #'
-#' @param data A data frame, one reported statistic set per row.
+#' @inheritParams brimmer_batch
 #' @param ... Constant arguments applied to all rows.
-#' @param include_inputs If TRUE (default), returns `data` column-bound to the
-#'   results; if FALSE, only the result columns (same row order), for drop-in
-#'   use inside a `dplyr::mutate()` / `purrr` pipeline.
 #' @return A tibble of class `strait_check` with the [brimmest()] columns,
 #'   one row per input row. With `include_inputs = TRUE`, `data` comes first
 #'   and the result's `mean` and `sd` are left out, since `data` already has
 #'   them.
 #' @seealso [brimmest()] for one design at a time, [brimmer_batch()] for the
 #'   closed-form screen to run first.
+#' @family report checks
 #' @examples
 #' reports <- data.frame(mean = c(3.0, 1.3, 2.5),
 #'                       sd   = c(1.0, 0.9, 1.2))

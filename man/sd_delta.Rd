@@ -61,4 +61,16 @@ sd_max_muilwijk(m, 7, 1, 5)^2 * sd_delta(m, 7, 1, 5)
 \seealso{
 \code{\link[=sd_max_muilwijk]{sd_max_muilwijk()}} for the uncorrected arch,
 \code{\link[=sd_max_structure_s]{sd_max_structure_s()}} for the corrected maximum.
+
+Other bound primitives: 
+\code{\link{sd_max_muilwijk}()},
+\code{\link{sd_max_span}()},
+\code{\link{sd_max_span_n}()},
+\code{\link{sd_max_structure_s}()},
+\code{\link{sd_min_integer}()},
+\code{\link{sd_min_one_pin}()},
+\code{\link{sd_min_quasi_integer}()},
+\code{\link{sd_min_two_pin}()},
+\code{\link{v_max_alpha}()}
 }
+\concept{bound primitives}

@@ -194,6 +194,7 @@ umbrella_contour <- function(data, by = NULL) {
 #'   is itself 0.
 #' @seealso [sd_max_muilwijk()] for the uncorrected arch,
 #'   [sd_max_structure_s()] for the corrected maximum.
+#' @family bound primitives
 #' @examples
 #' # whole counts at the midpoint of a 1-5 scale at n = 7: delta = 6/7
 #' sd_delta(mean = 3, n = 7, scale_min = 1, scale_max = 5)

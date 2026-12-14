@@ -42,3 +42,10 @@ sd_bounds_pomp_plot(curve)
 # "parity" is a linear rescaling, so the umbrella keeps its shape
 sd_bounds_pomp_plot(curve, reference = "parity")
 }
+\seealso{
+Other plots: 
+\code{\link{sd_bounds_plot}()},
+\code{\link{sd_region_plot}()},
+\code{\link{umbrella_plot}()}
+}
+\concept{plots}

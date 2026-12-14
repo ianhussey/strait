@@ -64,6 +64,8 @@ cumulants_from_pmf <- function(pmf) {
 
 #' Beta-binomial cumulants
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' Population mean, cumulants \eqn{\kappa_2, \dots, \kappa_6}, skewness
 #' \eqn{\gamma_1} and excess kurtosis \eqn{\gamma_2} of
 #' BetaBinomial\eqn{(m, \mu, \rho)}, computed exactly from the pmf
@@ -75,6 +77,7 @@ cumulants_from_pmf <- function(pmf) {
 #' @param rho Intra-class correlation in \eqn{[0, 1]}. \eqn{\rho \le 0} is
 #'   the binomial; \eqn{\rho = 1} puts all mass on the two endpoints.
 #' @return A one-row tibble with `mean`, `k2` to `k6`, `g1` and `g2`.
+#' @family plausibility
 #' @examples
 #' bb_cumulants(63, 25 / 63, 0.052)
 #' @export
@@ -264,6 +267,8 @@ s2_from_joint <- function(joint, sums = NULL) {
 
 #' Exact sampling distribution of the sample variance of beta-binomial scores
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' The exact distribution of the unbiased sample variance \eqn{S^2} of \eqn{n}
 #' iid BetaBinomial\eqn{(m, \mu, \rho)} scores, by dynamic programming over
 #' the joint state \eqn{(\sum X, \sum X^2)}. Feasible because \eqn{X} is a
@@ -279,6 +284,7 @@ s2_from_joint <- function(joint, sums = NULL) {
 #' @return A named list (by `n`) of tibbles with columns `s2` and `prob`,
 #'   sorted by `s2`. The attribute `lost` is the probability mass discarded
 #'   by pruning (values and sums below \eqn{10^{-17}}).
+#' @family plausibility
 #' @examples
 #' d <- s2_exact(m = 4, mu = 0.4, rho = 0.1, n = 5)[["5"]]
 #' sum(d$prob)
@@ -441,6 +447,8 @@ sd_plausibility_row <- function(
 
 #' Plausibility bounds for a reported SD on a bounded integer scale
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' Quantiles of the sampling distribution of the sample SD under a
 #' beta-binomial data-generating process: the range of SDs that samples of
 #' size `n` would produce at mean `mean` if scores were
@@ -527,6 +535,7 @@ sd_plausibility_row <- function(
 #'   missing input or a mean outside the scale gives `NA` bounds with a note.
 #' @seealso [sd_min_integer()], [sd_max_structure_s()] for the hard bounds;
 #'   [rho_from_summary()], [rho_corpus_fit()] for estimating `rho`.
+#' @family plausibility
 #' @examples
 #' # BDI-II (0-63), M = 25, SD = 8 sets rho by the method of moments
 #' sd_plausibility(0, 63, n = c(20, 50, 100, 500), mean = 25, sd = 8,
@@ -790,14 +799,15 @@ plausibility_check_scale <- function(l, u) {
 
 #' Method-of-moments rho from summary statistics
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' \eqn{\hat\mu = (mean - l)/m} and \eqn{\hat\rho = [sd^2/(m\hat\mu(1 -
 #' \hat\mu)) - 1]/(m - 1)}. \eqn{\hat\rho} is linear in \eqn{S^2}, so it is
 #' unbiased for \eqn{\rho} (given \eqn{\mu}), with sampling variance
 #' \eqn{\mathrm{Var}(S^2)/[m(m - 1)\mu(1 - \mu)]^2}. Negative
 #' \eqn{\hat\rho} are kept, not truncated.
 #'
-#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Scale limits (scalars); `u - l` a whole number \eqn{\ge 2}
-#'   (on a two-point scale \eqn{\rho} is not identified).
+#' @inheritParams sd_plausibility
 #' @param n,mean,sd Reported sample size, mean and SD (vectors, each of
 #'   length 1 or a common length).
 #' @param ... Must be empty.
@@ -808,6 +818,7 @@ plausibility_check_scale <- function(l, u) {
 #' @note The variance treats \eqn{\mu} as known. Its sampling error adds a
 #'   term of order \eqn{1/n} that is small next to \eqn{\mathrm{Var}(S^2)}
 #'   except near the scale limits.
+#' @family plausibility
 #' @examples
 #' rho_from_summary(0, 63, n = c(50, 120), mean = c(25, 12), sd = c(8, 7))
 #' @export
@@ -875,6 +886,8 @@ rho_corpus_rows <- function(corpus, rho_var = rep(NA_real_, nrow(corpus))) {
 
 #' Corpus meta-regression of rho on mu
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' Fits a random-effects meta-regression of per-study method-of-moments
 #' \eqn{\hat\rho_i} on \eqn{\hat\mu_i}, with a natural spline in
 #' \eqn{\hat\mu}, from summary statistics alone (no raw data). The sampling
@@ -892,6 +905,7 @@ rho_corpus_rows <- function(corpus, rho_var = rep(NA_real_, nrow(corpus))) {
 #'   the spline `basis`, the per-study `data` (a tibble with `mu_hat`,
 #'   `rho_hat`, `var_rho`) and `tau` (\eqn{\hat\tau}). Use [predict()] on it.
 #' @seealso [predict.rho_corpus()], [sd_plausibility()]
+#' @family plausibility
 #' @examples
 #' if (requireNamespace("metafor", quietly = TRUE)) {
 #'   set.seed(1)
@@ -955,6 +969,8 @@ rho_corpus_fit <- function(corpus, df = 3, iterate = TRUE, ...) {
 
 #' Predict rho and tau from a corpus fit
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' @param object A `rho_corpus` object from [rho_corpus_fit()].
 #' @param mu Mean proportions \eqn{(mean - l)/(u - l)} at which to predict.
 #' @param ... Unused.
@@ -963,6 +979,7 @@ rho_corpus_fit <- function(corpus, df = 3, iterate = TRUE, ...) {
 #'   se^2}}, the spread to pass as `tau` to [sd_plausibility()] when the
 #'   prediction's own uncertainty should count.
 #' @seealso [rho_corpus_fit()]
+#' @family plausibility
 #' @examples
 #' if (requireNamespace("metafor", quietly = TRUE)) {
 #'   set.seed(1)

@@ -310,6 +310,7 @@ candidate_means <- function(m_lo, m_hi, n, grid_n = ENVELOPE_GRID_POINTS) {
 #'   `grim`, `grimmer` (scrutiny's verdicts; NA when not applicable),
 #'   `sd_in_bounds` (NA when no `sd` supplied), `note`.
 #'
+#' @family bounds
 #' @examples
 #' sd_bounds()                                     # 0 <= s < Inf
 #' sd_bounds(scale_min = 1, scale_max = 5)                         # range-only ceiling

@@ -125,3 +125,10 @@ umbrella_plot(sd_bounds_curve(scale_min = 1, scale_max = 3, n = 12))
 # the same without kinks: its edges are smooth arcs
 umbrella_plot(sd_region_data(scale_min = 1, scale_max = 3, n = 12, rule = "mean_naive_floor"))
 }
+\seealso{
+Other plots: 
+\code{\link{sd_bounds_plot}()},
+\code{\link{sd_bounds_pomp_plot}()},
+\code{\link{sd_region_plot}()}
+}
+\concept{plots}

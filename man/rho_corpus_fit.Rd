@@ -22,6 +22,9 @@ the spline \code{basis}, the per-study \code{data} (a tibble with \code{mu_hat},
 \code{rho_hat}, \code{var_rho}) and \code{tau} (\eqn{\hat\tau}). Use \code{\link[=predict]{predict()}} on it.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+}
+\details{
 Fits a random-effects meta-regression of per-study method-of-moments
 \eqn{\hat\rho_i} on \eqn{\hat\mu_i}, with a natural spline in
 \eqn{\hat\mu}, from summary statistics alone (no raw data). The sampling
@@ -45,4 +48,12 @@ if (requireNamespace("metafor", quietly = TRUE)) {
 }
 \seealso{
 \code{\link[=predict.rho_corpus]{predict.rho_corpus()}}, \code{\link[=sd_plausibility]{sd_plausibility()}}
+
+Other plausibility: 
+\code{\link{bb_cumulants}()},
+\code{\link{predict.rho_corpus}()},
+\code{\link{rho_from_summary}()},
+\code{\link{s2_exact}()},
+\code{\link{sd_plausibility}()}
 }
+\concept{plausibility}

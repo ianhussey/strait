@@ -69,3 +69,10 @@ sd_region_plot(sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "alpha
                                           rule = "quasi", n_items = 2))
 }
 }
+\seealso{
+Other plots: 
+\code{\link{sd_bounds_plot}()},
+\code{\link{sd_bounds_pomp_plot}()},
+\code{\link{umbrella_plot}()}
+}
+\concept{plots}

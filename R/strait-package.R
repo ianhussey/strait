@@ -16,6 +16,41 @@
 #' and visualise both on the native and POMP scales (\code{sd_bounds_plot()},
 #' \code{sd_bounds_pomp_plot()}, \code{umbrella_plot()}).
 #'
+#' @section Conventions:
+#' **Arguments.** Scale limits are `scale_min` and `scale_max`, and observed
+#' (attained) extremes `observed_min` and `observed_max`; the help pages and
+#' the accompanying article write them \eqn{l}, \eqn{u}, \eqn{a} and
+#' \eqn{b}. Reported values are `mean`, `sd` and `n`, each reported value has
+#' its decimal places in `digits_<argument>` (`digits_mean`, `digits_sd`),
+#' as in scrutiny, and the number of items in a composite is `n_items`
+#' (\eqn{k} in the article). `granularity` is `"continuous"`, `"integer"` or
+#' `"quasiinteger"`, and `scoring` is `"singleitem"`, `"sumscored"` or
+#' `"meanscored"`. `rounding` takes roundwork's method names, `"up_or_down"`
+#' by default when values are reported. Functions that warn take
+#' `quiet = TRUE` to stay silent.
+#'
+#' **Results.** The report checks ([brim()], [brimmer()], [brimmest()] and
+#' their batch forms) return a tibble of class `strait_check` that leads with
+#' `check` (the test's name), `consistent` and `failed_tests`, has the
+#' check's own columns after them, and ends with `note`. Every test is exact
+#' (GRIM and GRIMMER come from scrutiny 1.0.0 or later), so `consistent` is
+#' `FALSE` only when no dataset has the reported statistics, and `NA` when
+#' an input is missing. Printing a result counts consistent and inconsistent
+#' reports.
+#'
+#' **Batches.** Each check takes one report; [brimmer_batch()] and
+#' [brimmest_batch()] run it on every row of a data frame, taking per-row
+#' values from columns named like the arguments and constants from `...`.
+#'
+#' **Lifecycle.** Functions whose method is still being validated carry an
+#' *Experimental* badge on their help page and may change without a
+#' deprecation period: the SD plausibility model ([sd_plausibility()] and
+#' its helpers), GRIM aggregation ([grim_aggregate()] and its helpers) and
+#' the alpha-conditional bounds ([sd_bounds_alpha()], [v_max_alpha()]).
+#' The GRIM aggregation functions keep scrutiny's argument names
+#' (`digits_x`, `items_averaged`) because they are expected to move to
+#' scrutiny.
+#'
 #' @seealso The package README and vignette (\code{vignette("strait")}) for a
 #'   worked example and the method background.
 #' @keywords internal

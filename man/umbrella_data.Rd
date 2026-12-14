@@ -17,15 +17,18 @@ umbrella_data(
 )
 }
 \arguments{
-\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars, limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, logical limits.}
 
-\item{n}{Integer scalar, sample size.}
+\item{n}{Integer scalar or NULL, sample size (\code{n >= 2} when given).}
 
 \item{digits}{Integer, reported decimal places (grid step \code{10^-digits}).}
 
 \item{granularity}{Response granularity (default \code{"integer"}).}
 
-\item{scoring, n_items}{As in \code{\link[=sd_bounds]{sd_bounds()}}.}
+\item{scoring}{"singleitem" (default), "sumscored", or "meanscored".}
+
+\item{n_items}{Positive whole number of response items (default 1). Must be
+1 for \code{scoring = "singleitem"}.}
 
 \item{alpha}{Optional reported Cronbach's alpha; when supplied the bounds each
 cell is tested against are the alpha-conditional ones, so the grid shows the
@@ -59,3 +62,9 @@ head(grid)
 # how many pairs survive every test
 table(grid$consistent)
 }
+\seealso{
+Other plot data: 
+\code{\link{sd_bounds_curve}()},
+\code{\link{sd_region_data}()}
+}
+\concept{plot data}

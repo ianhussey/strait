@@ -26,7 +26,7 @@ brimmer(
 
 \item{observed_min, observed_max}{(\eqn{a}, \eqn{b} in the article) Numeric scalars or NULL, observed (attained) extremes.}
 
-\item{n}{Integer scalar, sample size.}
+\item{n}{Integer scalar or NULL, sample size (\code{n >= 2} when given).}
 
 \item{mean}{Numeric scalar or NULL, the reported mean.}
 
@@ -48,9 +48,11 @@ as in scrutiny (default \code{"up_or_down"}); NULL treats inputs as exact. See
 
 \item{scoring}{"singleitem" (default), "sumscored", or "meanscored".}
 
-\item{n_items}{Positive whole number of response items (default 1).}
+\item{n_items}{Positive whole number of response items (default 1). Must be
+1 for \code{scoring = "singleitem"}.}
 
-\item{alpha}{Numeric scalar or NULL, reported Cronbach's alpha.}
+\item{alpha}{Numeric scalar or NULL, reported Cronbach's alpha (requires
+\code{scoring = "sumscored"} or \code{"meanscored"}).}
 }
 \value{
 A one-row tibble of class \code{strait_check}: \code{check} (\code{"brimmer"}),
@@ -133,4 +135,12 @@ brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2,
 \code{\link[=brim]{brim()}} for the mean-side test, \code{\link[=brimmest]{brimmest()}} for the exact
 certificate that settles what this test can only screen, and
 \code{\link[=brimmer_batch]{brimmer_batch()}} to apply this across a data frame.
+
+Other report checks: 
+\code{\link{brim}()},
+\code{\link{brimmer_batch}()},
+\code{\link{brimmest}()},
+\code{\link{brimmest_batch}()},
+\code{\link{implied_range}()}
 }
+\concept{report checks}

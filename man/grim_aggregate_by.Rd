@@ -21,6 +21,9 @@ point quantity and \verb{_lower} / \verb{_upper} columns per interval. Groups wi
 no informative values have \code{NA} for everything past \code{F}.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+}
+\details{
 Runs \code{\link[=grim_aggregate]{grim_aggregate()}} separately within each group of \code{data} (e.g. one
 group per paper) and returns one row per group. A missing \code{by} value forms
 its own group.
@@ -35,4 +38,9 @@ grim_aggregate_by(dat, by = "paper", digits_x = 2, items_averaged = 1)
 }
 \seealso{
 \code{\link[=grim_aggregate]{grim_aggregate()}}
+
+Other GRIM aggregation: 
+\code{\link{grim_aggregate}()},
+\code{\link{grim_sensitivity}()}
 }
+\concept{GRIM aggregation}

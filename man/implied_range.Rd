@@ -25,7 +25,7 @@ implied_range(
 
 \item{observed_min, observed_max}{(\eqn{a}, \eqn{b} in the article) Numeric scalars or NULL, observed (attained) extremes.}
 
-\item{n}{Integer scalar, sample size.}
+\item{n}{Integer scalar or NULL, sample size (\code{n >= 2} when given).}
 
 \item{mean}{Numeric scalar or NULL, the reported mean.}
 
@@ -45,7 +45,8 @@ as in scrutiny (default \code{"up_or_down"}); NULL treats inputs as exact. See
 
 \item{scoring}{"singleitem" (default), "sumscored", or "meanscored".}
 
-\item{n_items}{Positive whole number of response items (default 1).}
+\item{n_items}{Positive whole number of response items (default 1). Must be
+1 for \code{scoring = "singleitem"}.}
 }
 \value{
 A one-row tibble: \code{min_at_most}, \code{max_at_least}, and \code{note}. A
@@ -103,4 +104,12 @@ implied_range(scale_min = 1, scale_max = 7, n = 30, mean = 4.00, digits_mean = 2
 \seealso{
 \code{\link[=brimmer]{brimmer()}}, whose question this extends from "is the report
 possible?" to "what must the data look like?".
+
+Other report checks: 
+\code{\link{brim}()},
+\code{\link{brimmer}()},
+\code{\link{brimmer_batch}()},
+\code{\link{brimmest}()},
+\code{\link{brimmest_batch}()}
 }
+\concept{report checks}
