@@ -1,5 +1,13 @@
 # Changelog
 
+## strait 0.6.10
+
+- `cran-comments.md` records the local macOS
+  `devtools::check(remote = TRUE, manual = TRUE)` and
+  `urlchecker::url_check()` results.
+- `inst/WORDLIST` adds the words the macOS spell checker flags (for
+  example Poisson, SDs, unrounded), so the spelling test output matches.
+
 ## strait 0.6.9
 
 ### New features
