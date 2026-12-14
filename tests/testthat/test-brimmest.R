@@ -143,3 +143,31 @@ test_that("the lattice cache returns an identical object", {
   expect_identical(a, b)
   expect_identical(a, strait:::attainable_lattice(1, 5, 9, 1))
 })
+
+test_that("up_or_down lets the mean's and the SD's ties round different ways (#14)", {
+  # ten 1s and six 2s: mean 1.375 rounds up to 1.38, SD 0.5 rounds down to 0
+  x <- c(rep(1, 10), rep(2, 6))
+  expect_identical(sprintf("%.2f / %.0f", mean(x), sd(x)), "1.38 / 0")
+  for (engine in c("analytic", "search", "both")) {
+    res <- brimmest(scale_min = 1, scale_max = 5, n = 16, mean = 1.38, sd = 0,
+                    digits_mean = 2, digits_sd = 0, engine = engine)
+    expect_true(res$consistent)
+    expect_identical(res$rules, "up_or_down")
+  }
+  # one direction alone still misses it, and still names itself when it hits
+  expect_false(brimmest(scale_min = 1, scale_max = 5, n = 16, mean = 1.38, sd = 0,
+                        digits_mean = 2, digits_sd = 0,
+                        rounding = c("up", "down"))$consistent)
+  expect_identical(
+    brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 3.0, sd = 1.0,
+             digits_mean = 1, digits_sd = 1)$rules,
+    "up,down"
+  )
+  # the lattice route agrees: 10 such cells on 1-5 and 18 on 1-7 at n = 16
+  for (u in c(5, 7)) {
+    g <- expand.grid(mean = seq(1, u, by = 0.01), sd = 0:(u - 1))
+    res <- brimmest(scale_min = 1, scale_max = u, n = 16, mean = g$mean,
+                    sd = g$sd, digits_mean = 2, digits_sd = 0)
+    expect_identical(sum(res$rules == "up_or_down"), if (u == 5) 10L else 18L)
+  }
+})

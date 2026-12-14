@@ -22,7 +22,7 @@ keywords:
   - truncated scales
   - summary statistics
   - R
-version: 0.6.7
+version: 0.6.8
 doi: 10.5281/zenodo.21439905
 license: MIT
 url: "https://github.com/ianhussey/strait"
