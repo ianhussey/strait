@@ -13,6 +13,12 @@
 
 ## Test environments
 
-To be completed before submission: local macOS, win-builder (devel and
-release), and GitHub Actions (macOS, Windows and Ubuntu release, Ubuntu
-oldrel-1).
+* local macOS Tahoe 26.6 (aarch64), R 4.5.2: `devtools::check(remote = TRUE,
+  manual = TRUE)`, 0 errors, 0 warnings, 1 NOTE (New submission)
+  (2026-12-14, strait 0.6.7)
+* `urlchecker::url_check()`: only <https://doi.org/10.1177/1948550616673876>
+  returns 403, because the publisher (SAGE) blocks automated requests; the DOI
+  resolves in a browser.
+* GitHub Actions: macOS and Windows (release), Ubuntu (release, oldrel-1)
+* win-builder (R-devel and R-release): to be run on the final version before
+  submission
