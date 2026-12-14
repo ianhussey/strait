@@ -3,7 +3,8 @@
 # program that enumerates the lattice.
 
 # The rounding methods brimmest() certifies against. A certificate needs a
-# definite direction, so the compound methods stand for their two parts.
+# definite direction, so "ceiling_or_floor" stands for its two parts and
+# "up_or_down" for its two parts plus the mixed case (see expand_rounding()).
 BRIMMEST_ROUNDING <- c(
   "up_or_down",
   "ceiling_or_floor",
@@ -21,7 +22,10 @@ expand_rounding <- function(rounding) {
     purrr::map(function(method) {
       switch(
         method,
-        up_or_down = c("up", "down"),
+        # the two directions, then "up_or_down" itself: each statistic's tie
+        # may go either way on its own, so a mean that rounded up beside an
+        # SD that rounded down is not lost (#14)
+        up_or_down = c("up", "down", "up_or_down"),
         ceiling_or_floor = c("ceiling", "floor"),
         method
       )
@@ -41,7 +45,9 @@ expand_rounding <- function(rounding) {
 #
 # Returns `lo` and `hi`, the step counts with ties resolved down and up. They
 # differ only under "even", which, like roundwork::unround(), lets a tie go
-# either way: software does not reliably round decimal ties to even.
+# either way: software does not reliably round decimal ties to even; and
+# under "up_or_down", where the mean's and the SD's ties are free of each
+# other.
 # Directions follow roundwork: "up" takes ties toward +Inf, "trunc" toward 0.
 round_exact <- function(num, den, rounding, root = FALSE) {
   if (root) {
@@ -64,7 +70,8 @@ round_exact <- function(num, den, rounding, root = FALSE) {
     rounding,
     up = up,
     down = down,
-    even = return(list(lo = down, hi = up)),
+    even = ,
+    up_or_down = return(list(lo = down, hi = up)),
     ceiling = whole + !on_int,
     floor = whole,
     trunc = dplyr::if_else(nonneg, whole, whole + !on_int),
@@ -155,13 +162,16 @@ round_exact <- function(num, den, rounding, root = FALSE) {
 #' A hit certifies possibility under whichever rounding rule produced it. A
 #' miss certifies impossibility only *relative to the rules in `rounding`*,
 #' because a report unreachable under one convention may be reachable under
-#' another. The default, `"up_or_down"`, takes the union of `"up"` and `"down"`,
-#' which spans the usual ambiguity about how a source rounded its halves.
+#' another. The default, `"up_or_down"`, lets each statistic's halves round
+#' either way, independently of the other's, which spans the usual ambiguity
+#' about how a source rounded its halves. `rules` then names `"up"` and/or
+#' `"down"` when one direction reaches the report for both statistics, and
+#' `"up_or_down"` only when the mean's and the SD's ties had to go different
+#' ways.
 #' Narrow it only when the source's convention is actually known: certifying
 #' against one rule when the paper used another manufactures a false
 #' impossibility. Rounding the lattice forward needs a definite direction, so
-#' the compound methods `"up_or_down"` and `"ceiling_or_floor"` stand for
-#' their two parts, and `"even"` lets a tie round either way, as
+#' `"ceiling_or_floor"` stands for its two parts, and `"even"` lets a tie round either way, as
 #' [roundwork::unround()] does, since software does not reliably round decimal
 #' ties to even.
 #'
@@ -195,7 +205,9 @@ round_exact <- function(num, den, rounding, root = FALSE) {
 #'   tuple: `check` (`"brimmest"`), `consistent` (logical: is the tuple
 #'   reachable by some integer sample?), `failed_tests`
 #'   (`"brimmest"` or `""`), `mean`, `sd`, `rules` (the rounding methods
-#'   under which the tuple is reachable, comma-separated and `""` when none)
+#'   under which the tuple is reachable, comma-separated and `""` when none;
+#'   `"up_or_down"` appears only when the mean's and the SD's ties went
+#'   different ways)
 #'   and `note`.
 #' @seealso [brim()] and [brimmer()] for the closed-form screens to run
 #'   first, and [sd_region_data()] for the lattice itself.
@@ -381,11 +393,21 @@ brimmest <- function(
   }
 
   if (use_target) {
-    hits <- rounding |>
-      purrr::map(function(rule) {
-        purrr::map_lgl(seq_len(n_reports), function(i) certify_one(i, rule))
-      }) |>
-      unlist()
+    hit_cols <- list()
+    for (rule in rounding) {
+      todo <- seq_len(n_reports)
+      if (rule == "up_or_down") {
+        # it only adds the mixed-tie reports, so skip those "up" or "down"
+        # already settled
+        done <- Reduce(`|`, hit_cols[intersect(c("up", "down"), names(hit_cols))],
+                       rep(FALSE, n_reports))
+        todo <- todo[!done]
+      }
+      col <- rep(FALSE, n_reports)
+      col[todo] <- purrr::map_lgl(todo, function(i) certify_one(i, rule))
+      hit_cols[[rule]] <- col
+    }
+    hits <- unlist(hit_cols, use.names = FALSE)
   } else {
     # one lattice per design, reused across every reported tuple and cached so
     # that repeated calls on the same design pay for it once
@@ -452,7 +474,13 @@ brimmest <- function(
     sd = sd,
     consistent = rowSums(hit_mat) > 0,
     rules = purrr::map_chr(seq_len(n_reports), function(i) {
-      paste(rounding[hit_mat[i, ]], collapse = ",")
+      hit_rules <- rounding[hit_mat[i, ]]
+      # "up_or_down" is listed only when it alone reaches the report, i.e.
+      # the mean's and the SD's ties went different ways
+      if (any(c("up", "down") %in% hit_rules)) {
+        hit_rules <- setdiff(hit_rules, "up_or_down")
+      }
+      paste(hit_rules, collapse = ",")
     })
   )
 }
