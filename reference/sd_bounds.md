@@ -205,7 +205,9 @@ sd_bounds(scale_min = 1, scale_max = 5, n = 9, mean = 2.44, granularity = "quasi
 #>   min_sd max_sd feasible min_rule      max_rule grim  grimmer sd_in_bounds note 
 #>    <dbl>  <dbl> <lgl>    <chr>         <chr>    <lgl> <lgl>   <lgl>        <chr>
 #> 1  0.522   1.94 TRUE     quasiinteger… Structu… NA    NA      NA           NA   
-sd_bounds(observed_min = 2, observed_max = 4, n = 9, mean = 2.44, granularity = "integer")   # attained
+# attained
+sd_bounds(observed_min = 2, observed_max = 4, n = 9, mean = 2.44,
+          granularity = "integer")
 #> # A tibble: 1 × 9
 #>   min_sd max_sd feasible min_rule max_rule grim  grimmer sd_in_bounds note      
 #>    <dbl>  <dbl> <lgl>    <chr>    <chr>    <lgl> <lgl>   <lgl>        <chr>     
