@@ -131,7 +131,7 @@ band_polygon <- function(d, by) {
 #' @seealso [umbrella_plot()] to draw it, [band_polygon()] for the ring
 #'   construction, [umbrella_data()] for the lattice.
 #' @examples
-#' grid <- umbrella_data(l = 1, u = 3, n = 12, digits = 1)
+#' grid <- umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits = 1)
 #' rings <- umbrella_contour(grid)
 #'
 #' # one region here, and it spans the scale
@@ -187,7 +187,7 @@ umbrella_contour <- function(data, by = NULL) {
 #'
 #' @param mean Numeric vector, mean(s) in `[lower, upper]`.
 #' @param n Integer scalar, sample size, `n >= 2`.
-#' @param lower,upper Numeric scalars, the effective limits.
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, the effective limits.
 #' @param tol Tolerance for snapping a near-whole count to whole.
 #' @return Numeric vector in `[0, 1]`, the fraction of the Muilwijk ceiling's
 #'   squared value that the sharp ceiling attains. 1 where the Muilwijk bound
@@ -196,17 +196,20 @@ umbrella_contour <- function(data, by = NULL) {
 #'   [sd_max_structure_s()] for the corrected maximum.
 #' @examples
 #' # whole counts at the midpoint of a 1-5 scale at n = 7: delta = 6/7
-#' sd_delta(mean = 3, n = 7, lower = 1, upper = 5)
+#' sd_delta(mean = 3, n = 7, scale_min = 1, scale_max = 5)
 #'
 #' # close to a limit the ceiling is barely attainable
-#' sd_delta(mean = 1.07, n = 7, lower = 1, upper = 5)
+#' sd_delta(mean = 1.07, n = 7, scale_min = 1, scale_max = 5)
 #'
 #' # it is exactly the gap between the two ceilings strait already exports
 #' m <- c(2, 3, 4)
 #' sd_max_structure_s(m, 7, 1, 5)^2
 #' sd_max_muilwijk(m, 7, 1, 5)^2 * sd_delta(m, 7, 1, 5)
 #' @export
-sd_delta <- function(mean, n, lower, upper, tol = 1e-9) {
+sd_delta <- function(mean, n, scale_min, scale_max, tol = 1e-9) {
+  check_renamed_args(c("lower", "upper"))
+  lower <- scale_min
+  upper <- scale_max
   R <- upper - lower
   nl <- n * (upper - mean) / R
   nu <- n * (mean - lower) / R

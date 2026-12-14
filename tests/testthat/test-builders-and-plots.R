@@ -1,5 +1,5 @@
 test_that("sd_bounds_curve() is hole-free under quasi-integer", {
-  cv <- sd_bounds_curve(l = 1, u = 7, n = 30, granularity = "quasiinteger")
+  cv <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, granularity = "quasiinteger")
   expect_true(all(c("mean", "min_sd", "max_sd", "feasible", "pomp_mean",
                     "parity_max", "ceil_parity", "floor_parity") %in% names(cv)))
   expect_false(any(is.na(cv$min_sd[cv$feasible])))
@@ -7,7 +7,7 @@ test_that("sd_bounds_curve() is hole-free under quasi-integer", {
 })
 
 test_that("umbrella_data() passing set matches an independent GRIMMER + bounds screen", {
-  um <- umbrella_data(n = 12, l = 1, u = 3, digits = 1)
+  um <- umbrella_data(n = 12, scale_min = 1, scale_max = 3, digits = 1)
   expect_true(all(c("mean", "sd", "min_sd", "max_sd", "in_bounds",
                     "grimmer", "consistent") %in% names(um)))
   # all three verdict categories must be present, or this proves little
@@ -27,21 +27,21 @@ test_that("umbrella_data() passing set matches an independent GRIMMER + bounds s
 })
 
 test_that("the plot functions return ggplot objects", {
-  cv  <- sd_bounds_curve(l = 1, u = 7, n = 30, granularity = "quasiinteger")
+  cv  <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, granularity = "quasiinteger")
   pts <- brimmer_map(
     data.frame(mean = c(3, 4, 5), sd = c(2.5, 0.2, 1.8)),
-    l = 1, u = 7, n = 30, digits_mean = 1, digits_sd = 1, granularity = "quasiinteger")
+    scale_min = 1, scale_max = 7, n = 30, digits_mean = 1, digits_sd = 1, granularity = "quasiinteger")
   expect_s3_class(sd_bounds_plot(cv, reports = pts), "ggplot")
   expect_s3_class(sd_bounds_plot(sd_region_data(1, 7, 30), reports = pts), "ggplot")
   expect_s3_class(sd_bounds_pomp_plot(cv, reports = pts, reference = "parity"), "ggplot")
   expect_s3_class(sd_bounds_pomp_plot(cv, reports = pts, reference = "sharp"), "ggplot")
-  um <- umbrella_data(n = 12, l = 1, u = 7, digits = 2)
-  expect_s3_class(umbrella_plot(um, bounds = sd_bounds_curve(l = 1, u = 7, n = 12,
+  um <- umbrella_data(n = 12, scale_min = 1, scale_max = 7, digits = 2)
+  expect_s3_class(umbrella_plot(um, bounds = sd_bounds_curve(scale_min = 1, scale_max = 7, n = 12,
                                                              granularity = "quasiinteger")), "ggplot")
 })
 
 test_that("umbrella_plot() fills a band", {
-  cv <- sd_bounds_curve(l = 1, u = 5, n = 12)
+  cv <- sd_bounds_curve(scale_min = 1, scale_max = 5, n = 12)
   p <- umbrella_plot(cv, fill = "red")
   expect_s3_class(p, "ggplot")
   band <- ggplot2::layer_data(p, 2)
@@ -52,7 +52,7 @@ test_that("umbrella_plot() fills a band", {
   # once rounding is undone. A reported mean stands for the interval of half a
   # step around it (1.08 at n = 12 is 13 / 12, where the SD reaches 0.2887 but
   # is at most 0.277 at 1.08 itself), and so does a reported SD.
-  um <- umbrella_data(n = 12, l = 1, u = 5, digits = 2)
+  um <- umbrella_data(n = 12, scale_min = 1, scale_max = 5, digits = 2)
   ok <- um[um$consistent, ]
   cv <- cv[cv$feasible, ]
   h <- 0.005
@@ -65,7 +65,7 @@ test_that("umbrella_plot() fills a band", {
   hi <- around(ok$mean, "max_sd", max)
   expect_true(all(ok$sd >= lo - h - 1e-9 & ok$sd <= hi + h + 1e-9))
   # a band from sd_region_data() works the same way
-  sm <- sd_region_data(l = 1, u = 5, n = 12, rule = "mean_naive_floor")
+  sm <- sd_region_data(scale_min = 1, scale_max = 5, n = 12, rule = "mean_naive_floor")
   band <- ggplot2::layer_data(umbrella_plot(sm), 2)
   expect_equal(band$ymin, sm$min_sd)
   expect_equal(band$ymax, sm$max_sd)
@@ -101,7 +101,7 @@ test_that("bands are not drawn across a gap", {
 })
 
 test_that("sd_region_plot() draws only the consistent tuples of a lattice", {
-  um <- umbrella_data(n = 12, l = 1, u = 3, digits = 1)
+  um <- umbrella_data(n = 12, scale_min = 1, scale_max = 3, digits = 1)
   pts <- ggplot2::layer_data(sd_region_plot(um), 1)
   expect_equal(nrow(pts), sum(um$consistent))
 })
@@ -131,20 +131,20 @@ n_rings <- function(p) {
 }
 
 test_that("sd_bounds_curve() records the grid spacing it used", {
-  expect_equal(attr(sd_bounds_curve(l = 1, u = 7, n = 30), "step"), 6 / 1000)
-  expect_equal(attr(sd_bounds_curve(l = 1, u = 7, n = 30, by = 0.01), "step"), 0.01)
+  expect_equal(attr(sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30), "step"), 6 / 1000)
+  expect_equal(attr(sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.01), "step"), 0.01)
 })
 
 test_that("a hole-free band is one ring, however dense the kink lattice", {
   # n = 30 was already fine; 60 and 200 are the cases the median guess broke,
   # at 921 and 2001 rings respectively
   for (n in c(30, 60, 200)) {
-    cv <- sd_bounds_curve(l = 1, u = 7, n = n, granularity = "quasiinteger")
+    cv <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = n, granularity = "quasiinteger")
     expect_equal(n_rings(sd_bounds_plot(cv)), 1L,
                  info = sprintf("l = 1, u = 7, n = %d", n))
   }
   # and on a wider scale, where the threshold is crossed sooner
-  cv <- sd_bounds_curve(l = 0, u = 10, n = 80, granularity = "quasiinteger")
+  cv <- sd_bounds_curve(scale_min = 0, scale_max = 10, n = 80, granularity = "quasiinteger")
   expect_equal(n_rings(sd_bounds_plot(cv)), 1L)
 })
 
@@ -153,15 +153,15 @@ test_that("genuine gaps in the band still split it into separate rings", {
   # band is a comb: merging those into one ring would shade the impossible
   # means between the teeth as feasible, the error band_polygon() exists to
   # prevent. The fix must not over-merge.
-  cv <- sd_bounds_curve(l = 1, u = 7, n = 30, granularity = "integer")
+  cv <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, granularity = "integer")
   expect_gt(n_rings(sd_bounds_plot(cv)), 50L)
 })
 
 test_that("a hand-built uniform curve still works without the attribute", {
-  cv <- sd_bounds_curve(l = 1, u = 7, n = 60, granularity = "quasiinteger")
+  cv <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 60, granularity = "quasiinteger")
   flat <- data.frame(mean = seq(1, 7, by = 0.006))
   bd <- do.call(rbind, lapply(flat$mean, function(m)
-    sd_bounds(l = 1, u = 7, n = 60, mean = m, granularity = "quasiinteger")))
+    sd_bounds(scale_min = 1, scale_max = 7, n = 60, mean = m, granularity = "quasiinteger")))
   flat$min_sd <- bd$min_sd
   flat$max_sd <- bd$max_sd
   flat$feasible <- bd$feasible

@@ -1,11 +1,11 @@
 consistent_within <- function(l, u, ...) {
-  brimmer(l = l, u = u, n = 30, digits_mean = 2, digits_sd = 2, ...)$consistent
+  brimmer(scale_min = l, scale_max = u, n = 30, digits_mean = 2, digits_sd = 2, ...)$consistent
 }
 
 test_that("an SD near the ceiling forces both scale limits into the data", {
   r <- implied_range(
-    l = 1,
-    u = 7,
+    scale_min = 1,
+    scale_max = 7,
     n = 30,
     mean = 2.97,
     digits_mean = 2,
@@ -19,8 +19,8 @@ test_that("an SD near the ceiling forces both scale limits into the data", {
 
 test_that("a small SD forces only the neighbouring values", {
   r <- implied_range(
-    l = 1,
-    u = 7,
+    scale_min = 1,
+    scale_max = 7,
     n = 30,
     mean = 4.00,
     digits_mean = 2,
@@ -41,8 +41,8 @@ test_that("integer results are exactly where brimmer() changes its verdict", {
     m <- reports$mean[i]
     s <- reports$sd[i]
     r <- implied_range(
-      l = 1,
-      u = 7,
+      scale_min = 1,
+      scale_max = 7,
       n = 30,
       mean = m,
       digits_mean = 2,
@@ -80,8 +80,8 @@ test_that("integer results are exactly where brimmer() changes its verdict", {
 
 test_that("continuous results sit at the threshold of the bounds test", {
   r <- implied_range(
-    l = 1,
-    u = 7,
+    scale_min = 1,
+    scale_max = 7,
     n = 30,
     mean = 4.00,
     digits_mean = 2,
@@ -96,8 +96,8 @@ test_that("continuous results sit at the threshold of the bounds test", {
 
 test_that("a mean-scored composite is bounded on its 1/n_items grid", {
   r <- implied_range(
-    l = 1,
-    u = 5,
+    scale_min = 1,
+    scale_max = 5,
     n = 20,
     mean = 3.00,
     digits_mean = 2,
@@ -115,8 +115,8 @@ test_that("a mean-scored composite is bounded on its 1/n_items grid", {
 
 test_that("nothing forced: the bounds fall back to the mean", {
   r <- implied_range(
-    l = 1,
-    u = 7,
+    scale_min = 1,
+    scale_max = 7,
     n = 30,
     mean = 4.00,
     digits_mean = 2,
@@ -130,8 +130,8 @@ test_that("nothing forced: the bounds fall back to the mean", {
 
 test_that("attained extremes are returned as given", {
   r <- implied_range(
-    a = 2,
-    u = 7,
+    observed_min = 2,
+    scale_max = 7,
     n = 30,
     mean = 4.00,
     digits_mean = 2,
@@ -143,8 +143,8 @@ test_that("attained extremes are returned as given", {
 
 test_that("an inconsistent report has no implied range", {
   r <- implied_range(
-    l = 1,
-    u = 7,
+    scale_min = 1,
+    scale_max = 7,
     n = 30,
     mean = 3.51,
     digits_mean = 2,
@@ -157,15 +157,15 @@ test_that("an inconsistent report has no implied range", {
 })
 
 test_that("missing inputs are errors", {
-  expect_error(implied_range(l = 1, u = 7, n = 30, mean = 4), "sd")
-  expect_error(implied_range(l = 1, n = 30, mean = 4, sd = 1), "limits")
+  expect_error(implied_range(scale_min = 1, scale_max = 7, n = 30, mean = 4), "sd")
+  expect_error(implied_range(scale_min = 1, n = 30, mean = 4, sd = 1), "limits")
 })
 
 test_that("mean-scored data move the limit along the 1/n_items grid", {
   # SD 1.95 at mean 3 on 1-5 needs a 1: on [4/3, 5] the ceiling is about 1.87
   r <- implied_range(
-    l = 1,
-    u = 5,
+    scale_min = 1,
+    scale_max = 5,
     n = 20,
     mean = 3.00,
     digits_mean = 2,
@@ -181,8 +181,8 @@ test_that("mean-scored data move the limit along the 1/n_items grid", {
 
 test_that("a missing input gives NA results", {
   r <- implied_range(
-    l = 1,
-    u = 7,
+    scale_min = 1,
+    scale_max = 7,
     n = 30,
     mean = 3,
     digits_mean = 1,

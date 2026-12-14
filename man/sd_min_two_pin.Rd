@@ -4,10 +4,16 @@
 \alias{sd_min_two_pin}
 \title{Minimum SD with both observed extremes attained (two-pin floor)}
 \usage{
-sd_min_two_pin(a, b, n, mean = NULL, granularity = "continuous")
+sd_min_two_pin(
+  observed_min,
+  observed_max,
+  n,
+  mean = NULL,
+  granularity = "continuous"
+)
 }
 \arguments{
-\item{a, b}{Numeric scalars, observed minimum and maximum (attained).}
+\item{observed_min, observed_max}{(\eqn{a}, \eqn{b} in the article) Numeric scalars, observed minimum and maximum (attained).}
 
 \item{n}{Integer scalar, sample size, \code{n >= 2}.}
 
@@ -30,9 +36,9 @@ function does not check it.
 }
 \examples{
 # mean-agnostic floor: one observation pinned at each observed extreme
-sd_min_two_pin(a = 1, b = 7, n = 30)
+sd_min_two_pin(observed_min = 1, observed_max = 7, n = 30)
 
 # knowing the mean sharpens it, and granularity sharpens it again
-sd_min_two_pin(a = 1, b = 7, n = 30, mean = 3)
-sd_min_two_pin(a = 1, b = 7, n = 30, mean = 3, granularity = "integer")
+sd_min_two_pin(observed_min = 1, observed_max = 7, n = 30, mean = 3)
+sd_min_two_pin(observed_min = 1, observed_max = 7, n = 30, mean = 3, granularity = "integer")
 }

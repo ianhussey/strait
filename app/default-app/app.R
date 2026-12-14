@@ -181,7 +181,7 @@ bounds_curve <- function(p) {
     # (sd_bounds_curve() records the spacing it used, so sd_bounds_plot() no
     # longer has to guess it, and a coarser `by` would be safe here too.)
     out <- sd_bounds_curve(
-      l = p$l, u = p$u, n = p$n, granularity = p$granularity,
+      scale_min = p$l, scale_max = p$u, n = p$n, granularity = p$granularity,
       scoring = p$scoring, n_items = p$k, alpha = p$alpha
     )
     attr(out, "thinned") <- FALSE
@@ -195,7 +195,7 @@ bounds_curve <- function(p) {
   means <- seq(p$l, p$u, length.out = 1200)
   out <- do.call(rbind, lapply(means, function(mu) {
     d <- sd_bounds(
-      l = p$l, u = p$u, a = p$a, b = p$b, n = p$n, mean = mu,
+      scale_min = p$l, scale_max = p$u, observed_min = p$a, observed_max = p$b, n = p$n, mean = mu,
       granularity = p$granularity, scoring = p$scoring, n_items = p$k, alpha = p$alpha
     )
     data.frame(
@@ -1030,7 +1030,7 @@ server <- function(input, output, session) {
       value = 0.5,
       tryCatch(
         brimmest(
-          l = p$l, u = p$u, n = p$n, mean = p$mean, sd = p$sd,
+          scale_min = p$l, scale_max = p$u, n = p$n, mean = p$mean, sd = p$sd,
           digits_mean = p$digits_mean, digits_sd = p$digits_sd,
           rounding = p$rounding,
           scoring = p$scoring, n_items = p$k

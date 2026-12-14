@@ -5,7 +5,7 @@
 \title{Minimum SD with one observed extreme attained (one-pin floor)}
 \usage{
 sd_min_one_pin(
-  pin,
+  observed,
   n,
   mean,
   granularity = "continuous",
@@ -13,7 +13,7 @@ sd_min_one_pin(
 )
 }
 \arguments{
-\item{pin}{Numeric scalar, the attained extreme.}
+\item{observed}{Numeric scalar, the attained extreme (the pin in the article).}
 
 \item{n}{Integer scalar, sample size, \code{n >= 2}.}
 
@@ -38,8 +38,8 @@ reflection.
 }
 \examples{
 # an observed maximum of 7 alongside a mean of 3 forces some spread
-sd_min_one_pin(pin = 7, n = 30, mean = 3)
+sd_min_one_pin(observed = 7, n = 30, mean = 3)
 
 # the mirror case: an observed minimum of 1 alongside a mean of 5
-sd_min_one_pin(pin = 1, n = 30, mean = 5, side = "min")
+sd_min_one_pin(observed = 1, n = 30, mean = 5, side = "min")
 }

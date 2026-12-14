@@ -192,13 +192,13 @@ lambda_support <- function(f, q, mle, c) {
 
 # Internal: confidence interval for lambda by inverting Poisson-binomial tails
 # with rates lambda * q_i.
-lambda_ci <- function(f, q, conf_level) {
+lambda_ci <- function(f, q, conf_level, quiet = FALSE) {
   F <- sum(f)
   alpha_half <- (1 - conf_level) / 2
   upper_gap <- function(l) poisbinom_tails(l * q, F)[["upper"]] - alpha_half
   lower_gap <- function(l) poisbinom_tails(l * q, F)[["lower"]] - alpha_half
   if (F > 0 && upper_gap(1) < 0) {
-    cli::cli_warn(
+    if (!quiet) cli::cli_warn(
       "Even lambda = 1 makes {F} or more failures less likely than
       (1 - conf_level) / 2: the mixture model is rejected, so the confidence
       interval is NA."
@@ -462,6 +462,9 @@ grim_aggregate_row <- function(
 #'   warning.
 #' @param conf_level Confidence level for that interval, in (0, 1). Default
 #'   0.90.
+#' @param quiet If `TRUE`, suppress the warnings about values that fail GRIM
+#'   although every ending is consistent, and about a rejected mixture model.
+#'   Default `FALSE`.
 #'
 #' @return An object of class `grim_aggregate`: a list with
 #'   * `summary`: a long tibble, one row per quantity in ladder order, with
@@ -494,7 +497,8 @@ grim_aggregate <- function(
   eps = NULL,
   support_c = c(8, 32),
   ci = FALSE,
-  conf_level = 0.90
+  conf_level = 0.90,
+  quiet = FALSE
 ) {
   grim_aggregate_check_dots(...)
   if (
@@ -541,7 +545,7 @@ grim_aggregate <- function(
   flag_impossible <- f == 1L & p_unif >= 1 - tol
   if (any(flag_impossible)) {
     impossible_rows <- which(flag_impossible)
-    cli::cli_warn(
+    if (!quiet) cli::cli_warn(
       "{length(impossible_rows)} value(s) fail GRIM although every ending on
       the grid is consistent with their N (rows {impossible_rows}). This
       indicates an extraction or reporting error; they are flagged and
@@ -715,7 +719,7 @@ grim_aggregate <- function(
     )
   }
   if (isTRUE(ci)) {
-    interval <- lambda_ci(f_informative, q_informative, conf_level)
+    interval <- lambda_ci(f_informative, q_informative, conf_level, quiet)
     percent <- format(100 * conf_level)
     rows <- c(
       rows,

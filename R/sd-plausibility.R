@@ -495,7 +495,7 @@ sd_plausibility_row <- function(
 #' inverted. When `rho` and `tau` come from [rho_corpus_fit()], consider
 #' adding the prediction's squared standard error to `tau^2`.
 #'
-#' @param l,u Scale limits (scalars). `u - l` must be a whole number: the
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Scale limits (scalars). `u - l` must be a whole number: the
 #'   model is for integer scores. Rescale mean-scored scales to sum scores.
 #' @param n Sample size(s), whole numbers \eqn{\ge 2}.
 #' @param mean Reported mean(s).
@@ -508,7 +508,7 @@ sd_plausibility_row <- function(
 #'   under-dispersed relative to the binomial and are set to 0 (with a note);
 #'   values of 1 or more give the endpoint-only limit.
 #' @param tau Between-study SD of `rho`, \eqn{\ge 0}. Default 0.
-#' @param p Tail probability in **each** tail, in (0, 0.5); several values
+#' @param tail_prob Tail probability in **each** tail, in (0, 0.5); several values
 #'   give several rows. Default 0.01.
 #' @param method `"chisq2"`, `"chisq3"`, `"cf"` or `"exact"`.
 #' @param condition_on_mean Logical; see the section above. Default `TRUE`.
@@ -516,7 +516,7 @@ sd_plausibility_row <- function(
 #'   the hard bounds (minimum and maximum over every sum that rounds to
 #'   `mean`) and for exact conditioning. `NULL` or `NA` treats `mean` as
 #'   exact.
-#' @param K Number of quadrature nodes for the \eqn{\rho} mixture.
+#' @param n_nodes Number of quadrature nodes for the \eqn{\rho} mixture.
 #'
 #' @return A tibble with one row per (`mean`, `n`, `sd`, `rho`, `tau`,
 #'   `digits_mean`) element (recycled together; each of length 1 or a common
@@ -530,26 +530,31 @@ sd_plausibility_row <- function(
 #' @examples
 #' # BDI-II (0-63), M = 25, SD = 8 sets rho by the method of moments
 #' sd_plausibility(0, 63, n = c(20, 50, 100, 500), mean = 25, sd = 8,
-#'                 p = c(0.01, 0.001))
+#'                 tail_prob = c(0.01, 0.001))
 #'
 #' # a corpus prediction with heterogeneity
 #' sd_plausibility(0, 63, n = 50, mean = 25, rho = 0.05, tau = 0.02)
 #' @export
 sd_plausibility <- function(
-  l,
-  u,
+  scale_min,
+  scale_max,
   n,
   mean,
   sd = NULL,
   ...,
   rho = NULL,
   tau = 0,
-  p = 0.01,
+  tail_prob = 0.01,
   method = c("chisq2", "chisq3", "cf", "exact"),
   condition_on_mean = TRUE,
   digits_mean = NULL,
-  K = 41
+  n_nodes = 41
 ) {
+  check_renamed_args(c("l", "u", "p", "K"))
+  l <- scale_min
+  u <- scale_max
+  p <- tail_prob
+  K <- n_nodes
   grim_aggregate_check_dots(..., .renamed = sd_renamed)
   method <- rlang::arg_match(method)
   m <- plausibility_check_scale(l, u)
@@ -575,13 +580,13 @@ sd_plausibility <- function(
   }
   plausibility_check_n(n)
   if (!is.numeric(p) || length(p) == 0 || anyNA(p) || any(p <= 0 | p >= 0.5)) {
-    cli::cli_abort("{.arg p} must contain tail probabilities in (0, 0.5).")
+    cli::cli_abort("{.arg tail_prob} must contain tail probabilities in (0, 0.5).")
   }
   if (!is.numeric(tau) || any(tau < 0, na.rm = TRUE)) {
     cli::cli_abort("{.arg tau} must be non-negative.")
   }
   if (!is.numeric(K) || length(K) != 1 || is.na(K) || K < 1 || K != round(K)) {
-    cli::cli_abort("{.arg K} must be a whole number >= 1.")
+    cli::cli_abort("{.arg n_nodes} must be a whole number >= 1.")
   }
   if (!is.null(digits_mean)) {
     digits_known <- digits_mean[!is.na(digits_mean)]
@@ -627,11 +632,11 @@ sd_plausibility <- function(
   for (i in seq_len(size)) {
     mu <- (mean[i] - l) / m
     row <- list(
-      l = l,
-      u = u,
+      scale_min = l,
+      scale_max = u,
       mean = mean[i],
       n = n[i],
-      p = p,
+      tail_prob = p,
       method = method,
       conditional = condition_on_mean,
       mu = mu,
@@ -741,8 +746,12 @@ sd_plausibility <- function(
 
 # Internal: old argument and column names, for clear errors.
 sd_renamed <- c(
-  L = "l",
-  U = "u",
+  L = "scale_min",
+  U = "scale_max",
+  l = "scale_min",
+  u = "scale_max",
+  p = "tail_prob",
+  K = "n_nodes",
   M = "mean",
   N = "n",
   SD = "sd",
@@ -761,7 +770,7 @@ plausibility_check_scale <- function(l, u) {
       !is.finite(u - l)
   ) {
     cli::cli_abort(
-      "{.arg l} and {.arg u} must be single finite numbers with u > l.",
+      "{.arg scale_min} and {.arg scale_max} must be single finite numbers with {.code scale_max > scale_min}.",
       call = NULL
     )
   }
@@ -787,7 +796,7 @@ plausibility_check_scale <- function(l, u) {
 #' \eqn{\mathrm{Var}(S^2)/[m(m - 1)\mu(1 - \mu)]^2}. Negative
 #' \eqn{\hat\rho} are kept, not truncated.
 #'
-#' @param l,u Scale limits (scalars); `u - l` a whole number \eqn{\ge 2}
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Scale limits (scalars); `u - l` a whole number \eqn{\ge 2}
 #'   (on a two-point scale \eqn{\rho} is not identified).
 #' @param n,mean,sd Reported sample size, mean and SD (vectors, each of
 #'   length 1 or a common length).
@@ -802,7 +811,10 @@ plausibility_check_scale <- function(l, u) {
 #' @examples
 #' rho_from_summary(0, 63, n = c(50, 120), mean = c(25, 12), sd = c(8, 7))
 #' @export
-rho_from_summary <- function(l, u, n, mean, sd, ..., rho_var = NULL) {
+rho_from_summary <- function(scale_min, scale_max, n, mean, sd, ..., rho_var = NULL) {
+  check_renamed_args(c("l", "u"))
+  l <- scale_min
+  u <- scale_max
   grim_aggregate_check_dots(..., .renamed = sd_renamed)
   m <- plausibility_check_scale(l, u)
   if (m < 2) {
@@ -850,8 +862,8 @@ rho_corpus_rows <- function(corpus, rho_var = rep(NA_real_, nrow(corpus))) {
   seq_len(nrow(corpus)) |>
     purrr::map(function(i) {
       rho_from_summary(
-        corpus$l[i],
-        corpus$u[i],
+        corpus$scale_min[i],
+        corpus$scale_max[i],
         n = corpus$n[i],
         mean = corpus$mean[i],
         sd = corpus$sd[i],
@@ -871,7 +883,7 @@ rho_corpus_rows <- function(corpus, rho_var = rep(NA_real_, nrow(corpus))) {
 #' `iterate = TRUE`) once more at the fitted corpus prediction, and the model
 #' is refitted.
 #'
-#' @param corpus A data frame with columns `l`, `u`, `n`, `mean` and `sd`,
+#' @param corpus A data frame with columns `scale_min`, `scale_max`, `n`, `mean` and `sd`,
 #'   one row per study. Scales may differ between rows.
 #' @param df Degrees of freedom of the natural spline. Default 3.
 #' @param iterate Logical; re-evaluate the variances at the prediction once.
@@ -884,7 +896,7 @@ rho_corpus_rows <- function(corpus, rho_var = rep(NA_real_, nrow(corpus))) {
 #' if (requireNamespace("metafor", quietly = TRUE)) {
 #'   set.seed(1)
 #'   corpus <- data.frame(
-#'     l = 1, u = 7, n = 40,
+#'     scale_min = 1, scale_max = 7, n = 40,
 #'     mean = round(runif(20, 2, 6), 2),
 #'     sd = round(runif(20, 1, 1.8), 2)
 #'   )
@@ -895,19 +907,23 @@ rho_corpus_rows <- function(corpus, rho_var = rep(NA_real_, nrow(corpus))) {
 #' @export
 rho_corpus_fit <- function(corpus, df = 3, iterate = TRUE, ...) {
   rlang::check_installed("metafor", reason = "to fit the corpus model.")
-  need <- c("l", "u", "n", "mean", "sd")
+  need <- c("scale_min", "scale_max", "n", "mean", "sd")
   if (!is.data.frame(corpus) || !all(need %in% names(corpus))) {
     hint <- if (
+      is.data.frame(corpus) && all(c("l", "u") %in% names(corpus))
+    ) {
+      " Columns `l` and `u` are now `scale_min` and `scale_max`."
+    } else if (
       is.data.frame(corpus) &&
-        all(names(sd_renamed)[1:5] %in% names(corpus))
+        all(c("L", "U", "M", "SD", "N") %in% names(corpus))
     ) {
       " Columns `L`, `U`, `M`, `SD` and `N` were renamed."
     } else {
       ""
     }
     cli::cli_abort(
-      "{.arg corpus} must have columns {.arg l}, {.arg u}, {.arg n},
-      {.arg mean} and {.arg sd}.{hint}"
+      "{.arg corpus} must have columns {.arg scale_min}, {.arg scale_max},
+      {.arg n}, {.arg mean} and {.arg sd}.{hint}"
     )
   }
   studies <- corpus |>
@@ -951,7 +967,7 @@ rho_corpus_fit <- function(corpus, df = 3, iterate = TRUE, ...) {
 #' if (requireNamespace("metafor", quietly = TRUE)) {
 #'   set.seed(1)
 #'   corpus <- data.frame(
-#'     l = 1, u = 7, n = 40,
+#'     scale_min = 1, scale_max = 7, n = 40,
 #'     mean = round(runif(20, 2, 6), 2),
 #'     sd = round(runif(20, 1, 1.8), 2)
 #'   )

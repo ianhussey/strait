@@ -4,14 +4,14 @@
 \alias{sd_max_muilwijk}
 \title{Smooth mean-conditional maximum SD (Muilwijk / Bhatia-Davis)}
 \usage{
-sd_max_muilwijk(mean, n, lower, upper)
+sd_max_muilwijk(mean, n, scale_min, scale_max)
 }
 \arguments{
 \item{mean}{Numeric vector, mean(s) in \verb{[lower, upper]}.}
 
 \item{n}{Integer scalar, sample size, \code{n >= 2}.}
 
-\item{lower, upper}{Numeric scalars, the limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars, the limits.}
 }
 \value{
 Numeric vector, the Muilwijk / Bhatia-Davis maximum sample SD.
@@ -36,8 +36,8 @@ between any other two values is the ceiling for data confined to them, which
 }
 \examples{
 # the smooth arch, highest at the scale midpoint
-sd_max_muilwijk(mean = c(2, 4, 6), n = 30, lower = 1, upper = 7)
+sd_max_muilwijk(mean = c(2, 4, 6), n = 30, scale_min = 1, scale_max = 7)
 
 # it is not sharp: the parity-corrected ceiling never exceeds it
-sd_max_structure_s(mean = c(2, 4, 6), n = 30, lower = 1, upper = 7)
+sd_max_structure_s(mean = c(2, 4, 6), n = 30, scale_min = 1, scale_max = 7)
 }

@@ -5,8 +5,8 @@ test_that("sd_bounds_sample() attains the bound and the mean", {
     smin <- sd_bounds_sample(l, u, n, mean, "min")
     expect_length(smax, n); expect_length(smin, n)
     expect_equal(mean(smax), mean); expect_equal(mean(smin), mean)
-    expect_equal(sd(smax), sd_bounds(l = l, u = u, n = n, mean = mean)$max_sd, tolerance = 1e-6)
-    expect_equal(sd(smin), sd_bounds(l = l, u = u, n = n, mean = mean, granularity = "quasiinteger")$min_sd,
+    expect_equal(sd(smax), sd_bounds(scale_min = l, scale_max = u, n = n, mean = mean)$max_sd, tolerance = 1e-6)
+    expect_equal(sd(smin), sd_bounds(scale_min = l, scale_max = u, n = n, mean = mean, granularity = "quasiinteger")$min_sd,
                  tolerance = 1e-6)
   }
 })

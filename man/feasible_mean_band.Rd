@@ -5,17 +5,17 @@
 \title{Feasible mean interval given the side constraints}
 \usage{
 feasible_mean_band(
-  lower = NULL,
-  upper = NULL,
-  lower_attained = FALSE,
-  upper_attained = FALSE,
+  scale_min = NULL,
+  scale_max = NULL,
+  min_attained = FALSE,
+  max_attained = FALSE,
   n = NULL
 )
 }
 \arguments{
-\item{lower, upper}{Numeric scalars or NULL, the effective limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, the effective limits.}
 
-\item{lower_attained, upper_attained}{Logical, is each limit attained?}
+\item{min_attained, max_attained}{Logical: is \code{scale_min} (respectively \code{scale_max}) an attained observed extreme rather than a wall?}
 
 \item{n}{Integer scalar or NULL.}
 }
@@ -31,12 +31,12 @@ minimum). \code{-Inf}/\code{Inf} when a side is absent.
 }
 \examples{
 # walls alone admit any mean on the scale
-feasible_mean_band(lower = 1, upper = 7, n = 30)
+feasible_mean_band(scale_min = 1, scale_max = 7, n = 30)
 
 # an attained maximum pins one observation at 7, lifting the lowest mean
-feasible_mean_band(lower = 1, upper = 7, upper_attained = TRUE, n = 30)
+feasible_mean_band(scale_min = 1, scale_max = 7, max_attained = TRUE, n = 30)
 
 # both extremes attained narrows the band at each end
-feasible_mean_band(lower = 1, upper = 7, lower_attained = TRUE,
-                   upper_attained = TRUE, n = 30)
+feasible_mean_band(scale_min = 1, scale_max = 7, min_attained = TRUE,
+                   max_attained = TRUE, n = 30)
 }

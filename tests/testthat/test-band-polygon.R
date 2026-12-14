@@ -67,8 +67,8 @@ test_that("the muilwijk alias is the mean rule", {
 })
 
 test_that("umbrella_plot() supports both styles", {
-  um <- suppressWarnings(umbrella_data(n = 12, l = 1, u = 3, digits = 1))
-  cur <- sd_bounds_curve(l = 1, u = 3, n = 12, by = 0.1)
+  um <- suppressWarnings(umbrella_data(n = 12, scale_min = 1, scale_max = 3, digits = 1))
+  cur <- sd_bounds_curve(scale_min = 1, scale_max = 3, n = 12, by = 0.1)
   expect_s3_class(umbrella_plot(um), "ggplot")
   expect_s3_class(umbrella_plot(um, style = "tiles"), "ggplot")
   expect_s3_class(umbrella_plot(um, bounds = cur), "ggplot")
@@ -90,7 +90,7 @@ test_that("sd_region_plot() supports both shading conventions", {
 })
 
 test_that("umbrella_contour() is the envelope of the consistent tuples", {
-  um <- suppressWarnings(umbrella_data(l = 1, u = 3, n = 12, digits = 1))
+  um <- suppressWarnings(umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits = 1))
   pts <- um[um$consistent, c("mean", "sd")]
   rings <- umbrella_contour(um)
   # one region, spanning the means that have a consistent tuple, and reaching
@@ -107,7 +107,7 @@ test_that("umbrella_contour() is the envelope of the consistent tuples", {
 test_that("the contour joins GRIM's stripes but splits a genuine gap", {
   # at two decimals only the means an integer sum rounds to survive, so the
   # reporting grid's own step would make every stripe a zero-width ring
-  striped <- suppressWarnings(umbrella_data(l = 1, u = 5, n = 25, digits = 2))
+  striped <- suppressWarnings(umbrella_data(scale_min = 1, scale_max = 5, n = 25, digits = 2))
   pts <- striped[striped$consistent, c("mean", "sd")]
   expect_gt(min(diff(sort(unique(pts$mean)))), 0.01)
   expect_equal(length(unique(umbrella_contour(pts)$ring)), 1L)
@@ -116,7 +116,7 @@ test_that("the contour joins GRIM's stripes but splits a genuine gap", {
   expect_equal(length(unique(by_grid$ring)), length(unique(pts$mean)))
   # a reported alpha leaves stretches of infeasible means, which stay split
   gapped <- suppressWarnings(umbrella_data(
-    l = 0, u = 3, n = 7, digits = 2, scoring = "meanscored", n_items = 2,
+    scale_min = 0, scale_max = 3, n = 7, digits = 2, scoring = "meanscored", n_items = 2,
     alpha = 0.70
   ))
   gapped <- gapped[gapped$consistent, c("mean", "sd")]
@@ -124,7 +124,7 @@ test_that("the contour joins GRIM's stripes but splits a genuine gap", {
 })
 
 test_that("umbrella_plot() draws the contour, shaded or not", {
-  um <- suppressWarnings(umbrella_data(l = 1, u = 3, n = 12, digits = 1))
+  um <- suppressWarnings(umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits = 1))
   umbrella_plot(um, style = "contour") |> expect_s3_class("ggplot")
   # the shading is a layer, so "none" has one layer fewer
   n_layers <- function(p) length(p$layers)

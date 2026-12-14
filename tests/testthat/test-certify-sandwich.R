@@ -124,7 +124,7 @@ test_that("the fast path agrees with the corridor DP cell for cell", {
 test_that("brimmest() reaches the same verdicts by either route", {
   # search_budget = 0 refuses the constructive search everything, so the
   # corridor DP answers instead: the two must not disagree
-  args <- list(l = 0, u = 20, n = 30, digits_mean = 1, digits_sd = 1,
+  args <- list(scale_min = 0, scale_max = 20, n = 30, digits_mean = 1, digits_sd = 1,
                mean = c(10.0, 9.7, 0.2, 19.9, 3.4),
                sd   = c(5.0, 0.1, 0.5, 0.2, 12.0))
   fast <- do.call(brimmest, args)
@@ -136,7 +136,7 @@ test_that("brimmest() reaches the same verdicts by either route", {
 test_that("a design the lattice refuses is certified anyway", {
   # 0-63 at n = 50 needs a 3151 x 24801 state table, so only the targeted
   # routes can answer at all -- and the fast path answers immediately
-  r <- brimmest(l = 0, u = 63, n = 50, mean = 30.42, sd = 12.71, digits_mean = 2, digits_sd = 2)
+  r <- brimmest(scale_min = 0, scale_max = 63, n = 50, mean = 30.42, sd = 12.71, digits_mean = 2, digits_sd = 2)
   expect_true(r$possible)
 })
 

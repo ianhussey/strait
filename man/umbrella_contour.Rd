@@ -40,7 +40,7 @@ The contour therefore claims less than the tuples do: it says which
 \verb{(mean, sd)} pairs are near the region the tests admit, not which are in it.
 }
 \examples{
-grid <- umbrella_data(l = 1, u = 3, n = 12, digits = 1)
+grid <- umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits = 1)
 rings <- umbrella_contour(grid)
 
 # one region here, and it spans the scale

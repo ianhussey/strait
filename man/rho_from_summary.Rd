@@ -4,10 +4,10 @@
 \alias{rho_from_summary}
 \title{Method-of-moments rho from summary statistics}
 \usage{
-rho_from_summary(l, u, n, mean, sd, ..., rho_var = NULL)
+rho_from_summary(scale_min, scale_max, n, mean, sd, ..., rho_var = NULL)
 }
 \arguments{
-\item{l, u}{Scale limits (scalars); \code{u - l} a whole number \eqn{\ge 2}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Scale limits (scalars); \code{u - l} a whole number \eqn{\ge 2}
 (on a two-point scale \eqn{\rho} is not identified).}
 
 \item{n, mean, sd}{Reported sample size, mean and SD (vectors, each of

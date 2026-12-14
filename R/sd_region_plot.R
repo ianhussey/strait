@@ -41,7 +41,7 @@ scoring_geometry <- function(scoring, k, l, u) {
           abs(u / k - round(u / k)) > TOLERANCE
       ) {
         cli::cli_abort(
-          "{.code scoring = \"sumscored\"} needs {.arg l} and {.arg u} divisible by {.arg n_items} (they are the composite's limits, k times the per-item limits)"
+          "{.code scoring = \"sumscored\"} needs {.arg scale_min} and {.arg scale_max} divisible by {.arg n_items} (they are the composite's limits, k times the per-item limits)"
         )
       }
       list(
@@ -117,7 +117,7 @@ attainable_lattice <- function(
   W <- mg * (u - l)
   if (abs(W - round(W)) > TOLERANCE) {
     cli::cli_abort(
-      "{.arg l}, {.arg u} and {.arg n_items} must put the scale limits on the integer grid"
+      "{.arg scale_min}, {.arg scale_max} and {.arg n_items} must put the scale limits on the integer grid"
     )
   }
   W <- as.integer(round(W))
@@ -276,7 +276,7 @@ is_band <- function(data) {
 #' testing membership means rounding the candidate first: an exact sample SD of
 #' 0.5270463 matches nothing until it becomes 0.53.
 #'
-#' @param l,u Numeric scalars, the scale limits (mean-score units when
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, the scale limits (mean-score units when
 #'   `n_items > 1` and `scoring` is left at its default).
 #' @param n Integer scalar, sample size.
 #' @param rule Which constraint set; see Details.
@@ -309,18 +309,18 @@ is_band <- function(data) {
 #'   `min_sd` and `max_sd` `NA`.
 #' @examples
 #' # a band rule returns (mean, min_sd, max_sd) across the scale
-#' band <- sd_region_data(l = 1, u = 5, n = 7, rule = "quasi")
+#' band <- sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "quasi")
 #' head(band)
 #' attr(band, "type")
 #'
 #' # a lattice rule returns the attainable (mean, sd) tuples themselves
-#' pts <- sd_region_data(l = 1, u = 5, n = 7, rule = "attainable")
+#' pts <- sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "attainable")
 #' head(pts)
 #' attr(pts, "type")
 #' @export
 sd_region_data <- function(
-  l,
-  u,
+  scale_min,
+  scale_max,
   n,
   rule = c(
     "quasi",
@@ -345,6 +345,9 @@ sd_region_data <- function(
   round_digits = NULL,
   rounding = "up"
 ) {
+  check_renamed_args(c("l", "u"))
+  l <- scale_min
+  u <- scale_max
   # errors from the per-mean sd_bounds() calls name this function
   call <- rlang::current_env()
   rule <- rlang::arg_match(rule)
@@ -378,8 +381,8 @@ sd_region_data <- function(
   # SDs that strictly integer data cannot produce).
   if (rule %in% c("integer", "integer_alpha")) {
     umbrella <- umbrella_data(
-      l = l,
-      u = u,
+      scale_min = l,
+      scale_max = u,
       n = n,
       digits = digits,
       granularity = "integer",
@@ -400,8 +403,8 @@ sd_region_data <- function(
       bounds <- unique(out$mean) |>
         purrr::map(function(mean_current) {
           bound <- with_error_call(sd_bounds(
-            l = l,
-            u = u,
+            scale_min = l,
+            scale_max = u,
             n = n,
             mean = mean_current,
             granularity = "integer",
@@ -535,19 +538,19 @@ sd_region_data <- function(
 #' @param fill,line_colour,reference_colour,point_colour,point_size Appearance.
 #' @return A ggplot object.
 #' @examples
-#' quasi <- sd_region_data(l = 1, u = 5, n = 7, rule = "quasi")
+#' quasi <- sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "quasi")
 #' sd_region_plot(quasi)                                   # sharp, GRIM-free
-#' sd_region_plot(sd_region_data(l = 1, u = 5, n = 7, rule = "mean"),
+#' sd_region_plot(sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "mean"),
 #'                reference = quasi)                       # Bhatia-Davis
 #' \donttest{
 #' # digits = 1 keeps the reporting grid small: the lattice rules screen every
 #' # cell with GRIMMER
-#' sd_region_plot(sd_region_data(l = 1, u = 5, n = 7, rule = "integer",
+#' sd_region_plot(sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "integer",
 #'                               digits = 1),
 #'                reference = quasi)                       # attainable tuples
-#' sd_region_plot(sd_region_data(l = 1, u = 5, n = 7, rule = "alpha",
+#' sd_region_plot(sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "alpha",
 #'                               n_items = 2, alpha = 0.7),
-#'                reference = sd_region_data(l = 1, u = 5, n = 7,
+#'                reference = sd_region_data(scale_min = 1, scale_max = 5, n = 7,
 #'                                           rule = "quasi", n_items = 2))
 #' }
 #' @export

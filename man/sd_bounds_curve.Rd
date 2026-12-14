@@ -5,18 +5,18 @@
 \title{SD-bound curves across the mean (hole-free under granularity)}
 \usage{
 sd_bounds_curve(
-  l,
-  u,
+  scale_min,
+  scale_max,
   n,
-  granularity = "quasiinteger",
-  scoring = "singleitem",
+  granularity = c("quasiinteger", "integer", "continuous"),
+  scoring = c("singleitem", "sumscored", "meanscored"),
   n_items = 1,
   alpha = NULL,
   by = NULL
 )
 }
 \arguments{
-\item{l, u}{Numeric scalars, limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars, limits.}
 
 \item{n}{Integer scalar, sample size.}
 
@@ -46,7 +46,7 @@ floor, which exists only at GRIM means. Returns raw bounds and their
 parity-normalised counterparts for the POMP plot.
 }
 \examples{
-curve <- sd_bounds_curve(l = 1, u = 7, n = 30, by = 0.1)
+curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.1)
 head(curve[, c("mean", "min_sd", "max_sd")])
 
 # the ceiling peaks near the scale midpoint

@@ -5,10 +5,10 @@
 \title{The range a reported (mean, SD) forces the data to cover}
 \usage{
 implied_range(
-  l = NULL,
-  u = NULL,
-  a = NULL,
-  b = NULL,
+  scale_min = NULL,
+  scale_max = NULL,
+  observed_min = NULL,
+  observed_max = NULL,
   n = NULL,
   mean = NULL,
   digits_mean = NULL,
@@ -21,9 +21,9 @@ implied_range(
 )
 }
 \arguments{
-\item{l, u}{Numeric scalars or NULL, logical limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, logical limits.}
 
-\item{a, b}{Numeric scalars or NULL, observed (attained) extremes.}
+\item{observed_min, observed_max}{(\eqn{a}, \eqn{b} in the article) Numeric scalars or NULL, observed (attained) extremes.}
 
 \item{n}{Integer scalar, sample size.}
 
@@ -92,12 +92,12 @@ narrowing the composite's range would misstate.
 \examples{
 # an SD near the ceiling of a 1-7 scale: the data must include both a 1
 # and a 7
-implied_range(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+implied_range(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
               sd = 2.83, digits_sd = 2, granularity = "integer")
 
 # a small SD forces only neighbouring values: at least one response of 3 or
 # lower, and one of 5 or higher
-implied_range(l = 1, u = 7, n = 30, mean = 4.00, digits_mean = 2,
+implied_range(scale_min = 1, scale_max = 7, n = 30, mean = 4.00, digits_mean = 2,
               sd = 0.53, digits_sd = 2, granularity = "integer")
 }
 \seealso{

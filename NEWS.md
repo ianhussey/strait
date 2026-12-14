@@ -1,3 +1,32 @@
+# strait 0.6.0
+
+## Breaking changes
+
+Arguments say what they are. The documentation keeps the notation of the
+accompanying article (l, u, a, b, k) beside each argument. Old names now
+error; where R would otherwise match an old name to a new one (`a` to
+`alpha`), the error names the replacement.
+
+| Old | New | Functions |
+|---|---|---|
+| `l`, `u` | `scale_min`, `scale_max` | all checks, builders and `sd_bounds_alpha()`; columns of `brimmer_map()`, `brimmest_map()` and the `rho_corpus_fit()` corpus; output columns of `sd_plausibility()` |
+| `a`, `b` | `observed_min`, `observed_max` | `sd_bounds()`, `brim()`, `brimmer()`, `implied_range()`, `sd_min_two_pin()`, `brimmer_map()` |
+| `lower`, `upper` | `scale_min`, `scale_max` | `sd_max_span()`, `sd_max_span_n()`, `sd_max_muilwijk()`, `sd_max_structure_s()`, `sd_delta()`, `feasible_mean_band()` |
+| `lower_attained`, `upper_attained` | `min_attained`, `max_attained` | `feasible_mean_band()` |
+| `pin` | `observed` | `sd_min_one_pin()` |
+| `k_items`, `k` | `n_items` | `sd_bounds_alpha()`, `v_max_alpha()` |
+| `item_l`, `item_u` | `item_min`, `item_max` | `v_max_alpha()` |
+| `p`, `K` | `tail_prob`, `n_nodes` | `sd_plausibility()` (also its `p` output column) |
+
+`grim_aggregate()` keeps scrutiny's `digits_x` and `items_averaged`, since it
+is likely to move to scrutiny.
+
+## Minor improvements
+
+* `sd_bounds_curve()` and `umbrella_data()` list their `granularity` and
+  `scoring` choices in their usage and check them.
+* `grim_aggregate()` gains `quiet` to silence its warnings.
+
 # strait 0.5.1
 
 * DESCRIPTION: Ian Hussey is also the copyright holder (`cph`); `URL` points

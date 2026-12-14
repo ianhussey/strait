@@ -96,13 +96,18 @@ sd_from_ss <- function(ss, n) sqrt(pmax(0, ss) / (n - 1))
 #' observation at each limit (Popoviciu's configuration).
 #' Valid whether the limits are walls or attained extremes.
 #'
-#' @param lower,upper Numeric scalars, the effective lower and upper limits.
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, the effective lower and upper limits.
 #' @return `(upper - lower) / sqrt(2)`.
 #' @examples
 #' # the n-free maximum for a 1-7 scale, attained at n = 2
-#' sd_max_span(lower = 1, upper = 7)
+#' sd_max_span(scale_min = 1, scale_max = 7)
 #' @export
-sd_max_span <- function(lower, upper) (upper - lower) / sqrt(2)
+sd_max_span <- function(scale_min, scale_max) {
+  check_renamed_args(c("lower", "upper"))
+  lower <- scale_min
+  upper <- scale_max
+  (upper - lower) / sqrt(2)
+}
 
 #' Maximum SD given two limits and n (parity ceiling)
 #'
@@ -111,18 +116,21 @@ sd_max_span <- function(lower, upper) (upper - lower) / sqrt(2)
 #' Petocz 2005). Unchanged by attainment (the attaining
 #' configuration occupies both limits).
 #'
-#' @param lower,upper Numeric scalars, the effective limits.
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, the effective limits.
 #' @param n Integer vector, sample size(s), `n >= 2`.
 #' @return Numeric, the maximum sample SD.
 #' @examples
 #' # an even n splits exactly; an odd n pays the parity correction
-#' sd_max_span_n(lower = 1, upper = 7, n = 30)
-#' sd_max_span_n(lower = 1, upper = 7, n = 31)
+#' sd_max_span_n(scale_min = 1, scale_max = 7, n = 30)
+#' sd_max_span_n(scale_min = 1, scale_max = 7, n = 31)
 #'
 #' # both sit below the n-free maximum
-#' sd_max_span(lower = 1, upper = 7)
+#' sd_max_span(scale_min = 1, scale_max = 7)
 #' @export
-sd_max_span_n <- function(lower, upper, n) {
+sd_max_span_n <- function(scale_min, scale_max, n) {
+  check_renamed_args(c("lower", "upper"))
+  lower <- scale_min
+  upper <- scale_max
   (upper - lower) /
     2 *
     dplyr::if_else(n %% 2 == 0, sqrt(n / (n - 1)), sqrt((n + 1) / n))
@@ -148,16 +156,19 @@ sd_max_span_n <- function(lower, upper, n) {
 #'
 #' @param mean Numeric vector, mean(s) in `[lower, upper]`.
 #' @param n Integer scalar, sample size, `n >= 2`.
-#' @param lower,upper Numeric scalars, the limits.
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, the limits.
 #' @return Numeric vector, the Muilwijk / Bhatia-Davis maximum sample SD.
 #' @examples
 #' # the smooth arch, highest at the scale midpoint
-#' sd_max_muilwijk(mean = c(2, 4, 6), n = 30, lower = 1, upper = 7)
+#' sd_max_muilwijk(mean = c(2, 4, 6), n = 30, scale_min = 1, scale_max = 7)
 #'
 #' # it is not sharp: the parity-corrected ceiling never exceeds it
-#' sd_max_structure_s(mean = c(2, 4, 6), n = 30, lower = 1, upper = 7)
+#' sd_max_structure_s(mean = c(2, 4, 6), n = 30, scale_min = 1, scale_max = 7)
 #' @export
-sd_max_muilwijk <- function(mean, n, lower, upper) {
+sd_max_muilwijk <- function(mean, n, scale_min, scale_max) {
+  check_renamed_args(c("lower", "upper"))
+  lower <- scale_min
+  upper <- scale_max
   bessel_factor(n) * sqrt(pmax(0, (upper - mean) * (mean - lower)))
 }
 
@@ -173,16 +184,19 @@ sd_max_muilwijk <- function(mean, n, lower, upper) {
 #'
 #' @param mean Numeric vector, mean(s) in `[lower, upper]`.
 #' @param n Integer scalar, sample size, `n >= 2`.
-#' @param lower,upper Numeric scalars, the effective limits.
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, the effective limits.
 #' @return Numeric vector, the maximum sample SD at each mean.
 #' @examples
 #' # the sharp mean-conditional ceiling across a 1-7 scale
-#' sd_max_structure_s(mean = c(2, 4, 6), n = 30, lower = 1, upper = 7)
+#' sd_max_structure_s(mean = c(2, 4, 6), n = 30, scale_min = 1, scale_max = 7)
 #'
 #' # a mean at a limit forces every observation there, so the SD is 0
-#' sd_max_structure_s(mean = 1, n = 30, lower = 1, upper = 7)
+#' sd_max_structure_s(mean = 1, n = 30, scale_min = 1, scale_max = 7)
 #' @export
-sd_max_structure_s <- function(mean, n, lower, upper) {
+sd_max_structure_s <- function(mean, n, scale_min, scale_max) {
+  check_renamed_args(c("lower", "upper"))
+  lower <- scale_min
+  upper <- scale_max
   R <- upper - lower
   S_excess <- n * (mean - lower)
   n_u <- pmin(floor(S_excess / R + TOLERANCE), n - 1)
@@ -259,20 +273,23 @@ sd_min_quasi_integer <- function(mean, n) {
 #' feasible band `[a + W/n, b - W/n]` (see [feasible_mean_band()]); this
 #' function does not check it.
 #'
-#' @param a,b Numeric scalars, observed minimum and maximum (attained).
+#' @param observed_min,observed_max (\eqn{a}, \eqn{b} in the article) Numeric scalars, observed minimum and maximum (attained).
 #' @param n Integer scalar, sample size, `n >= 2`.
 #' @param mean Numeric scalar or NULL. If NULL, the mean-agnostic floor.
 #' @param granularity One of "continuous", "integer", "quasiinteger".
 #' @return Numeric scalar, the minimum sample SD.
 #' @examples
 #' # mean-agnostic floor: one observation pinned at each observed extreme
-#' sd_min_two_pin(a = 1, b = 7, n = 30)
+#' sd_min_two_pin(observed_min = 1, observed_max = 7, n = 30)
 #'
 #' # knowing the mean sharpens it, and granularity sharpens it again
-#' sd_min_two_pin(a = 1, b = 7, n = 30, mean = 3)
-#' sd_min_two_pin(a = 1, b = 7, n = 30, mean = 3, granularity = "integer")
+#' sd_min_two_pin(observed_min = 1, observed_max = 7, n = 30, mean = 3)
+#' sd_min_two_pin(observed_min = 1, observed_max = 7, n = 30, mean = 3, granularity = "integer")
 #' @export
-sd_min_two_pin <- function(a, b, n, mean = NULL, granularity = "continuous") {
+sd_min_two_pin <- function(observed_min, observed_max, n, mean = NULL, granularity = "continuous") {
+  check_renamed_args(c("a", "b"))
+  a <- observed_min
+  b <- observed_max
   W <- b - a
   if (is.null(mean)) {
     return(W / sqrt(2 * (n - 1)))
@@ -308,7 +325,7 @@ sd_min_two_pin <- function(a, b, n, mean = NULL, granularity = "continuous") {
 #' all observations may sit at the pin). The mirror case is handled by
 #' reflection.
 #'
-#' @param pin Numeric scalar, the attained extreme.
+#' @param observed Numeric scalar, the attained extreme (the pin in the article).
 #' @param n Integer scalar, sample size, `n >= 2`.
 #' @param mean Numeric scalar.
 #' @param granularity One of "continuous", "integer", "quasiinteger".
@@ -316,18 +333,20 @@ sd_min_two_pin <- function(a, b, n, mean = NULL, granularity = "continuous") {
 #' @return Numeric scalar, the minimum sample SD.
 #' @examples
 #' # an observed maximum of 7 alongside a mean of 3 forces some spread
-#' sd_min_one_pin(pin = 7, n = 30, mean = 3)
+#' sd_min_one_pin(observed = 7, n = 30, mean = 3)
 #'
 #' # the mirror case: an observed minimum of 1 alongside a mean of 5
-#' sd_min_one_pin(pin = 1, n = 30, mean = 5, side = "min")
+#' sd_min_one_pin(observed = 1, n = 30, mean = 5, side = "min")
 #' @export
 sd_min_one_pin <- function(
-  pin,
+  observed,
   n,
   mean,
   granularity = "continuous",
   side = c("max", "min")
 ) {
+  check_renamed_args(c("pin"))
+  pin <- observed
   # match.arg(), not rlang::arg_match(): a hot path, run per mean by sd_bounds()
   side <- match.arg(side)
   # reflect the observed-minimum case onto the observed-maximum formulas
@@ -360,28 +379,33 @@ sd_min_one_pin <- function(
 #' gives `[lower + (b - lower)/n, b]` (and the mirror for an attained
 #' minimum). `-Inf`/`Inf` when a side is absent.
 #'
-#' @param lower,upper Numeric scalars or NULL, the effective limits.
-#' @param lower_attained,upper_attained Logical, is each limit attained?
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, the effective limits.
+#' @param min_attained,max_attained Logical: is `scale_min` (respectively `scale_max`) an attained observed extreme rather than a wall?
 #' @param n Integer scalar or NULL.
 #' @return Numeric length-2 vector, the closed feasible mean interval.
 #' @examples
 #' # walls alone admit any mean on the scale
-#' feasible_mean_band(lower = 1, upper = 7, n = 30)
+#' feasible_mean_band(scale_min = 1, scale_max = 7, n = 30)
 #'
 #' # an attained maximum pins one observation at 7, lifting the lowest mean
-#' feasible_mean_band(lower = 1, upper = 7, upper_attained = TRUE, n = 30)
+#' feasible_mean_band(scale_min = 1, scale_max = 7, max_attained = TRUE, n = 30)
 #'
 #' # both extremes attained narrows the band at each end
-#' feasible_mean_band(lower = 1, upper = 7, lower_attained = TRUE,
-#'                    upper_attained = TRUE, n = 30)
+#' feasible_mean_band(scale_min = 1, scale_max = 7, min_attained = TRUE,
+#'                    max_attained = TRUE, n = 30)
 #' @export
 feasible_mean_band <- function(
-  lower = NULL,
-  upper = NULL,
-  lower_attained = FALSE,
-  upper_attained = FALSE,
+  scale_min = NULL,
+  scale_max = NULL,
+  min_attained = FALSE,
+  max_attained = FALSE,
   n = NULL
 ) {
+  check_renamed_args(c("lower", "upper", "lower_attained", "upper_attained"))
+  lower <- scale_min
+  upper <- scale_max
+  lower_attained <- min_attained
+  upper_attained <- max_attained
   lo <- if (is.null(lower)) -Inf else lower
   hi <- if (is.null(upper)) Inf else upper
   if (!is.null(n)) {
@@ -407,16 +431,20 @@ feasible_mean_band <- function(
 #' battery at a given sum-score mean (the STRAIT article, Appendix H).
 #'
 #' @param mean_sum Numeric vector, sum-score mean(s).
-#' @param k Integer scalar, number of items.
+#' @param n_items Integer scalar, number of items (\eqn{k} in the article).
 #' @param n Integer scalar, sample size.
-#' @param item_l,item_u Numeric scalars, the per-item limits.
+#' @param item_min,item_max Numeric scalars, the per-item limits.
 #' @return Numeric vector, the maximum of the population item-variance sum.
 #' @examples
 #' # a 3-item 1-5 battery (sum score 3-15) at a sum-score mean of 9
-#' v_max_alpha(mean_sum = 9, k = 3, n = 50, item_l = 1, item_u = 5)
+#' v_max_alpha(mean_sum = 9, n_items = 3, n = 50, item_min = 1, item_max = 5)
 #' @keywords internal
 #' @export
-v_max_alpha <- function(mean_sum, k, n, item_l, item_u) {
+v_max_alpha <- function(mean_sum, n_items, n, item_min, item_max) {
+  check_renamed_args(c("k", "item_l", "item_u"))
+  k <- n_items
+  item_l <- item_min
+  item_u <- item_max
   h <- (item_u - item_l) / n
   T_ <- (mean_sum - k * item_l) / h
   x <- T_ / k
@@ -556,23 +584,27 @@ alpha_gini_envelope <- function(l, u, n, m, max_profiles = MAX_GINI_PROFILES) {
 #' The floor can exceed the ceiling for small k (a genuinely infeasible
 #' constraint set); this is reported rather than clipped.
 #'
-#' @param l,u Numeric scalars, limits of the SUM score (composite units).
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, limits of the SUM score (composite units).
 #' @param n Integer scalar, sample size.
 #' @param mean Numeric scalar, sum-score mean.
 #' @param granularity One of "continuous", "integer", "quasiinteger" (item-level grid).
 #' @param alpha Numeric scalar, reported Cronbach's alpha, `alpha < 1`.
-#' @param k_items Integer scalar, number of items, `k_items >= 1`.
+#' @param n_items Integer scalar, number of items (\eqn{k} in the article), `n_items >= 1`.
 #' @return List with `min_sd`, `max_sd`, `feasible`, `min_rule`, `note`.
 #' @examples
 #' # a 3-item 1-5 battery, so the sum score runs 3-15
-#' sd_bounds_alpha(l = 3, u = 15, n = 50, mean = 9.4, granularity = "continuous",
-#'                 alpha = 0.8, k_items = 3)
+#' sd_bounds_alpha(scale_min = 3, scale_max = 15, n = 50, mean = 9.4, granularity = "continuous",
+#'                 alpha = 0.8, n_items = 3)
 #'
 #' # integer items lift the floor off zero and tighten the ceiling
-#' sd_bounds_alpha(l = 3, u = 15, n = 50, mean = 9.4, granularity = "integer",
-#'                 alpha = 0.8, k_items = 3)
+#' sd_bounds_alpha(scale_min = 3, scale_max = 15, n = 50, mean = 9.4, granularity = "integer",
+#'                 alpha = 0.8, n_items = 3)
 #' @export
-sd_bounds_alpha <- function(l, u, n, mean, granularity, alpha, k_items) {
+sd_bounds_alpha <- function(scale_min, scale_max, n, mean, granularity, alpha, n_items) {
+  check_renamed_args(c("l", "u", "k_items"))
+  l <- scale_min
+  u <- scale_max
+  k_items <- n_items
   k <- k_items
   cc <- (k - 1) / k
   D <- 1 - cc * alpha # k - (k-1) alpha = k * D
