@@ -22,3 +22,18 @@ prediction's own uncertainty should count.
 \description{
 Predict rho and tau from a corpus fit
 }
+\examples{
+if (requireNamespace("metafor", quietly = TRUE)) {
+  set.seed(1)
+  corpus <- data.frame(
+    l = 1, u = 7, n = 40,
+    mean = round(runif(20, 2, 6), 2),
+    sd = round(runif(20, 1, 1.8), 2)
+  )
+  fit <- rho_corpus_fit(corpus)
+  predict(fit, mu = c(0.25, 0.5, 0.75))
+}
+}
+\seealso{
+\code{\link[=rho_corpus_fit]{rho_corpus_fit()}}
+}

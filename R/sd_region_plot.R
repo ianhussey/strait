@@ -345,6 +345,8 @@ sd_region_data <- function(
   round_digits = NULL,
   rounding = "up"
 ) {
+  # errors from the per-mean sd_bounds() calls name this function
+  call <- rlang::current_env()
   rule <- rlang::arg_match(rule)
   # alias: named for its author
   if (rule == "muilwijk") {
@@ -397,7 +399,7 @@ sd_region_data <- function(
     if (rule == "attainable_alpha") {
       bounds <- unique(out$mean) |>
         purrr::map(function(mean_current) {
-          bound <- sd_bounds(
+          bound <- with_error_call(sd_bounds(
             l = l,
             u = u,
             n = n,
@@ -406,7 +408,7 @@ sd_region_data <- function(
             scoring = scoring,
             n_items = k,
             alpha = alpha
-          )
+          ), call)
           tibble::tibble(
             mean = mean_current,
             min_sd = bound$min_sd,

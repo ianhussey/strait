@@ -151,6 +151,17 @@ sd_bounds_core <- function(
   out
 }
 
+# Internal: evaluate `expr` (a call to another exported function) so that its
+# errors name the function the user called rather than the inner one. For
+# example, brimmer() validates its inputs through sd_bounds(), and an
+# invalid `u` should be reported as an error in brimmer().
+with_error_call <- function(expr, call = rlang::caller_env()) {
+  rlang::try_fetch(expr, rlang_error = function(cnd) {
+    cnd$call <- rlang::frame_call(call)
+    rlang::cnd_signal(cnd)
+  })
+}
+
 # Internal: check an optional scalar argument. NULL means "not supplied";
 # anything else must be one finite number (whole and >= `min` if asked).
 check_scalar <- function(

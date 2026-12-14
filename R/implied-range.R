@@ -82,7 +82,7 @@ implied_range <- function(
   }
 
   consistent <- function(l, u, a, b) {
-    brimmer(
+    with_error_call(brimmer(
       l = l,
       u = u,
       a = a,
@@ -96,7 +96,7 @@ implied_range <- function(
       granularity = granularity,
       scoring = scoring,
       n_items = n_items
-    )$consistent
+    ))$consistent
   }
   result <- function(min_at_most, max_at_least, note = NA_character_) {
     tibble::tibble(
@@ -105,7 +105,7 @@ implied_range <- function(
       note = note
     )
   }
-  first <- brimmer(
+  first <- with_error_call(brimmer(
     l = l,
     u = u,
     a = a,
@@ -119,7 +119,7 @@ implied_range <- function(
     granularity = granularity,
     scoring = scoring,
     n_items = n_items
-  )
+  ))
   if (is.na(first$consistent)) {
     return(result(NA_real_, NA_real_, first$note))
   }

@@ -30,6 +30,19 @@ variance of \eqn{\hat\rho_i} depends on the kurtosis at \eqn{(\mu_i,
 \code{iterate = TRUE}) once more at the fitted corpus prediction, and the model
 is refitted.
 }
+\examples{
+if (requireNamespace("metafor", quietly = TRUE)) {
+  set.seed(1)
+  corpus <- data.frame(
+    l = 1, u = 7, n = 40,
+    mean = round(runif(20, 2, 6), 2),
+    sd = round(runif(20, 1, 1.8), 2)
+  )
+  fit <- rho_corpus_fit(corpus)
+  fit
+  predict(fit, mu = c(0.25, 0.5, 0.75))
+}
+}
 \seealso{
 \code{\link[=predict.rho_corpus]{predict.rho_corpus()}}, \code{\link[=sd_plausibility]{sd_plausibility()}}
 }
