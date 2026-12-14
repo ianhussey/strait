@@ -72,9 +72,11 @@ brim(
 
 ## Value
 
-A one-row tibble: `consistent` (logical), `failed_tests`
-(comma-separated, "" if none), `in_scale_range`, `grim`, the feasible
-mean band `band_lo` and `band_hi`, `pomp_mean`, and `note`.
+A one-row tibble of class `strait_check`: `check` (`"brim"`),
+`consistent` (logical) and `failed_tests` (as in
+[`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md)),
+`in_scale_range`, `grim`, the feasible mean band `min_mean` and
+`max_mean`, `pomp_mean`, and `note`.
 
 ## Details
 
@@ -104,23 +106,29 @@ for the exact certificate.
 ``` r
 # an ordinary mean on a 1-7 scale
 brim(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2)
-#> # A tibble: 1 × 8
-#>   consistent failed_tests in_scale_range grim  band_lo band_hi pomp_mean note   
-#>   <lgl>      <chr>        <lgl>          <lgl>   <dbl>   <dbl>     <dbl> <chr>  
-#> 1 TRUE       ""           TRUE           NA          1       7     0.328 mean t…
+#> # A tibble: 1 × 9
+#> # Results:  1 consistent
+#>   check consistent failed_tests in_scale_range grim  min_mean max_mean pomp_mean
+#>   <chr> <lgl>      <chr>        <lgl>          <lgl>    <dbl>    <dbl>     <dbl>
+#> 1 brim  TRUE       ""           TRUE           NA           1        7     0.328
+#> # ℹ 1 more variable: note <chr>
 
 # a mean above the scale maximum cannot be attained
 brim(scale_min = 1, scale_max = 7, n = 30, mean = 7.5, digits_mean = 1)
-#> # A tibble: 1 × 8
-#>   consistent failed_tests   in_scale_range grim  band_lo band_hi pomp_mean note 
-#>   <lgl>      <chr>          <lgl>          <lgl>   <dbl>   <dbl>     <dbl> <chr>
-#> 1 FALSE      in_scale_range FALSE          NA          1       7      1.08 no m…
+#> # A tibble: 1 × 9
+#> # Results:  1 inconsistent
+#>   check consistent failed_tests in_scale_range grim  min_mean max_mean pomp_mean
+#>   <chr> <lgl>      <chr>        <lgl>          <lgl>    <dbl>    <dbl>     <dbl>
+#> 1 brim  FALSE      brim         FALSE          NA           1        7      1.08
+#> # ℹ 1 more variable: note <chr>
 
 # attained extremes narrow the band, and can exclude a mean the bare
 # scale limits would allow
 brim(observed_min = 1, observed_max = 7, n = 30, mean = 1.10, digits_mean = 2)
-#> # A tibble: 1 × 8
-#>   consistent failed_tests   in_scale_range grim  band_lo band_hi pomp_mean note 
-#>   <lgl>      <chr>          <lgl>          <lgl>   <dbl>   <dbl>     <dbl> <chr>
-#> 1 FALSE      in_scale_range FALSE          NA        1.2     6.8    0.0167 no m…
+#> # A tibble: 1 × 9
+#> # Results:  1 inconsistent
+#>   check consistent failed_tests in_scale_range grim  min_mean max_mean pomp_mean
+#>   <chr> <lgl>      <chr>        <lgl>          <lgl>    <dbl>    <dbl>     <dbl>
+#> 1 brim  FALSE      brim         FALSE          NA         1.2      6.8    0.0167
+#> # ℹ 1 more variable: note <chr>
 ```

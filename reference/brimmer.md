@@ -90,8 +90,9 @@ brimmer(
 
 ## Value
 
-A one-row tibble: `consistent` (logical), `failed_tests`
-(comma-separated names, "" if none), then the
+A one-row tibble of class `strait_check`: `check` (`"brimmer"`),
+`consistent` (logical), `failed_tests` (comma-separated test names, ""
+if none), then the
 [`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md)
 columns `min_sd`, `max_sd`, `feasible`, the BRIM predicate
 `in_scale_range`, then `grim`, `grimmer`, `sd_in_bounds`, the
@@ -114,37 +115,41 @@ GRIM: it applies the mean-side test and then adds the SD-side one. A
 report is consistent only if every applicable test passes, and each
 names a distinct defect.
 
-Tests applied (each only when its inputs are present):
+Tests applied (each only when its inputs are present), by the name
+`failed_tests` gives them:
 
-- `in_scale_range` — the BRIM predicate: can the reported mean's
-  rounding interval meet the feasible mean band at all? Bounds only,
-  independent of granularity; with attained extremes the band narrows
-  (see
+- `brim` (column `in_scale_range`) — the BRIM predicate: can the
+  reported mean's rounding interval meet the feasible mean band at all?
+  Bounds only, independent of granularity; with attained extremes the
+  band narrows (see
   [`feasible_mean_band()`](https://ianhussey.github.io/strait/reference/feasible_mean_band.md)).
   Run by
   [`brim()`](https://ianhussey.github.io/strait/reference/brim.md) on
   its own.
 
-- `bounds` — does the reported SD's own rounding interval overlap
-  `[min_sd, max_sd]`? (The package's validated mathematics.)
+- `brimmer` (column `sd_in_bounds`) — does the reported SD's own
+  rounding interval overlap `[min_sd, max_sd]`? (The package's validated
+  mathematics.)
 
 - `feasibility` — a residual: the constraint set admits no sample for a
   reason none of the other tests already accounts for, such as an alpha
   floor exceeding the alpha ceiling. An out-of-range mean reports as
-  `in_scale_range` and a granular-impossible one as `grim`, so neither
+  `brim` and a granular-impossible one as `grim`, so neither
   double-counts here.
 
-- `grim`, `grimmer` — scrutiny's verdicts, deferred verbatim (only under
-  `granularity = "integer"` with `rounding`). NOTE scrutiny's GRIMMER
-  (and, under `rounding = "up"`, GRIM) have documented floating-point
-  boundary bugs, including false flags under the default rounding. When
-  GRIMMER is the ONLY failing test, the note says so explicitly, since
-  that pattern matches the documented false-flag family.
+- `grim`, `grimmer` — scrutiny's GRIM and GRIMMER results (only under
+  `granularity = "integer"` with `rounding`). Since scrutiny 1.0.0 both
+  are exact: GRIMMER passes if and only if some sample of whole numbers
+  has the reported mean and SD (except that `rounding = "even"` lets a
+  tie round either way). GRIMMER is nested on GRIM, so when GRIM fails,
+  `grimmer` is `NA` (not tested).
 
-`consistent` is TRUE iff every applicable test passes. `failed_tests`
-names the failures (empty string if none). As in scrutiny, a missing
-value among the inputs gives a missing verdict: `consistent` and
-`failed_tests` are `NA`, and `note` names the missing input.
+`consistent` is TRUE iff every applicable test passes; every test is
+exact, so `FALSE` means no dataset has the reported statistics.
+`failed_tests` names the failures (empty string if none). As in
+scrutiny, a missing value among the inputs gives a missing result:
+`consistent` and `failed_tests` are `NA`, and `note` names the missing
+input.
 
 Unlike
 [`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md),
@@ -169,30 +174,33 @@ to apply this across a data frame.
 # (witnessed by c(rep(1, 20), rep(7, 9), 6): mean 2.9667, sd 2.8343)
 brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
         sd = 2.83, digits_sd = 2, granularity = "integer")
-#> # A tibble: 1 × 13
-#>   consistent failed_tests min_sd max_sd feasible in_scale_range grim  grimmer
-#>   <lgl>      <chr>         <dbl>  <dbl> <lgl>    <lgl>          <lgl> <lgl>  
-#> 1 TRUE       ""            0.183   2.83 TRUE     TRUE           TRUE  TRUE   
-#> # ℹ 5 more variables: sd_in_bounds <lgl>, pomp_mean <dbl>,
+#> # A tibble: 1 × 14
+#> # Results:  1 consistent
+#>   check   consistent failed_tests min_sd max_sd feasible in_scale_range grim 
+#>   <chr>   <lgl>      <chr>         <dbl>  <dbl> <lgl>    <lgl>          <lgl>
+#> 1 brimmer TRUE       ""            0.183   2.83 TRUE     TRUE           TRUE 
+#> # ℹ 6 more variables: grimmer <lgl>, sd_in_bounds <lgl>, pomp_mean <dbl>,
 #> #   pomp_sd_parity <dbl>, pomp_sd_sharp <dbl>, note <chr>
 
-# SD below the quasi-integer floor: inconsistent via the bounds test
+# SD below the quasi-integer floor: impossible, failing the brimmer test
 brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
         sd = 0.10, digits_sd = 2, granularity = "quasiinteger")
-#> # A tibble: 1 × 13
-#>   consistent failed_tests min_sd max_sd feasible in_scale_range grim  grimmer
-#>   <lgl>      <chr>         <dbl>  <dbl> <lgl>    <lgl>          <lgl> <lgl>  
-#> 1 FALSE      bounds        0.137   2.84 TRUE     TRUE           NA    NA     
-#> # ℹ 5 more variables: sd_in_bounds <lgl>, pomp_mean <dbl>,
+#> # A tibble: 1 × 14
+#> # Results:  1 inconsistent
+#>   check   consistent failed_tests min_sd max_sd feasible in_scale_range grim 
+#>   <chr>   <lgl>      <chr>         <dbl>  <dbl> <lgl>    <lgl>          <lgl>
+#> 1 brimmer FALSE      brimmer       0.137   2.84 TRUE     TRUE           NA   
+#> # ℹ 6 more variables: grimmer <lgl>, sd_in_bounds <lgl>, pomp_mean <dbl>,
 #> #   pomp_sd_parity <dbl>, pomp_sd_sharp <dbl>, note <chr>
 
-# GRIM-impossible mean: inconsistent via feasibility (and grim)
+# GRIM-inconsistent mean: fails grim (GRIMMER is then not tested)
 brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2,
         sd = 1.00, digits_sd = 2, granularity = "integer")
-#> # A tibble: 1 × 13
-#>   consistent failed_tests min_sd max_sd feasible in_scale_range grim  grimmer
-#>   <lgl>      <chr>         <dbl>  <dbl> <lgl>    <lgl>          <lgl> <lgl>  
-#> 1 FALSE      grim,grimmer     NA     NA FALSE    TRUE           FALSE FALSE  
-#> # ℹ 5 more variables: sd_in_bounds <lgl>, pomp_mean <dbl>,
+#> # A tibble: 1 × 14
+#> # Results:  1 inconsistent
+#>   check   consistent failed_tests min_sd max_sd feasible in_scale_range grim 
+#>   <chr>   <lgl>      <chr>         <dbl>  <dbl> <lgl>    <lgl>          <lgl>
+#> 1 brimmer FALSE      grim             NA     NA FALSE    TRUE           FALSE
+#> # ℹ 6 more variables: grimmer <lgl>, sd_in_bounds <lgl>, pomp_mean <dbl>,
 #> #   pomp_sd_parity <dbl>, pomp_sd_sharp <dbl>, note <chr>
 ```

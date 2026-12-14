@@ -15,7 +15,7 @@ needs no SD."><meta property="og:image" content="https://ianhussey.github.io/str
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -129,8 +129,9 @@ as in scrutiny (default <code>"up_or_down"</code>); NULL treats inputs as exact.
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A one-row tibble: <code>consistent</code> (logical), <code>failed_tests</code>
-(comma-separated names, "" if none), then the <code><a href="sd_bounds.html">sd_bounds()</a></code> columns
+    <p>A one-row tibble of class <code>strait_check</code>: <code>check</code> (<code>"brimmer"</code>),
+<code>consistent</code> (logical), <code>failed_tests</code> (comma-separated
+test names, "" if none), then the <code><a href="sd_bounds.html">sd_bounds()</a></code> columns
 <code>min_sd</code>, <code>max_sd</code>, <code>feasible</code>, the BRIM predicate <code>in_scale_range</code>, then
 <code>grim</code>, <code>grimmer</code>, <code>sd_in_bounds</code>, the
 percent-of-maximum-possible transforms <code>pomp_mean</code>, <code>pomp_sd_parity</code>
@@ -148,26 +149,29 @@ consistent/inconsistent verdict with the reasons.</p>
 GRIM: it applies the mean-side test and then adds the SD-side one. A report
 is consistent only if every applicable test passes, and each names a
 distinct defect.</p>
-<p>Tests applied (each only when its inputs are present):</p><ul><li><p><code>in_scale_range</code> — the BRIM predicate: can the reported mean's rounding
+<p>Tests applied (each only when its inputs are present), by the name
+<code>failed_tests</code> gives them:</p><ul><li><p><code>brim</code> (column <code>in_scale_range</code>) — the BRIM predicate: can the reported mean's rounding
 interval meet the feasible mean band at all? Bounds only, independent of
 granularity; with attained extremes the band narrows (see
 <code><a href="feasible_mean_band.html">feasible_mean_band()</a></code>). Run by <code><a href="brim.html">brim()</a></code> on its own.</p></li>
-<li><p><code>bounds</code> — does the reported SD's own rounding interval overlap
+<li><p><code>brimmer</code> (column <code>sd_in_bounds</code>) — does the reported SD's own rounding
+interval overlap
 <code>[min_sd, max_sd]</code>? (The package's validated mathematics.)</p></li>
 <li><p><code>feasibility</code> — a residual: the constraint set admits no sample for a
 reason none of the other tests already accounts for, such as an alpha
 floor exceeding the alpha ceiling. An out-of-range mean reports as
-<code>in_scale_range</code> and a granular-impossible one as <code>grim</code>, so neither
+<code>brim</code> and a granular-impossible one as <code>grim</code>, so neither
 double-counts here.</p></li>
-<li><p><code>grim</code>, <code>grimmer</code> — scrutiny's verdicts, deferred verbatim (only under
-<code>granularity = "integer"</code> with <code>rounding</code>). NOTE scrutiny's GRIMMER (and, under
-<code>rounding = "up"</code>, GRIM) have documented floating-point boundary bugs,
-including false flags under the default rounding. When GRIMMER is the ONLY
-failing test, the note says so explicitly, since that pattern matches
-the documented false-flag family.</p></li>
-</ul><p><code>consistent</code> is TRUE iff every applicable test passes. <code>failed_tests</code>
-names the failures (empty string if none). As in scrutiny, a missing
-value among the inputs gives a missing verdict: <code>consistent</code> and
+<li><p><code>grim</code>, <code>grimmer</code> — scrutiny's GRIM and GRIMMER results (only under
+<code>granularity = "integer"</code> with <code>rounding</code>). Since scrutiny 1.0.0 both
+are exact: GRIMMER passes if and only if some sample of whole numbers
+has the reported mean and SD (except that <code>rounding = "even"</code> lets a
+tie round either way). GRIMMER is nested on GRIM, so when GRIM fails,
+<code>grimmer</code> is <code>NA</code> (not tested).</p></li>
+</ul><p><code>consistent</code> is TRUE iff every applicable test passes; every test is
+exact, so <code>FALSE</code> means no dataset has the reported statistics.
+<code>failed_tests</code> names the failures (empty string if none). As in scrutiny,
+a missing value among the inputs gives a missing result: <code>consistent</code> and
 <code>failed_tests</code> are <code>NA</code>, and <code>note</code> names the missing input.</p>
 <p>Unlike <code><a href="sd_bounds.html">sd_bounds()</a></code>, <code>rounding</code> here defaults to <code>"up_or_down"</code> — a
 report-checking context virtually always deals with rounded values. Pass
@@ -187,31 +191,34 @@ certificate that settles what this test can only screen, and
 <span class="r-in"><span><span class="co"># (witnessed by c(rep(1, 20), rep(7, 9), 6): mean 2.9667, sd 2.8343)</span></span></span>
 <span class="r-in"><span><span class="fu">brimmer</span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">30</span>, mean <span class="op">=</span> <span class="fl">2.97</span>, digits_mean <span class="op">=</span> <span class="fl">2</span>,</span></span>
 <span class="r-in"><span>        sd <span class="op">=</span> <span class="fl">2.83</span>, digits_sd <span class="op">=</span> <span class="fl">2</span>, granularity <span class="op">=</span> <span class="st">"integer"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 13</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   consistent failed_tests min_sd max_sd feasible in_scale_range grim  grimmer</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> TRUE       <span style="color: #949494;">""</span>            0.183   2.83 TRUE     TRUE           TRUE  TRUE   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: sd_in_bounds &lt;lgl&gt;, pomp_mean &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 14</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Results:  1 consistent</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   check   consistent failed_tests min_sd max_sd feasible in_scale_range grim </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> brimmer TRUE       <span style="color: #949494;">""</span>            0.183   2.83 TRUE     TRUE           TRUE </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 6 more variables: grimmer &lt;lgl&gt;, sd_in_bounds &lt;lgl&gt;, pomp_mean &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   pomp_sd_parity &lt;dbl&gt;, pomp_sd_sharp &lt;dbl&gt;, note &lt;chr&gt;</span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># SD below the quasi-integer floor: inconsistent via the bounds test</span></span></span>
+<span class="r-in"><span><span class="co"># SD below the quasi-integer floor: impossible, failing the brimmer test</span></span></span>
 <span class="r-in"><span><span class="fu">brimmer</span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">30</span>, mean <span class="op">=</span> <span class="fl">2.97</span>, digits_mean <span class="op">=</span> <span class="fl">2</span>,</span></span>
 <span class="r-in"><span>        sd <span class="op">=</span> <span class="fl">0.10</span>, digits_sd <span class="op">=</span> <span class="fl">2</span>, granularity <span class="op">=</span> <span class="st">"quasiinteger"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 13</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   consistent failed_tests min_sd max_sd feasible in_scale_range grim  grimmer</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> FALSE      bounds        0.137   2.84 TRUE     TRUE           <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: sd_in_bounds &lt;lgl&gt;, pomp_mean &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 14</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Results:  1 inconsistent</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   check   consistent failed_tests min_sd max_sd feasible in_scale_range grim </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> brimmer FALSE      brimmer       0.137   2.84 TRUE     TRUE           <span style="color: #BB0000;">NA</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 6 more variables: grimmer &lt;lgl&gt;, sd_in_bounds &lt;lgl&gt;, pomp_mean &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   pomp_sd_parity &lt;dbl&gt;, pomp_sd_sharp &lt;dbl&gt;, note &lt;chr&gt;</span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># GRIM-impossible mean: inconsistent via feasibility (and grim)</span></span></span>
+<span class="r-in"><span><span class="co"># GRIM-inconsistent mean: fails grim (GRIMMER is then not tested)</span></span></span>
 <span class="r-in"><span><span class="fu">brimmer</span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">30</span>, mean <span class="op">=</span> <span class="fl">3.51</span>, digits_mean <span class="op">=</span> <span class="fl">2</span>,</span></span>
 <span class="r-in"><span>        sd <span class="op">=</span> <span class="fl">1.00</span>, digits_sd <span class="op">=</span> <span class="fl">2</span>, granularity <span class="op">=</span> <span class="st">"integer"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 13</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   consistent failed_tests min_sd max_sd feasible in_scale_range grim  grimmer</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> FALSE      grim,grimmer     <span style="color: #BB0000;">NA</span>     <span style="color: #BB0000;">NA</span> FALSE    TRUE           FALSE FALSE  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: sd_in_bounds &lt;lgl&gt;, pomp_mean &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 14</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Results:  1 inconsistent</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   check   consistent failed_tests min_sd max_sd feasible in_scale_range grim </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> brimmer FALSE      grim             <span style="color: #BB0000;">NA</span>     <span style="color: #BB0000;">NA</span> FALSE    TRUE           FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 6 more variables: grimmer &lt;lgl&gt;, sd_in_bounds &lt;lgl&gt;, pomp_mean &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   pomp_sd_parity &lt;dbl&gt;, pomp_sd_sharp &lt;dbl&gt;, note &lt;chr&gt;</span></span>
 </code></pre></div>
     </div>

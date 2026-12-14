@@ -128,7 +128,7 @@ Constraint semantics:
   places. The SD never changes the bounds; it enables the
   report-consistency columns: `sd_in_bounds` (does the SD's own rounding
   interval overlap `[min_sd, max_sd]`?) and, under
-  `granularity = "integer"` with `rounding` set, the GRIMMER verdict.
+  `granularity = "integer"` with `rounding` set, the GRIMMER result.
 
 - `granularity` — granularity: `"continuous"` (none; the default),
   `"integer"` (all observations on the grid), or `"quasiinteger"` (all
@@ -147,25 +147,21 @@ Constraint semantics:
 
 - `alpha` — reported Cronbach's alpha of the composite; requires
   `scoring = "sumscored"` or `"meanscored"` (a single item has no
-  internal consistency) and `l`, `u`, `mean`, `n`. For `"sumscored"`,
-  `l`, `u`, `mean` are in SUM-score units; for `"meanscored"`, in
-  mean-score units. Not combinable with `a`/`b` (open problem).
+  internal consistency) and `scale_min`, `scale_max`, `mean`, `n`. For
+  `"sumscored"`, `scale_min`, `scale_max`, `mean` are in SUM-score
+  units; for `"meanscored"`, in mean-score units. Not combinable with
+  `observed_min`/`observed_max` (open problem).
 
-GRIM and GRIMMER verdicts are DEFERRED to the scrutiny package
+GRIM and GRIMMER come from the scrutiny package
 ([`scrutiny::grim()`](https://lhdjung.github.io/scrutiny/reference/grim.html),
-[`scrutiny::grimmer()`](https://lhdjung.github.io/scrutiny/reference/grimmer.html))
-rather than reimplemented: under `granularity = "integer"` with
-`rounding` set, the `grim` column carries scrutiny's verdict on the mean
-and (when `sd` is supplied) the `grimmer` column scrutiny's verdict on
-the (mean, sd) pair. The bounds themselves are computed from this
-package's own enumeration of GRIM-consistent means; when scrutiny's
-verdict disagrees with that enumeration the disagreement is surfaced in
-`note`. Divergences are expected in known edge cases: scrutiny's
-GRIM/GRIMMER have documented floating-point boundary bugs (false passes
-under `rounding = "up"`; false flags, including under the default
-rounding, when a candidate sum sits exactly on an interval endpoint), so
-verify such a mismatch against a full enumeration before attributing it
-to the bounds.
+[`scrutiny::grimmer()`](https://lhdjung.github.io/scrutiny/reference/grimmer.html),
+version 1.0.0 or later, where both are exact): under
+`granularity = "integer"` with `rounding` set, the `grim` column carries
+scrutiny's result for the mean and (when `sd` is supplied) the `grimmer`
+column its result for the (mean, sd) pair. The bounds themselves are
+computed from this package's own enumeration of GRIM-consistent means;
+should scrutiny's GRIM result ever disagree with that enumeration,
+`note` says so.
 
 ## Examples
 

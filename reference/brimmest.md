@@ -87,9 +87,11 @@ brimmest(
 
 ## Value
 
-A tibble with one row per reported tuple: `mean`, `sd`, `possible`
-(logical), and `rules` — the rounding methods under which the tuple is
-reachable, comma-separated and `""` when none.
+A tibble of class `strait_check` with one row per reported tuple:
+`check` (`"brimmest"`), `consistent` (logical: is the tuple reachable by
+some integer sample?), `failed_tests` (`"brimmest"` or `""`), `mean`,
+`sd`, `rules` (the rounding methods under which the tuple is reachable,
+comma-separated and `""` when none) and `note`.
 
 ## Details
 
@@ -200,27 +202,30 @@ for the lattice itself.
 # a report a real 1-5 scale sample can produce
 brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 3.0, sd = 1.0, digits_mean = 1,
          digits_sd = 1)
-#> # A tibble: 1 × 4
-#>    mean    sd possible rules  
-#>   <dbl> <dbl> <lgl>    <chr>  
-#> 1     3     1 TRUE     up,down
+#> # A tibble: 1 × 7
+#> # Results:  1 consistent
+#>   check    consistent failed_tests  mean    sd rules   note 
+#>   <chr>    <lgl>      <chr>        <dbl> <dbl> <chr>   <chr>
+#> 1 brimmest TRUE       ""               3     1 up,down NA   
 
 # inside the SD bounds and passing GRIM and GRIMMER, yet no integer
 # sample produces it: the residual blind spot of the closed-form screen
 brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 1.3, sd = 0.9, digits_mean = 1,
          digits_sd = 1)
-#> # A tibble: 1 × 4
-#>    mean    sd possible rules
-#>   <dbl> <dbl> <lgl>    <chr>
-#> 1   1.3   0.9 FALSE    ""   
+#> # A tibble: 1 × 7
+#> # Results:  1 inconsistent
+#>   check    consistent failed_tests  mean    sd rules note 
+#>   <chr>    <lgl>      <chr>        <dbl> <dbl> <chr> <chr>
+#> 1 brimmest FALSE      brimmest       1.3   0.9 ""    NA   
 
 # one lattice certifies many reports at once
 brimmest(scale_min = 1, scale_max = 5, n = 9, digits_mean = 1, digits_sd = 1,
          mean = c(3.0, 1.3, 2.5), sd = c(1.0, 0.9, 1.2))
-#> # A tibble: 3 × 4
-#>    mean    sd possible rules    
-#>   <dbl> <dbl> <lgl>    <chr>    
-#> 1   3     1   TRUE     "up,down"
-#> 2   1.3   0.9 FALSE    ""       
-#> 3   2.5   1.2 FALSE    ""       
+#> # A tibble: 3 × 7
+#> # Results:  1 consistent, 2 inconsistent
+#>   check    consistent failed_tests  mean    sd rules     note 
+#>   <chr>    <lgl>      <chr>        <dbl> <dbl> <chr>     <chr>
+#> 1 brimmest TRUE       ""             3     1   "up,down" NA   
+#> 2 brimmest FALSE      "brimmest"     1.3   0.9 ""        NA   
+#> 3 brimmest FALSE      "brimmest"     2.5   1.2 ""        NA   
 ```

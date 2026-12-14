@@ -15,13 +15,13 @@ Source:
 [`DESCRIPTION`](https://github.com/ianhussey/strait/blob/main/DESCRIPTION)
 
 Hussey I (2026). *strait: Bounds Checks for Reported Summary
-Statistics*. R package version 0.6.0,
+Statistics*. R package version 0.6.1,
 <https://github.com/ianhussey/strait>.
 
     @Manual{,
       title = {strait: Bounds Checks for Reported Summary Statistics},
       author = {Ian Hussey},
       year = {2026},
-      note = {R package version 0.6.0},
+      note = {R package version 0.6.1},
       url = {https://github.com/ianhussey/strait},
     }

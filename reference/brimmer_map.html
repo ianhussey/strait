@@ -17,7 +17,7 @@ an error."><meta property="og:image" content="https://ianhussey.github.io/strait
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +77,8 @@ use inside a <code><a href="https://dplyr.tidyverse.org/reference/mutate.html" c
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble of the <code><a href="brimmer.html">brimmer()</a></code> columns, one row per input row
+    <p>A tibble of class <code>strait_check</code> with the <code><a href="brimmer.html">brimmer()</a></code> columns, one
+row per input row
 (optionally with the inputs prepended). A row with a missing input gets
 a missing verdict, as in <code><a href="brimmer.html">brimmer()</a></code>.</p>
     </div>
@@ -101,10 +102,11 @@ a missing verdict, as in <code><a href="brimmer.html">brimmer()</a></code>.</p>
 <span class="r-in"><span>                                digits_mean <span class="op">=</span> <span class="fl">2</span>, digits_sd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">out</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"sd"</span>, <span class="st">"n"</span>, <span class="st">"consistent"</span>, <span class="st">"failed_tests"</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Results:  2 consistent, 1 inconsistent</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    mean    sd     n consistent failed_tests</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>  2.97  2.83    30 TRUE       <span style="color: #949494;">""</span>          </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>  3.51  3.5     30 FALSE      <span style="color: #949494;">"</span>bounds<span style="color: #949494;">"</span>    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>  3.51  3.5     30 FALSE      <span style="color: #949494;">"</span>brimmer<span style="color: #949494;">"</span>   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>  4.2   0.9     30 TRUE       <span style="color: #949494;">""</span>          </span>
 </code></pre></div>
     </div>

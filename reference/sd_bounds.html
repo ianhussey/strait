@@ -15,7 +15,7 @@ supplied the only bound is 0 &amp;lt;= s &amp;lt; Inf."><meta property="og:image
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -162,7 +162,7 @@ envelope enumerates the GRIM-consistent means in the interval exactly.</p></li>
 The SD never changes the bounds; it enables the report-consistency
 columns: <code>sd_in_bounds</code> (does the SD's own rounding interval overlap
 <code>[min_sd, max_sd]</code>?) and, under <code>granularity = "integer"</code> with <code>rounding</code> set, the
-GRIMMER verdict.</p></li>
+GRIMMER result.</p></li>
 <li><p><code>granularity</code> — granularity: <code>"continuous"</code> (none; the default), <code>"integer"</code> (all
 observations on the grid), or <code>"quasiinteger"</code> (all but one on the grid;
 defined at every mean, the GRIM-free relaxation). For mean-scored data the
@@ -176,21 +176,18 @@ integer items, so they sit on a 1/<code>n_items</code> grid; <code>n_items</code
 granularity (and, with <code>alpha</code>, doubles as the composite item count).</p></li>
 <li><p><code>alpha</code> — reported Cronbach's alpha of the composite; requires
 <code>scoring = "sumscored"</code> or <code>"meanscored"</code> (a single item has no internal
-consistency) and <code>l</code>, <code>u</code>, <code>mean</code>, <code>n</code>. For <code>"sumscored"</code>, <code>l</code>, <code>u</code>, <code>mean</code>
-are in SUM-score units; for <code>"meanscored"</code>, in mean-score units. Not
-combinable with <code>a</code>/<code>b</code> (open problem).</p></li>
-</ul><p>GRIM and GRIMMER verdicts are DEFERRED to the scrutiny package
-(<code><a href="https://lhdjung.github.io/scrutiny/reference/grim.html" class="external-link">scrutiny::grim()</a></code>, <code><a href="https://lhdjung.github.io/scrutiny/reference/grimmer.html" class="external-link">scrutiny::grimmer()</a></code>) rather than reimplemented:
-under <code>granularity = "integer"</code> with <code>rounding</code> set, the <code>grim</code> column carries
-scrutiny's verdict on the mean and (when <code>sd</code> is supplied) the <code>grimmer</code>
-column scrutiny's verdict on the (mean, sd) pair. The bounds themselves are
-computed from this package's own enumeration of GRIM-consistent means; when
-scrutiny's verdict disagrees with that enumeration the disagreement is
-surfaced in <code>note</code>. Divergences are expected in known edge cases: scrutiny's
-GRIM/GRIMMER have documented floating-point boundary bugs (false passes
-under <code>rounding = "up"</code>; false flags, including under the default rounding,
-when a candidate sum sits exactly on an interval endpoint), so verify such a
-mismatch against a full enumeration before attributing it to the bounds.</p>
+consistency) and <code>scale_min</code>, <code>scale_max</code>, <code>mean</code>, <code>n</code>. For
+<code>"sumscored"</code>, <code>scale_min</code>, <code>scale_max</code>, <code>mean</code> are in SUM-score units;
+for <code>"meanscored"</code>, in mean-score units. Not combinable with
+<code>observed_min</code>/<code>observed_max</code> (open problem).</p></li>
+</ul><p>GRIM and GRIMMER come from the scrutiny package (<code><a href="https://lhdjung.github.io/scrutiny/reference/grim.html" class="external-link">scrutiny::grim()</a></code>,
+<code><a href="https://lhdjung.github.io/scrutiny/reference/grimmer.html" class="external-link">scrutiny::grimmer()</a></code>, version 1.0.0 or later, where both are exact):
+under <code>granularity = "integer"</code> with <code>rounding</code> set, the <code>grim</code> column
+carries scrutiny's result for the mean and (when <code>sd</code> is supplied) the
+<code>grimmer</code> column its result for the (mean, sd) pair. The bounds
+themselves are computed from this package's own enumeration of
+GRIM-consistent means; should scrutiny's GRIM result ever disagree with
+that enumeration, <code>note</code> says so.</p>
     </div>
 
     <div class="section level2">

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,24 @@
       <small>Source: <a href="https://github.com/ianhussey/strait/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.1" id="strait-061">strait 0.6.1<a class="anchor" aria-label="anchor" href="#strait-061"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-0-6-1">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-6-1"></a></h3>
+<ul><li>The checks <code><a href="../reference/brim.html">brim()</a></code>, <code><a href="../reference/brimmer.html">brimmer()</a></code> and <code><a href="../reference/brimmest.html">brimmest()</a></code>, and their data-frame forms, return one layout: <code>check</code> (the test’s name), <code>consistent</code>, <code>failed_tests</code>, then the check’s own columns, then <code>note</code>. Results have class <code>strait_check</code>, whose printed header counts consistent and inconsistent reports.</li>
+<li>GRIM and GRIMMER failures are treated as proof, like every other test: scrutiny 1.0.0 made both exact. <code><a href="../reference/brimmer.html">brimmer()</a></code> no longer adds a false-flag caveat to <code>note</code> when only GRIMMER fails, and the documentation no longer warns about scrutiny’s boundary cases.</li>
+<li>
+<code>failed_tests</code> names tests rather than columns: <code>"in_scale_range"</code> is now <code>"brim"</code> and <code>"bounds"</code> is now <code>"brimmer"</code>.</li>
+<li>
+<code><a href="../reference/brimmest.html">brimmest()</a></code> reports <code>consistent</code> instead of <code>possible</code>.</li>
+<li>
+<code><a href="../reference/brim.html">brim()</a></code> reports the feasible mean band as <code>min_mean</code> and <code>max_mean</code> (formerly <code>band_lo</code> and <code>band_hi</code>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-0-6-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-6-1"></a></h3>
+<ul><li>GRIMMER is no longer counted as a second failure when GRIM fails: it is nested on GRIM, so <code>grimmer</code> is now <code>NA</code> (not tested) in that case.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="strait-060">strait 0.6.0<a class="anchor" aria-label="anchor" href="#strait-060"></a></h2>
 <div class="section level3">

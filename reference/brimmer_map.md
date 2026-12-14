@@ -35,7 +35,7 @@ brimmer_map(data, ..., include_inputs = TRUE)
 
 ## Value
 
-A tibble of the
+A tibble of class `strait_check` with the
 [`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md)
 columns, one row per input row (optionally with the inputs prepended). A
 row with a missing input gets a missing verdict, as in
@@ -60,9 +60,10 @@ out <- brimmer_map(reports, scale_min = 1, scale_max = 7,
                                 digits_mean = 2, digits_sd = 2)
 out[, c("mean", "sd", "n", "consistent", "failed_tests")]
 #> # A tibble: 3 × 5
+#> # Results:  2 consistent, 1 inconsistent
 #>    mean    sd     n consistent failed_tests
 #>   <dbl> <dbl> <dbl> <lgl>      <chr>       
 #> 1  2.97  2.83    30 TRUE       ""          
-#> 2  3.51  3.5     30 FALSE      "bounds"    
+#> 2  3.51  3.5     30 FALSE      "brimmer"   
 #> 3  4.2   0.9     30 TRUE       ""          
 ```

@@ -91,10 +91,12 @@ the narrower band implied by any reported attained extremes, and — under
 brim(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2, granularity = "integer")
 ```
 
-    ## # A tibble: 1 × 8
-    ##   consistent failed_tests in_scale_range grim  band_lo band_hi pomp_mean note   
-    ##   <lgl>      <chr>        <lgl>          <lgl>   <dbl>   <dbl>     <dbl> <chr>  
-    ## 1 TRUE       ""           TRUE           TRUE        1       7     0.328 mean t…
+    ## # A tibble: 1 × 9
+    ## # Results:  1 consistent
+    ##   check consistent failed_tests in_scale_range grim  min_mean max_mean pomp_mean
+    ##   <chr> <lgl>      <chr>        <lgl>          <lgl>    <dbl>    <dbl>     <dbl>
+    ## 1 brim  TRUE       ""           TRUE           TRUE         1        7     0.328
+    ## # ℹ 1 more variable: note <chr>
 
 ``` r
 
@@ -102,32 +104,37 @@ brim(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2, granula
 brim(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2, granularity = "integer")
 ```
 
-    ## # A tibble: 1 × 8
-    ##   consistent failed_tests in_scale_range grim  band_lo band_hi pomp_mean note   
-    ##   <lgl>      <chr>        <lgl>          <lgl>   <dbl>   <dbl>     <dbl> <chr>  
-    ## 1 FALSE      grim         TRUE           FALSE       1       7     0.418 no GRI…
+    ## # A tibble: 1 × 9
+    ## # Results:  1 inconsistent
+    ##   check consistent failed_tests in_scale_range grim  min_mean max_mean pomp_mean
+    ##   <chr> <lgl>      <chr>        <lgl>          <lgl>    <dbl>    <dbl>     <dbl>
+    ## 1 brim  FALSE      grim         TRUE           FALSE        1        7     0.418
+    ## # ℹ 1 more variable: note <chr>
 
-The failures are named separately, so an out-of-range mean
-(`in_scale_range`) is never confused with a granularity-impossible one
-(`grim`). `band_lo` and `band_hi` report the feasible band the mean was
-tested against; reporting an attained minimum and maximum narrows it.
+The failures are named separately, so an out-of-range mean (`brim`) is
+never confused with a granularity-impossible one (`grim`). Every test is
+exact, so `consistent = FALSE` means no dataset has the reported
+statistics. `min_mean` and `max_mean` report the feasible band the mean
+was tested against; reporting an attained minimum and maximum narrows
+it.
 
 ``` r
 
 brim(observed_min = 1, observed_max = 7, n = 30, mean = 1.10, digits_mean = 2)[
-  , c("consistent", "failed_tests", "band_lo", "band_hi")]
+  , c("consistent", "failed_tests", "min_mean", "max_mean")]
 ```
 
     ## # A tibble: 1 × 4
-    ##   consistent failed_tests   band_lo band_hi
-    ##   <lgl>      <chr>            <dbl>   <dbl>
-    ## 1 FALSE      in_scale_range     1.2     6.8
+    ## # Results:  1 inconsistent
+    ##   consistent failed_tests min_mean max_mean
+    ##   <lgl>      <chr>           <dbl>    <dbl>
+    ## 1 FALSE      brim              1.2      6.8
 
 [`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md)
 adds the SD. Give it the reported values as they appear in a paper —
 numbers plus their decimal places — and it unrounds them, applies the
-bounds test, and (for integer data) defers the GRIM and GRIMMER verdicts
-to the `scrutiny` package.
+bounds test, and (for integer data) runs GRIM and GRIMMER from the
+`scrutiny` package, which are exact since its version 1.0.0.
 
 ``` r
 
@@ -136,11 +143,12 @@ brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
         sd = 2.83, digits_sd = 2, granularity = "integer")
 ```
 
-    ## # A tibble: 1 × 13
-    ##   consistent failed_tests min_sd max_sd feasible in_scale_range grim  grimmer
-    ##   <lgl>      <chr>         <dbl>  <dbl> <lgl>    <lgl>          <lgl> <lgl>  
-    ## 1 TRUE       ""            0.183   2.83 TRUE     TRUE           TRUE  TRUE   
-    ## # ℹ 5 more variables: sd_in_bounds <lgl>, pomp_mean <dbl>,
+    ## # A tibble: 1 × 14
+    ## # Results:  1 consistent
+    ##   check   consistent failed_tests min_sd max_sd feasible in_scale_range grim 
+    ##   <chr>   <lgl>      <chr>         <dbl>  <dbl> <lgl>    <lgl>          <lgl>
+    ## 1 brimmer TRUE       ""            0.183   2.83 TRUE     TRUE           TRUE 
+    ## # ℹ 6 more variables: grimmer <lgl>, sd_in_bounds <lgl>, pomp_mean <dbl>,
     ## #   pomp_sd_parity <dbl>, pomp_sd_sharp <dbl>, note <chr>
 
 ``` r
@@ -150,11 +158,12 @@ brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
         sd = 0.10, digits_sd = 2, granularity = "quasiinteger")
 ```
 
-    ## # A tibble: 1 × 13
-    ##   consistent failed_tests min_sd max_sd feasible in_scale_range grim  grimmer
-    ##   <lgl>      <chr>         <dbl>  <dbl> <lgl>    <lgl>          <lgl> <lgl>  
-    ## 1 FALSE      bounds        0.137   2.84 TRUE     TRUE           NA    NA     
-    ## # ℹ 5 more variables: sd_in_bounds <lgl>, pomp_mean <dbl>,
+    ## # A tibble: 1 × 14
+    ## # Results:  1 inconsistent
+    ##   check   consistent failed_tests min_sd max_sd feasible in_scale_range grim 
+    ##   <chr>   <lgl>      <chr>         <dbl>  <dbl> <lgl>    <lgl>          <lgl>
+    ## 1 brimmer FALSE      brimmer       0.137   2.84 TRUE     TRUE           NA   
+    ## # ℹ 6 more variables: grimmer <lgl>, sd_in_bounds <lgl>, pomp_mean <dbl>,
     ## #   pomp_sd_parity <dbl>, pomp_sd_sharp <dbl>, note <chr>
 
 Each of these tests is *necessary*: failing one proves the report
@@ -189,10 +198,11 @@ brimmer_map(reports, scale_min = 1, scale_max = 7, n = 30,
 ```
 
     ## # A tibble: 3 × 4
-    ##    mean    sd consistent failed_tests    
-    ##   <dbl> <dbl> <lgl>      <chr>           
-    ## 1  2.97  2.83 TRUE       ""              
-    ## 2  4.5   0.1  FALSE      "bounds,grimmer"
+    ## # Results:  2 consistent, 1 inconsistent
+    ##    mean    sd consistent failed_tests     
+    ##   <dbl> <dbl> <lgl>      <chr>            
+    ## 1  2.97  2.83 TRUE       ""               
+    ## 2  4.5   0.1  FALSE      "brimmer,grimmer"
     ## 3  3.1   1.9  TRUE       ""
 
 ## Visualising the feasible envelope
@@ -445,10 +455,11 @@ constructed — the lattice records which pairs are reachable, not how.
 brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 3.0, sd = 1.0, digits_mean = 1, digits_sd = 1)
 ```
 
-    ## # A tibble: 1 × 4
-    ##    mean    sd possible rules  
-    ##   <dbl> <dbl> <lgl>    <chr>  
-    ## 1     3     1 TRUE     up,down
+    ## # A tibble: 1 × 7
+    ## # Results:  1 consistent
+    ##   check    consistent failed_tests  mean    sd rules   note 
+    ##   <chr>    <lgl>      <chr>        <dbl> <dbl> <chr>   <chr>
+    ## 1 brimmest TRUE       ""               3     1 up,down NA
 
 ``` r
 
@@ -456,12 +467,13 @@ brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 3.0, sd = 1.0, digits_mean 
 brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 1.3, sd = 0.9, digits_mean = 1, digits_sd = 1)
 ```
 
-    ## # A tibble: 1 × 4
-    ##    mean    sd possible rules
-    ##   <dbl> <dbl> <lgl>    <chr>
-    ## 1   1.3   0.9 FALSE    ""
+    ## # A tibble: 1 × 7
+    ## # Results:  1 inconsistent
+    ##   check    consistent failed_tests  mean    sd rules note 
+    ##   <chr>    <lgl>      <chr>        <dbl> <dbl> <chr> <chr>
+    ## 1 brimmest FALSE      brimmest       1.3   0.9 ""    NA
 
-`possible` is the verdict and `rules` names the rounding conventions
+`consistent` is the verdict and `rules` names the rounding conventions
 under which the report is reachable. One lattice is built per design and
 reused, so certifying a whole table costs barely more than certifying
 one report.
@@ -473,13 +485,14 @@ brimmest(scale_min = 1, scale_max = 5, n = 9, digits_mean = 1, digits_sd = 1,
         sd   = c(1.0, 0.9, 1.2, 1.1))
 ```
 
-    ## # A tibble: 4 × 4
-    ##    mean    sd possible rules    
-    ##   <dbl> <dbl> <lgl>    <chr>    
-    ## 1   3     1   TRUE     "up,down"
-    ## 2   1.3   0.9 FALSE    ""       
-    ## 3   2.5   1.2 FALSE    ""       
-    ## 4   2     1.1 TRUE     "up,down"
+    ## # A tibble: 4 × 7
+    ## # Results:  2 consistent, 2 inconsistent
+    ##   check    consistent failed_tests  mean    sd rules     note 
+    ##   <chr>    <lgl>      <chr>        <dbl> <dbl> <chr>     <chr>
+    ## 1 brimmest TRUE       ""             3     1   "up,down" NA   
+    ## 2 brimmest FALSE      "brimmest"     1.3   0.9 ""        NA   
+    ## 3 brimmest FALSE      "brimmest"     2.5   1.2 ""        NA   
+    ## 4 brimmest TRUE       ""             2     1.1 "up,down" NA
 
 [`brimmest_map()`](https://ianhussey.github.io/strait/reference/brimmest_map.md)
 is the data frame form, mirroring
@@ -497,13 +510,14 @@ mixed <- data.frame(mean = c(3.0, 1.3, 4.0, 3.0),
 brimmest_map(mixed, scale_min = 1, scale_max = 5, digits_mean = 1, digits_sd = 1)
 ```
 
-    ## # A tibble: 4 × 5
-    ##    mean    sd     n possible rules    
-    ##   <dbl> <dbl> <dbl> <lgl>    <chr>    
-    ## 1   3     1       9 TRUE     "up,down"
-    ## 2   1.3   0.9     9 FALSE    ""       
-    ## 3   4     1.5    12 TRUE     "up,down"
-    ## 4   3     1       9 TRUE     "up,down"
+    ## # A tibble: 4 × 8
+    ## # Results:  3 consistent, 1 inconsistent
+    ##    mean    sd     n check    consistent failed_tests rules     note 
+    ##   <dbl> <dbl> <dbl> <chr>    <lgl>      <chr>        <chr>     <chr>
+    ## 1   3     1       9 brimmest TRUE       ""           "up,down" NA   
+    ## 2   1.3   0.9     9 brimmest FALSE      "brimmest"   ""        NA   
+    ## 3   4     1.5    12 brimmest TRUE       ""           "up,down" NA   
+    ## 4   3     1       9 brimmest TRUE       ""           "up,down" NA
 
 The two directions of the certificate are not symmetric. A *hit* proves
 possibility outright: some sample rounds to exactly this report. A

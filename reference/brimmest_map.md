@@ -36,13 +36,11 @@ brimmest_map(data, ..., include_inputs = TRUE)
 
 ## Value
 
-A tibble with `possible` (logical) and `rules` (the rounding rules under
-which the row is reachable, comma-separated and `""` when none),
-optionally with `data` prepended. Unlike
-[`brimmest()`](https://ianhussey.github.io/strait/reference/brimmest.md),
-the reported `mean` and `sd` are not echoed back: they are already
-columns of `data` when supplied that way, and repeating them would
-collide.
+A tibble of class `strait_check` with the
+[`brimmest()`](https://ianhussey.github.io/strait/reference/brimmest.md)
+columns, one row per input row. With `include_inputs = TRUE`, `data`
+comes first and the result's `mean` and `sd` are left out, since `data`
+already has them.
 
 ## Details
 
@@ -81,12 +79,13 @@ reports <- data.frame(mean = c(3.0, 1.3, 2.5),
 # closed-form screen and is caught only here.
 brimmest_map(reports, scale_min = 1, scale_max = 5, n = 9, digits_mean = 1,
                   digits_sd = 1)
-#> # A tibble: 3 × 4
-#>    mean    sd possible rules    
-#>   <dbl> <dbl> <lgl>    <chr>    
-#> 1   3     1   TRUE     "up,down"
-#> 2   1.3   0.9 FALSE    ""       
-#> 3   2.5   1.2 FALSE    ""       
+#> # A tibble: 3 × 7
+#> # Results:  1 consistent, 2 inconsistent
+#>    mean    sd check    consistent failed_tests rules     note 
+#>   <dbl> <dbl> <chr>    <lgl>      <chr>        <chr>     <chr>
+#> 1   3     1   brimmest TRUE       ""           "up,down" NA   
+#> 2   1.3   0.9 brimmest FALSE      "brimmest"   ""        NA   
+#> 3   2.5   1.2 brimmest FALSE      "brimmest"   ""        NA   
 
 # designs may vary per row; rows sharing one are certified together
 mixed <- data.frame(mean = c(3.0, 1.3, 4.0),
@@ -94,10 +93,11 @@ mixed <- data.frame(mean = c(3.0, 1.3, 4.0),
                     n    = c(9, 9, 12))
 brimmest_map(mixed, scale_min = 1, scale_max = 5, digits_mean = 1, digits_sd = 1,
                   include_inputs = FALSE)
-#> # A tibble: 3 × 2
-#>   possible rules    
-#>   <lgl>    <chr>    
-#> 1 TRUE     "up,down"
-#> 2 FALSE    ""       
-#> 3 TRUE     "up,down"
+#> # A tibble: 3 × 7
+#> # Results:  2 consistent, 1 inconsistent
+#>   check    consistent failed_tests  mean    sd rules     note 
+#>   <chr>    <lgl>      <chr>        <dbl> <dbl> <chr>     <chr>
+#> 1 brimmest TRUE       ""             3     1   "up,down" NA   
+#> 2 brimmest FALSE      "brimmest"     1.3   0.9 ""        NA   
+#> 3 brimmest TRUE       ""             4     1.5 "up,down" NA   
 ```
