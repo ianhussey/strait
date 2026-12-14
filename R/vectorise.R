@@ -19,8 +19,8 @@ vectorise_over <- function(fn, args, constants = list(), call = rlang::caller_en
       call = call
     )
   }
-  rows <- purrr::map(seq_len(size), \(i) {
-    row <- purrr::map(args, \(x) if (length(x) > 1L) x[[i]] else x)
+  rows <- lapply(seq_len(size), \(i) {
+    row <- lapply(args, \(x) if (length(x) > 1L) x[[i]] else x)
     rlang::try_fetch(
       do.call(fn, c(row, constants)),
       error = function(cnd) {

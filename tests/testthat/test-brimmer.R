@@ -219,8 +219,8 @@ test_that("brimmer_batch() handles NA rows, factors and NULL constants", {
 
 test_that("inputs are validated with clear errors", {
   expect_error(sd_bounds(scale_min = 1, scale_max = 7, n = 10.5, mean = 3), "whole number")
-  expect_error(sd_bounds(scale_min = 1, scale_max = 7, n = c(10, 20), mean = 3),
-               "single finite number")
+  expect_error(sd_bounds(scale_min = 1, scale_max = 7, n = c(10, 20.5), mean = 3),
+               "whole number")
   expect_error(sd_bounds(scale_min = 1, scale_max = 7, n = NA, mean = 3),
                "single finite number")
   expect_error(sd_bounds(scale_min = 1, scale_max = 7, n = 30, mean = 2.966, digits_mean = 2,

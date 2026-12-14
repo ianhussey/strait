@@ -49,7 +49,7 @@ test_that("unequal vector lengths are an error naming the arguments", {
   expect_error(
     brimmer(scale_min = 1, scale_max = 7, n = 30, mean = c(2, 3),
             digits_mean = 0, sd = c(1, 1, 1), digits_sd = 0),
-    "sd"
+    "`mean` has length 2"
   )
 })
 
