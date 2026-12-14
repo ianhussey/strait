@@ -17,9 +17,9 @@ umbrella_data(
 )
 }
 \arguments{
-\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, logical limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric or NULL, logical limits.}
 
-\item{n}{Integer scalar or NULL, sample size (\code{n >= 2} when given).}
+\item{n}{Whole number or NULL, sample size (\code{n >= 2} when given).}
 
 \item{digits}{Integer, reported decimal places (grid step \code{10^-digits}).}
 

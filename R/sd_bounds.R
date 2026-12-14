@@ -454,6 +454,13 @@ candidate_means <- function(m_lo, m_hi, n, grid_n = ENVELOPE_GRID_POINTS) {
 #'   for `"meanscored"`, in mean-score units. Not combinable with
 #'   `observed_min`/`observed_max` (open problem).
 #'
+#' **Vectors.** `scale_min`, `scale_max`, `observed_min`, `observed_max`,
+#' `n`, `mean`, `digits_mean`, `sd`, `digits_sd`, `rounding`, `n_items` and
+#' `alpha` may be vectors of length 1 or one common length; length-1 values
+#' are recycled, and each element is one report, giving one row each, so
+#' data-frame columns can be passed directly. `granularity` and `scoring`
+#' take one value.
+#'
 #' GRIM and GRIMMER come from the scrutiny package (`scrutiny::grim()`,
 #' `scrutiny::grimmer()`, version 1.0.0 or later, where both are exact):
 #' under `granularity = "integer"` with `rounding` set, the `grim` column
@@ -463,15 +470,15 @@ candidate_means <- function(m_lo, m_hi, n, grid_n = ENVELOPE_GRID_POINTS) {
 #' GRIM-consistent means; should scrutiny's GRIM result ever disagree with
 #' that enumeration, `note` says so.
 #'
-#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, logical limits.
-#' @param observed_min,observed_max (\eqn{a}, \eqn{b} in the article) Numeric scalars or NULL, observed (attained) extremes.
-#' @param n Integer scalar or NULL, sample size (`n >= 2` when given).
-#' @param mean Numeric scalar or NULL, the reported sample mean.
-#' @param digits_mean Integer scalar or NULL, decimal places of the reported
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric or NULL, logical limits.
+#' @param observed_min,observed_max (\eqn{a}, \eqn{b} in the article) Numeric or NULL, observed (attained) extremes.
+#' @param n Whole number or NULL, sample size (`n >= 2` when given).
+#' @param mean Numeric or NULL, the reported sample mean.
+#' @param digits_mean Whole number or NULL, decimal places of the reported
 #'   mean (required with `rounding`).
-#' @param sd Numeric scalar or NULL, the reported sample SD (verdict columns
+#' @param sd Numeric or NULL, the reported sample SD (verdict columns
 #'   only; never affects the bounds).
-#' @param digits_sd Integer scalar or NULL, decimal places of the reported SD
+#' @param digits_sd Whole number or NULL, decimal places of the reported SD
 #'   (required for GRIMMER and for interval-based `sd_in_bounds` when
 #'   `rounding` is set).
 #' @param rounding NULL (mean is exact) or a rounding method, named as in
@@ -482,10 +489,11 @@ candidate_means <- function(m_lo, m_hi, n, grid_n = ENVELOPE_GRID_POINTS) {
 #' @param scoring "singleitem" (default), "sumscored", or "meanscored".
 #' @param n_items Positive whole number of response items (default 1). Must be
 #'   1 for `scoring = "singleitem"`.
-#' @param alpha Numeric scalar or NULL, reported Cronbach's alpha (requires
+#' @param alpha Numeric or NULL, reported Cronbach's alpha (requires
 #'   `scoring = "sumscored"` or `"meanscored"`).
 #'
-#' @return A one-row tibble: `min_sd`, `max_sd` (Inf if unbounded),
+#' @return A tibble with one row per report (one row for scalar inputs):
+#'   `min_sd`, `max_sd` (Inf if unbounded),
 #'   `feasible` (FALSE when the constraint set admits no sample, with
 #'   `min_sd`/`max_sd` NA), `min_rule`, `max_rule` (which bound binds),
 #'   `grim`, `grimmer` (scrutiny's verdicts; NA when not applicable),
@@ -518,6 +526,10 @@ candidate_means <- function(m_lo, m_hi, n, grid_n = ENVELOPE_GRID_POINTS) {
 #' # the same composite reported as an item mean (l, u, mean in mean units)
 #' sd_bounds(scale_min = 1, scale_max = 5, n = 20, mean = 3, granularity = "integer",
 #'           scoring = "meanscored", n_items = 3, alpha = 0.8)
+#'
+#' # several reports at once: one row each
+#' sd_bounds(scale_min = 1, scale_max = 7, n = c(20, 30, 40),
+#'           mean = c(2.5, 3.1, 4.8))
 #' @export
 sd_bounds <- function(
   scale_min = NULL,
@@ -536,6 +548,31 @@ sd_bounds <- function(
   alpha = NULL
 ) {
   check_renamed_args(c("l", "u", "a", "b"))
+  # several reports: one call per element, one row each
+  vector_args <- list(
+    scale_min = scale_min,
+    scale_max = scale_max,
+    observed_min = observed_min,
+    observed_max = observed_max,
+    n = n,
+    mean = mean,
+    digits_mean = digits_mean,
+    sd = sd,
+    digits_sd = digits_sd,
+    rounding = rounding,
+    n_items = n_items,
+    alpha = alpha
+  )
+  if (is_vectorised(vector_args)) {
+    return(vectorise_over(
+      sd_bounds,
+      vector_args,
+      list(
+        granularity = match.arg(granularity),
+        scoring = match.arg(scoring)
+      )
+    ))
+  }
   l <- scale_min
   u <- scale_max
   a <- observed_min

@@ -1,3 +1,15 @@
+# strait 0.6.5
+
+## New features
+
+* `sd_bounds()`, `brimmer()` and `brim()` take vectors. The numeric
+  arguments and `rounding` may have length 1 (recycled) or one common
+  length; each element is one report and gives one row. Data-frame columns
+  can now be passed directly, e.g.
+  `brimmer(scale_min = 1, scale_max = 7, n = d$n, mean = d$mean, sd = d$sd, ...)`.
+  Scalar calls are unchanged. Unequal lengths are an error that names the
+  arguments, and an error in one report names its element.
+
 # strait 0.6.4
 
 ## Bug fixes

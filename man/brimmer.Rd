@@ -22,22 +22,22 @@ brimmer(
 )
 }
 \arguments{
-\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, logical limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric or NULL, logical limits.}
 
-\item{observed_min, observed_max}{(\eqn{a}, \eqn{b} in the article) Numeric scalars or NULL, observed (attained) extremes.}
+\item{observed_min, observed_max}{(\eqn{a}, \eqn{b} in the article) Numeric or NULL, observed (attained) extremes.}
 
-\item{n}{Integer scalar or NULL, sample size (\code{n >= 2} when given).}
+\item{n}{Whole number or NULL, sample size (\code{n >= 2} when given).}
 
-\item{mean}{Numeric scalar or NULL, the reported mean.}
+\item{mean}{Numeric or NULL, the reported mean.}
 
-\item{digits_mean}{Integer scalar or NULL, its reported decimal places
+\item{digits_mean}{Whole number or NULL, its reported decimal places
 (required when \code{mean} and \code{rounding} are both given).}
 
-\item{sd}{Numeric scalar or NULL, the reported SD — the thing being
+\item{sd}{Numeric or NULL, the reported SD — the thing being
 checked. NULL runs the mean-side tests only, which is what \code{\link[=brim]{brim()}}
 does; the SD columns are then \code{NA}.}
 
-\item{digits_sd}{Integer scalar or NULL, its reported decimal places
+\item{digits_sd}{Whole number or NULL, its reported decimal places
 (required when \code{rounding} is given).}
 
 \item{rounding}{Rounding method for unrounding the reported values, named
@@ -51,11 +51,11 @@ as in scrutiny (default \code{"up_or_down"}); NULL treats inputs as exact. See
 \item{n_items}{Positive whole number of response items (default 1). Must be
 1 for \code{scoring = "singleitem"}.}
 
-\item{alpha}{Numeric scalar or NULL, reported Cronbach's alpha (requires
+\item{alpha}{Numeric or NULL, reported Cronbach's alpha (requires
 \code{scoring = "sumscored"} or \code{"meanscored"}).}
 }
 \value{
-A one-row tibble of class \code{strait_check}: \code{check} (\code{"brimmer"}),
+A tibble of class \code{strait_check}, one row per report: \code{check} (\code{"brimmer"}),
 \code{consistent} (logical), \code{failed_tests} (comma-separated
 test names, "" if none), then the \code{\link[=sd_bounds]{sd_bounds()}} columns
 \code{min_sd}, \code{max_sd}, \code{feasible}, the BRIM predicate \code{in_scale_range}, then
@@ -112,6 +112,11 @@ exact, so \code{FALSE} means no dataset has the reported statistics.
 a missing value among the inputs gives a missing result: \code{consistent} and
 \code{failed_tests} are \code{NA}, and \code{note} names the missing input.
 
+\strong{Vectors.} As in \code{\link[=sd_bounds]{sd_bounds()}}, the numeric arguments and \code{rounding}
+may be vectors of length 1 or one common length, one report per element,
+giving one row each. \code{\link[=brimmer_batch]{brimmer_batch()}} does the same from a data frame's
+columns and can return the inputs beside the results.
+
 Unlike \code{\link[=sd_bounds]{sd_bounds()}}, \code{rounding} here defaults to \code{"up_or_down"} — a
 report-checking context virtually always deals with rounded values. Pass
 \code{rounding = NULL} to treat the inputs as exact instead (digits then
@@ -130,6 +135,11 @@ brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
 # GRIM-inconsistent mean: fails grim (GRIMMER is then not tested)
 brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2,
         sd = 1.00, digits_sd = 2, granularity = "integer")
+
+# several reports at once: one row each
+brimmer(scale_min = 1, scale_max = 7, n = 30, mean = c(2.97, 3.51),
+        digits_mean = 2, sd = c(2.83, 1.00), digits_sd = 2,
+        granularity = "integer")
 }
 \seealso{
 \code{\link[=brim]{brim()}} for the mean-side test, \code{\link[=brimmest]{brimmest()}} for the exact

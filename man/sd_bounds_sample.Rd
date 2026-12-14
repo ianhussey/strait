@@ -14,7 +14,7 @@ sd_bounds_sample(
 )
 }
 \arguments{
-\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, logical limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric or NULL, logical limits.}
 
 \item{n}{Integer scalar, sample size (\code{n >= 2}).}
 
