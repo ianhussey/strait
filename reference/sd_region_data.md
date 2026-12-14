@@ -37,7 +37,7 @@ sd_region_data(
 
 - n:
 
-  Integer scalar or NULL, sample size (`n >= 2` when given).
+  Whole number or NULL, sample size (`n >= 2` when given).
 
 - rule:
 

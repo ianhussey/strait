@@ -27,7 +27,7 @@ sd_bounds_sample(
 
 - scale_min, scale_max:
 
-  (\\l\\, \\u\\ in the article) Numeric scalars or NULL, logical limits.
+  (\\l\\, \\u\\ in the article) Numeric or NULL, logical limits.
 
 - n:
 

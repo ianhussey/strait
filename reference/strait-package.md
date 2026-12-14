@@ -72,9 +72,10 @@ scrutiny.
 
 ## See also
 
-The package README and vignette
-([`vignette("strait")`](https://ianhussey.github.io/strait/articles/strait.md))
-for a worked example and the method background.
+[`vignette("strait")`](https://ianhussey.github.io/strait/articles/strait.md)
+for a short tour, and the articles at
+<https://ianhussey.github.io/strait/> for choosing a check, checking
+tables, how the bounds are built and the experimental tools.
 
 ## Author
 

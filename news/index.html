@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -17,6 +17,25 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/strait.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Checking reports</h6></li>
+    <li><a class="dropdown-item" href="../articles/which-check.html">Which check do I need?</a></li>
+    <li><a class="dropdown-item" href="../articles/checking-tables.html">Checking a table of reported statistics</a></li>
+    <li><a class="dropdown-item" href="../articles/exact-certification.html">Exact certification</a></li>
+    <li><a class="dropdown-item" href="../articles/implied-range.html">What the data must contain</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Method</h6></li>
+    <li><a class="dropdown-item" href="../articles/bounds-explained.html">The bounds, explained</a></li>
+    <li><a class="dropdown-item" href="../articles/plotting.html">Plotting the feasible region</a></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Validation</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Experimental</h6></li>
+    <li><a class="dropdown-item" href="../articles/multi-item-scales.html">Multi-item scales and alpha</a></li>
+    <li><a class="dropdown-item" href="../articles/sd-plausibility.html">SD plausibility</a></li>
+    <li><a class="dropdown-item" href="../articles/grim-aggregation.html">Pooling GRIM tests</a></li>
+  </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -32,6 +51,40 @@
       <small>Source: <a href="https://github.com/ianhussey/strait/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.6" id="strait-066">strait 0.6.6<a class="anchor" aria-label="anchor" href="#strait-066"></a></h2>
+<div class="section level3">
+<h3 id="documentation-0-6-6">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-6-6"></a></h3>
+<ul><li>The pkgdown site has ten new articles: which check to use, checking a table of reports, exact certification, what the data must contain, how the bounds are built, plotting, validation, and (experimental) multi-item scales and alpha, SD plausibility and pooling GRIM tests.</li>
+<li>The “Get started” vignette is now a short tour; its longer material moved into the articles.</li>
+<li>
+<code><a href="../reference/strait-package.html">?strait</a></code> is listed in the help index and opens the reference.</li>
+<li>
+<code>citation("strait")</code> gives the Zenodo DOI (new <code>inst/CITATION</code>).</li>
+<li>The README links the articles instead of repeating the function table.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.5" id="strait-065">strait 0.6.5<a class="anchor" aria-label="anchor" href="#strait-065"></a></h2>
+<div class="section level3">
+<h3 id="new-features-0-6-5">New features<a class="anchor" aria-label="anchor" href="#new-features-0-6-5"></a></h3>
+<ul><li>
+<code><a href="../reference/sd_bounds.html">sd_bounds()</a></code>, <code><a href="../reference/brimmer.html">brimmer()</a></code> and <code><a href="../reference/brim.html">brim()</a></code> take vectors. The numeric arguments and <code>rounding</code> may have length 1 (recycled) or one common length; each element is one report and gives one row. Data-frame columns can now be passed directly, e.g. <code>brimmer(scale_min = 1, scale_max = 7, n = d$n, mean = d$mean, sd = d$sd, ...)</code>. Scalar calls are unchanged. Unequal lengths are an error that names the arguments, and an error in one report names its element.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="performance-0-6-5">Performance<a class="anchor" aria-label="anchor" href="#performance-0-6-5"></a></h3>
+<ul><li>
+<code><a href="../reference/brimmest.html">brimmest()</a></code> no longer builds the full attainable lattice to certify a handful of reports on a design whose lattice has not been built before. It does so only when there are more than about cells / 500 report-rule pairs, or when the lattice is already cached; otherwise it certifies each report on the targeted route, at about a millisecond each. Before, a single report on a design of up to a million cells paid for the whole lattice (1.6 s for n = 215 on a 1-5 scale). On 5,000 single-report calls with n from 2 to 300 on 1-5 and 1-7 scales, the time fell from 281 s to 8 s, with identical verdicts (Lukas Jung).</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.4" id="strait-064">strait 0.6.4<a class="anchor" aria-label="anchor" href="#strait-064"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-0-6-4">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-6-4"></a></h3>
+<ul><li>
+<code><a href="../reference/umbrella_data.html">umbrella_data()</a></code>, <code><a href="../reference/sd_bounds_curve.html">sd_bounds_curve()</a></code> and <code><a href="../reference/sd_region_data.html">sd_region_data()</a></code> validate the design with <code><a href="../reference/sd_bounds.html">sd_bounds()</a></code>’s own checks before building a grid. Reversed limits, such as <code>umbrella_data(7, 1, 30)</code>, used to fail inside base <code><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq()</a></code> with “wrong sign in ‘by’ argument”; they now say “need <code>scale_max</code> &gt; <code>scale_min</code>”, naming the function that was called. <code>digits</code>, <code>round_digits</code> and <code>by</code> are checked too.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.3" id="strait-063">strait 0.6.3<a class="anchor" aria-label="anchor" href="#strait-063"></a></h2>
 <div class="section level3">

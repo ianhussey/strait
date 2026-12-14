@@ -30,24 +30,24 @@ brim(
 
 - scale_min, scale_max:
 
-  (\\l\\, \\u\\ in the article) Numeric scalars or NULL, logical limits.
+  (\\l\\, \\u\\ in the article) Numeric or NULL, logical limits.
 
 - observed_min, observed_max:
 
-  (\\a\\, \\b\\ in the article) Numeric scalars or NULL, observed
-  (attained) extremes.
+  (\\a\\, \\b\\ in the article) Numeric or NULL, observed (attained)
+  extremes.
 
 - n:
 
-  Integer scalar or NULL, sample size (`n >= 2` when given).
+  Whole number or NULL, sample size (`n >= 2` when given).
 
 - mean:
 
-  Numeric scalar or NULL, the reported mean.
+  Numeric or NULL, the reported mean.
 
 - digits_mean:
 
-  Integer scalar or NULL, its reported decimal places (required when
+  Whole number or NULL, its reported decimal places (required when
   `mean` and `rounding` are both given).
 
 - rounding:
@@ -73,8 +73,9 @@ brim(
 
 ## Value
 
-A one-row tibble of class `strait_check`: `check` (`"brim"`),
-`consistent` (logical) and `failed_tests` (as in
+A tibble of class `strait_check`, one row per report (vectors work as in
+[`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md)):
+`check` (`"brim"`), `consistent` (logical) and `failed_tests` (as in
 [`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md)),
 `in_scale_range`, `grim`, the feasible mean band `min_mean` and
 `max_mean`, `pomp_mean`, and `note`.

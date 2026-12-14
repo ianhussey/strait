@@ -175,8 +175,9 @@ took 82 s.
 The trade is that no witness datasets are produced. Use CLOSURE when you
 need the actual candidate samples; use
 [`brimmest()`](https://ianhussey.github.io/strait/reference/brimmest.md)
-when the verdict is the deliverable. See
-`validation/validate_brimmer_against_brimmest.qmd` in the repository.
+when the verdict is the deliverable. See the
+[Validation](https://ianhussey.github.io/strait/articles/validation.html)
+article.
 
 ## Installation
 
@@ -187,12 +188,6 @@ remotes::install_github("ianhussey/strait")
 ```
 
 ## Usage
-
-See also
-[`vignette("strait")`](https://ianhussey.github.io/strait/articles/strait.md)
-in the R package for the bounds and the consistency verdict, and
-`validation/validate_brimmer_against_brimmest.qmd` in the repository for
-exact certification and how it compares with CLOSURE.
 
 ``` r
 
@@ -247,26 +242,36 @@ umbrella_data(scale_min = 1, scale_max = 7, n = 14, digits = 2) |>
   umbrella_plot()
 ```
 
-## API
+## Documentation
 
-| function | purpose |
-|----|----|
-| `sd_bounds(scale_min, scale_max, observed_min, observed_max, n, mean, granularity, scoring, n_items, alpha, ...)` | the smallest and largest sample SD consistent with the constraints supplied, in closed form |
-| `brim(scale_min, scale_max, observed_min, observed_max, n, mean, digits_mean, granularity, ...)` | the mean-side test: is the reported mean attainable within the scale limits (and, under `granularity = "integer"`, GRIM)? |
-| `brimmer(...)` | the SD-side test, nested on [`brim()`](https://ianhussey.github.io/strait/reference/brim.md): turn the bounds into a consistent/inconsistent verdict with POMP transforms; defers GRIM/GRIMMER to `scrutiny` |
-| `brimmer_batch(data, ...)` | apply [`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md) to each row of a data frame |
-| `brimmest(scale_min, scale_max, n, mean, sd, digits_mean, digits_sd, ...)` | exact possible / impossible certificate for reported tuples, by analytic enumeration of the attainable lattice (no dataset reconstruction) |
-| `brimmest_batch(data, ...)` | the same certificate across a data frame, grouping rows by design so one lattice serves them all |
-| `sd_bounds_curve(scale_min, scale_max, n, ...)` | trace the floor and ceiling of the SD across the mean (hole-free under `"quasiinteger"`) |
-| `umbrella_data(scale_min, scale_max, n, ...)` | build the grid of reported (mean, SD) pairs with their consistency verdicts |
-| `sd_bounds_plot(data, ...)` | plot the SD-bounds envelope on the native scale, with reported values |
-| `sd_bounds_pomp_plot(data, ...)` | plot on a POMP scale (`reference = "parity"` or `"sharp"`) so designs can be pooled |
-| `umbrella_plot(data, ...)` | plot the feasible (mean, SD) umbrella: its reportable values, or, given a band, the continuous region they are drawn from |
+The website, <https://ianhussey.github.io/strait/>, has the full
+[function reference](https://ianhussey.github.io/strait/reference/) and
+these articles:
 
-The single-purpose bound primitives
-(e.g. [`sd_max_structure_s()`](https://ianhussey.github.io/strait/reference/sd_max_structure_s.md),
-[`sd_min_quasi_integer()`](https://ianhussey.github.io/strait/reference/sd_min_quasi_integer.md))
-are also exported.
+- [Get
+  started](https://ianhussey.github.io/strait/articles/strait.html): a
+  five-minute tour.
+- [Which check do I
+  need?](https://ianhussey.github.io/strait/articles/which-check.html)
+- [Checking a table of reported
+  statistics](https://ianhussey.github.io/strait/articles/checking-tables.html)
+- [Exact
+  certification](https://ianhussey.github.io/strait/articles/exact-certification.html)
+  with
+  [`brimmest()`](https://ianhussey.github.io/strait/reference/brimmest.md)
+- [What the data must
+  contain](https://ianhussey.github.io/strait/articles/implied-range.html)
+- [The bounds,
+  explained](https://ianhussey.github.io/strait/articles/bounds-explained.html)
+- [Plotting the feasible
+  region](https://ianhussey.github.io/strait/articles/plotting.html)
+- [Validation](https://ianhussey.github.io/strait/articles/validation.html)
+- Experimental: [multi-item scales and
+  alpha](https://ianhussey.github.io/strait/articles/multi-item-scales.html),
+  [SD
+  plausibility](https://ianhussey.github.io/strait/articles/sd-plausibility.html)
+  and [pooling GRIM
+  tests](https://ianhussey.github.io/strait/articles/grim-aggregation.html).
 
 Scale limits are `scale_min` and `scale_max`, and attained extremes
 `observed_min` and `observed_max`; the documentation keeps the article’s
@@ -289,8 +294,9 @@ a missing verdict.
   admit these.
   [`brimmest()`](https://ianhussey.github.io/strait/reference/brimmest.md)
   settles them exactly — see [Exact certification](#exact-certification)
-  above. See also the validation documents in `validation/` in the
-  repository.
+  above. See also the
+  [Validation](https://ianhussey.github.io/strait/articles/validation.html)
+  article.
 
 ## Suggested citation
 

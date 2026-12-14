@@ -32,36 +32,36 @@ brimmer(
 
 - scale_min, scale_max:
 
-  (\\l\\, \\u\\ in the article) Numeric scalars or NULL, logical limits.
+  (\\l\\, \\u\\ in the article) Numeric or NULL, logical limits.
 
 - observed_min, observed_max:
 
-  (\\a\\, \\b\\ in the article) Numeric scalars or NULL, observed
-  (attained) extremes.
+  (\\a\\, \\b\\ in the article) Numeric or NULL, observed (attained)
+  extremes.
 
 - n:
 
-  Integer scalar or NULL, sample size (`n >= 2` when given).
+  Whole number or NULL, sample size (`n >= 2` when given).
 
 - mean:
 
-  Numeric scalar or NULL, the reported mean.
+  Numeric or NULL, the reported mean.
 
 - digits_mean:
 
-  Integer scalar or NULL, its reported decimal places (required when
+  Whole number or NULL, its reported decimal places (required when
   `mean` and `rounding` are both given).
 
 - sd:
 
-  Numeric scalar or NULL, the reported SD — the thing being checked.
-  NULL runs the mean-side tests only, which is what
+  Numeric or NULL, the reported SD — the thing being checked. NULL runs
+  the mean-side tests only, which is what
   [`brim()`](https://ianhussey.github.io/strait/reference/brim.md) does;
   the SD columns are then `NA`.
 
 - digits_sd:
 
-  Integer scalar or NULL, its reported decimal places (required when
+  Whole number or NULL, its reported decimal places (required when
   `rounding` is given).
 
 - rounding:
@@ -87,14 +87,14 @@ brimmer(
 
 - alpha:
 
-  Numeric scalar or NULL, reported Cronbach's alpha (requires
+  Numeric or NULL, reported Cronbach's alpha (requires
   `scoring = "sumscored"` or `"meanscored"`).
 
 ## Value
 
-A one-row tibble of class `strait_check`: `check` (`"brimmer"`),
-`consistent` (logical), `failed_tests` (comma-separated test names, ""
-if none), then the
+A tibble of class `strait_check`, one row per report: `check`
+(`"brimmer"`), `consistent` (logical), `failed_tests` (comma-separated
+test names, "" if none), then the
 [`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md)
 columns `min_sd`, `max_sd`, `feasible`, the BRIM predicate
 `in_scale_range`, then `grim`, `grimmer`, `sd_in_bounds`, the
@@ -153,6 +153,14 @@ scrutiny, a missing value among the inputs gives a missing result:
 `consistent` and `failed_tests` are `NA`, and `note` names the missing
 input.
 
+**Vectors.** As in
+[`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md),
+the numeric arguments and `rounding` may be vectors of length 1 or one
+common length, one report per element, giving one row each.
+[`brimmer_batch()`](https://ianhussey.github.io/strait/reference/brimmer_batch.md)
+does the same from a data frame's columns and can return the inputs
+beside the results.
+
 Unlike
 [`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md),
 `rounding` here defaults to `"up_or_down"` — a report-checking context
@@ -210,6 +218,19 @@ brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2,
 #>   check   consistent failed_tests min_sd max_sd feasible in_scale_range grim 
 #>   <chr>   <lgl>      <chr>         <dbl>  <dbl> <lgl>    <lgl>          <lgl>
 #> 1 brimmer FALSE      grim             NA     NA FALSE    TRUE           FALSE
+#> # ℹ 6 more variables: grimmer <lgl>, sd_in_bounds <lgl>, pomp_mean <dbl>,
+#> #   pomp_sd_parity <dbl>, pomp_sd_sharp <dbl>, note <chr>
+
+# several reports at once: one row each
+brimmer(scale_min = 1, scale_max = 7, n = 30, mean = c(2.97, 3.51),
+        digits_mean = 2, sd = c(2.83, 1.00), digits_sd = 2,
+        granularity = "integer")
+#> # A tibble: 2 × 14
+#> # Results:  1 consistent, 1 inconsistent
+#>   check   consistent failed_tests min_sd max_sd feasible in_scale_range grim 
+#>   <chr>   <lgl>      <chr>         <dbl>  <dbl> <lgl>    <lgl>          <lgl>
+#> 1 brimmer TRUE       ""            0.183   2.83 TRUE     TRUE           TRUE 
+#> 2 brimmer FALSE      "grim"       NA      NA    FALSE    TRUE           FALSE
 #> # ℹ 6 more variables: grimmer <lgl>, sd_in_bounds <lgl>, pomp_mean <dbl>,
 #> #   pomp_sd_parity <dbl>, pomp_sd_sharp <dbl>, note <chr>
 ```

@@ -2,8 +2,18 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  articles/bounds-explained: bounds-explained.html
+  articles/checking-tables: checking-tables.html
+  articles/exact-certification: exact-certification.html
+  articles/grim-aggregation: grim-aggregation.html
+  articles/implied-range: implied-range.html
+  articles/multi-item-scales: multi-item-scales.html
+  articles/plotting: plotting.html
+  articles/sd-plausibility: sd-plausibility.html
   strait: strait.html
-last_built: 2026-12-14T06:55Z
+  articles/validation: validation.html
+  articles/which-check: which-check.html
+last_built: 2026-12-14T07:51Z
 urls:
   reference: https://ianhussey.github.io/strait/reference
   article: https://ianhussey.github.io/strait/articles

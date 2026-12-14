@@ -2,9 +2,10 @@
 
 Computes the smallest and largest sample standard deviations consistent
 with whichever constraints are supplied, following the nested framework
-and the attained-extremes extensions of the STRAIT article. All
-constraints default to NULL; supplying more of them can only narrow the
-bounds. With none supplied the only bound is `0 <= s < Inf`.
+and the attained-extremes extensions of the accompanying article (in
+preparation). All constraints default to NULL; supplying more of them
+can only narrow the bounds. With none supplied the only bound is
+`0 <= s < Inf`.
 
 ## Usage
 
@@ -31,36 +32,35 @@ sd_bounds(
 
 - scale_min, scale_max:
 
-  (\\l\\, \\u\\ in the article) Numeric scalars or NULL, logical limits.
+  (\\l\\, \\u\\ in the article) Numeric or NULL, logical limits.
 
 - observed_min, observed_max:
 
-  (\\a\\, \\b\\ in the article) Numeric scalars or NULL, observed
-  (attained) extremes.
+  (\\a\\, \\b\\ in the article) Numeric or NULL, observed (attained)
+  extremes.
 
 - n:
 
-  Integer scalar or NULL, sample size (`n >= 2` when given).
+  Whole number or NULL, sample size (`n >= 2` when given).
 
 - mean:
 
-  Numeric scalar or NULL, the reported sample mean.
+  Numeric or NULL, the reported sample mean.
 
 - digits_mean:
 
-  Integer scalar or NULL, decimal places of the reported mean (required
+  Whole number or NULL, decimal places of the reported mean (required
   with `rounding`).
 
 - sd:
 
-  Numeric scalar or NULL, the reported sample SD (verdict columns only;
-  never affects the bounds).
+  Numeric or NULL, the reported sample SD (verdict columns only; never
+  affects the bounds).
 
 - digits_sd:
 
-  Integer scalar or NULL, decimal places of the reported SD (required
-  for GRIMMER and for interval-based `sd_in_bounds` when `rounding` is
-  set).
+  Whole number or NULL, decimal places of the reported SD (required for
+  GRIMMER and for interval-based `sd_in_bounds` when `rounding` is set).
 
 - rounding:
 
@@ -85,16 +85,16 @@ sd_bounds(
 
 - alpha:
 
-  Numeric scalar or NULL, reported Cronbach's alpha (requires
+  Numeric or NULL, reported Cronbach's alpha (requires
   `scoring = "sumscored"` or `"meanscored"`).
 
 ## Value
 
-A one-row tibble: `min_sd`, `max_sd` (Inf if unbounded), `feasible`
-(FALSE when the constraint set admits no sample, with `min_sd`/`max_sd`
-NA), `min_rule`, `max_rule` (which bound binds), `grim`, `grimmer`
-(scrutiny's verdicts; NA when not applicable), `sd_in_bounds` (NA when
-no `sd` supplied), `note`.
+A tibble with one row per report (one row for scalar inputs): `min_sd`,
+`max_sd` (Inf if unbounded), `feasible` (FALSE when the constraint set
+admits no sample, with `min_sd`/`max_sd` NA), `min_rule`, `max_rule`
+(which bound binds), `grim`, `grimmer` (scrutiny's verdicts; NA when not
+applicable), `sd_in_bounds` (NA when no `sd` supplied), `note`.
 
 ## Details
 
@@ -151,6 +151,13 @@ Constraint semantics:
   `"sumscored"`, `scale_min`, `scale_max`, `mean` are in SUM-score
   units; for `"meanscored"`, in mean-score units. Not combinable with
   `observed_min`/`observed_max` (open problem).
+
+**Vectors.** `scale_min`, `scale_max`, `observed_min`, `observed_max`,
+`n`, `mean`, `digits_mean`, `sd`, `digits_sd`, `rounding`, `n_items` and
+`alpha` may be vectors of length 1 or one common length; length-1 values
+are recycled, and each element is one report, giving one row each, so
+data-frame columns can be passed directly. `granularity` and `scoring`
+take one value.
 
 GRIM and GRIMMER come from the scrutiny package
 ([`scrutiny::grim()`](https://lhdjung.github.io/scrutiny/reference/grim.html),
@@ -246,4 +253,14 @@ sd_bounds(scale_min = 1, scale_max = 5, n = 20, mean = 3, granularity = "integer
 #>   min_sd max_sd feasible min_rule max_rule      grim  grimmer sd_in_bounds note 
 #>    <dbl>  <dbl> <lgl>    <chr>    <chr>         <lgl> <lgl>   <lgl>        <chr>
 #> 1      0   1.73 TRUE     s >= 0   alpha ceiling NA    NA      NA           exac…
+
+# several reports at once: one row each
+sd_bounds(scale_min = 1, scale_max = 7, n = c(20, 30, 40),
+          mean = c(2.5, 3.1, 4.8))
+#> # A tibble: 3 × 9
+#>   min_sd max_sd feasible min_rule max_rule      grim  grimmer sd_in_bounds note 
+#>    <dbl>  <dbl> <lgl>    <chr>    <chr>         <lgl> <lgl>   <lgl>        <chr>
+#> 1      0   2.67 TRUE     s >= 0   Structure S … NA    NA      NA           NA   
+#> 2      0   2.86 TRUE     s >= 0   Structure S … NA    NA      NA           NA   
+#> 3      0   2.89 TRUE     s >= 0   Structure S … NA    NA      NA           NA   
 ```

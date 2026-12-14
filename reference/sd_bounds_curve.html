@@ -19,7 +19,7 @@ parity-normalised counterparts for the POMP plot."><meta property="og:image" con
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,6 +29,25 @@ parity-normalised counterparts for the POMP plot."><meta property="og:image" con
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/strait.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Checking reports</h6></li>
+    <li><a class="dropdown-item" href="../articles/which-check.html">Which check do I need?</a></li>
+    <li><a class="dropdown-item" href="../articles/checking-tables.html">Checking a table of reported statistics</a></li>
+    <li><a class="dropdown-item" href="../articles/exact-certification.html">Exact certification</a></li>
+    <li><a class="dropdown-item" href="../articles/implied-range.html">What the data must contain</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Method</h6></li>
+    <li><a class="dropdown-item" href="../articles/bounds-explained.html">The bounds, explained</a></li>
+    <li><a class="dropdown-item" href="../articles/plotting.html">Plotting the feasible region</a></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Validation</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Experimental</h6></li>
+    <li><a class="dropdown-item" href="../articles/multi-item-scales.html">Multi-item scales and alpha</a></li>
+    <li><a class="dropdown-item" href="../articles/sd-plausibility.html">SD plausibility</a></li>
+    <li><a class="dropdown-item" href="../articles/grim-aggregation.html">Pooling GRIM tests</a></li>
+  </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -74,11 +93,11 @@ parity-normalised counterparts for the POMP plot.</p>
 
 
 <dl><dt id="arg-scale-min-scale-max">scale_min, scale_max<a class="anchor" aria-label="anchor" href="#arg-scale-min-scale-max"></a></dt>
-<dd><p>(\(l\), \(u\) in the article) Numeric scalars or NULL, logical limits.</p></dd>
+<dd><p>(\(l\), \(u\) in the article) Numeric or NULL, logical limits.</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
-<dd><p>Integer scalar or NULL, sample size (<code>n &gt;= 2</code> when given).</p></dd>
+<dd><p>Whole number or NULL, sample size (<code>n &gt;= 2</code> when given).</p></dd>
 
 
 <dt id="arg-granularity">granularity<a class="anchor" aria-label="anchor" href="#arg-granularity"></a></dt>
@@ -95,7 +114,7 @@ parity-normalised counterparts for the POMP plot.</p>
 
 
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
-<dd><p>Numeric scalar or NULL, reported Cronbach's alpha (requires
+<dd><p>Numeric or NULL, reported Cronbach's alpha (requires
 <code>scoring = "sumscored"</code> or <code>"meanscored"</code>).</p></dd>
 
 

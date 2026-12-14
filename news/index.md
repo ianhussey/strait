@@ -1,5 +1,64 @@
 # Changelog
 
+## strait 0.6.6
+
+### Documentation
+
+- The pkgdown site has ten new articles: which check to use, checking a
+  table of reports, exact certification, what the data must contain, how
+  the bounds are built, plotting, validation, and (experimental)
+  multi-item scales and alpha, SD plausibility and pooling GRIM tests.
+- The “Get started” vignette is now a short tour; its longer material
+  moved into the articles.
+- [`?strait`](https://ianhussey.github.io/strait/reference/strait-package.md)
+  is listed in the help index and opens the reference.
+- `citation("strait")` gives the Zenodo DOI (new `inst/CITATION`).
+- The README links the articles instead of repeating the function table.
+
+## strait 0.6.5
+
+### New features
+
+- [`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md),
+  [`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md)
+  and [`brim()`](https://ianhussey.github.io/strait/reference/brim.md)
+  take vectors. The numeric arguments and `rounding` may have length 1
+  (recycled) or one common length; each element is one report and gives
+  one row. Data-frame columns can now be passed directly, e.g.
+  `brimmer(scale_min = 1, scale_max = 7, n = d$n, mean = d$mean, sd = d$sd, ...)`.
+  Scalar calls are unchanged. Unequal lengths are an error that names
+  the arguments, and an error in one report names its element.
+
+### Performance
+
+- [`brimmest()`](https://ianhussey.github.io/strait/reference/brimmest.md)
+  no longer builds the full attainable lattice to certify a handful of
+  reports on a design whose lattice has not been built before. It does
+  so only when there are more than about cells / 500 report-rule pairs,
+  or when the lattice is already cached; otherwise it certifies each
+  report on the targeted route, at about a millisecond each. Before, a
+  single report on a design of up to a million cells paid for the whole
+  lattice (1.6 s for n = 215 on a 1-5 scale). On 5,000 single-report
+  calls with n from 2 to 300 on 1-5 and 1-7 scales, the time fell from
+  281 s to 8 s, with identical verdicts (Lukas Jung).
+
+## strait 0.6.4
+
+### Bug fixes
+
+- [`umbrella_data()`](https://ianhussey.github.io/strait/reference/umbrella_data.md),
+  [`sd_bounds_curve()`](https://ianhussey.github.io/strait/reference/sd_bounds_curve.md)
+  and
+  [`sd_region_data()`](https://ianhussey.github.io/strait/reference/sd_region_data.md)
+  validate the design with
+  [`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md)’s
+  own checks before building a grid. Reversed limits, such as
+  `umbrella_data(7, 1, 30)`, used to fail inside base
+  [`seq()`](https://rdrr.io/r/base/seq.html) with “wrong sign in ‘by’
+  argument”; they now say “need `scale_max` \> `scale_min`”, naming the
+  function that was called. `digits`, `round_digits` and `by` are
+  checked too.
+
 ## strait 0.6.3
 
 ### Documentation

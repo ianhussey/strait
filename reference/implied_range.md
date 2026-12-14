@@ -34,24 +34,24 @@ implied_range(
 
 - scale_min, scale_max:
 
-  (\\l\\, \\u\\ in the article) Numeric scalars or NULL, logical limits.
+  (\\l\\, \\u\\ in the article) Numeric or NULL, logical limits.
 
 - observed_min, observed_max:
 
-  (\\a\\, \\b\\ in the article) Numeric scalars or NULL, observed
-  (attained) extremes.
+  (\\a\\, \\b\\ in the article) Numeric or NULL, observed (attained)
+  extremes.
 
 - n:
 
-  Integer scalar or NULL, sample size (`n >= 2` when given).
+  Whole number or NULL, sample size (`n >= 2` when given).
 
 - mean:
 
-  Numeric scalar or NULL, the reported mean.
+  Numeric or NULL, the reported mean.
 
 - digits_mean:
 
-  Integer scalar or NULL, its reported decimal places (required when
+  Whole number or NULL, its reported decimal places (required when
   `mean` and `rounding` are both given).
 
 - sd:
@@ -60,7 +60,7 @@ implied_range(
 
 - digits_sd:
 
-  Integer scalar or NULL, its reported decimal places (required when
+  Whole number or NULL, its reported decimal places (required when
   `rounding` is given).
 
 - rounding:

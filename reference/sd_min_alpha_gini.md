@@ -1,17 +1,17 @@
 # Sharp alpha-conditional composite floor via the Gini mean difference
 
 The exact alpha-conditional minimum SD for a *strictly integer*
-composite (STRAIT article, Theorem H5 and Corollaries H5a-H5b): the
-least sample SD among integer sum-score profiles \\S\\ with the given
-mean, integer values in \\\[l, u\]\\, whose design-factor cap
-\\m\_{\max}(S) = 2 n\\ SS_S / \sum\_{s,t}\|S_s - S_t\|\\ is at least the
-reported design factor \\m = 1/(1 - c\alpha)\\. By inequality
-(\\\star\\) of the article, every integer item set achieving the
-reported alpha has such a profile, so this is a valid lower bound on the
-composite SD, and it is the *sharp* one when the full logical composite
-window (spread \\u - l\\) is enumerated. Unlike the amplified floor it
-is strictly positive whenever \\m \> 1\\, including at whole-number
-sum-score means (Corollary H5b).
+composite (Theorem H5 and Corollaries H5a-H5b of the accompanying
+article, in preparation): the least sample SD among integer sum-score
+profiles \\S\\ with the given mean, integer values in \\\[l, u\]\\,
+whose design-factor cap \\m\_{\max}(S) = 2 n\\ SS_S / \sum\_{s,t}\|S_s -
+S_t\|\\ is at least the reported design factor \\m = 1/(1 - c\alpha)\\.
+By inequality (\\\star\\) of the article, every integer item set
+achieving the reported alpha has such a profile, so this is a valid
+lower bound on the composite SD, and it is the *sharp* one when the full
+logical composite window (spread \\u - l\\) is enumerated. Unlike the
+amplified floor it is strictly positive whenever \\m \> 1\\, including
+at whole-number sum-score means (Corollary H5b).
 
 ## Usage
 

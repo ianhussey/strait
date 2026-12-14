@@ -33,8 +33,8 @@ Numeric vector, the maximum of the population item-variance sum.
 ## Details
 
 The quasi-integer maximum of the summed item variances of a k-item
-integer battery at a given sum-score mean (the STRAIT article, Appendix
-H).
+integer battery at a given sum-score mean (Appendix H of the
+accompanying article, in preparation).
 
 ## See also
 

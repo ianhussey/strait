@@ -6,7 +6,8 @@ asserts to be possible: a band of sample SDs as a function of the mean,
 or a lattice of attainable `(mean, sd)` tuples. A second band can be
 drawn as a dashed reference, such as the sharp `"quasi"` band that the
 other rules are judged against. Together these reproduce the panels of
-the nested-constraints figure in the STRAIT article.
+the nested-constraints figure in the accompanying article (in
+preparation).
 
 ## Usage
 

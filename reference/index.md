@@ -1,5 +1,11 @@
 # Package index
 
+## Package overview and conventions
+
+- [`strait`](https://ianhussey.github.io/strait/reference/strait-package.md)
+  [`strait-package`](https://ianhussey.github.io/strait/reference/strait-package.md)
+  : strait: Bounds Checks for Reported Summary Statistics
+
 ## Report checking
 
 The three nested tests, cheapest first.
@@ -19,6 +25,11 @@ is both.
   : Check many reported (mean, SD, n) rows against the SD bounds
 - [`brimmest_batch()`](https://ianhussey.github.io/strait/reference/brimmest_batch.md)
   : Certify many reported (mean, SD) rows exactly
+
+## What the data must contain
+
+Turn a consistent report into limits on its data.
+
 - [`implied_range()`](https://ianhussey.github.io/strait/reference/implied_range.md)
   : The range a reported (mean, SD) forces the data to cover
 
