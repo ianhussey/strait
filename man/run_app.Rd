@@ -25,7 +25,8 @@ Opens the point-and-click app that ships with strait. Enter one reported
 mean, SD and sample size on a bounded scale, and the app checks them
 against the smallest and largest SDs the scale allows, with the verdicts,
 the bounds and the plots from \code{\link[=brimmer]{brimmer()}}, \code{\link[=sd_bounds_plot]{sd_bounds_plot()}} and
-\code{\link[=sd_bounds_pomp_plot]{sd_bounds_pomp_plot()}}, in the measure's own units or in POMP units.
+\code{\link[=sd_bounds_pomp_plot]{sd_bounds_pomp_plot()}}, in the measure's own units or in POMP units. An
+online version is at \url{https://errors.shinyapps.io/brimmer/}.
 }
 \details{
 The app needs the 'shiny' and 'bslib' packages, which strait only
