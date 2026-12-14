@@ -375,6 +375,18 @@ sd_region_data <- function(
     scoring,
     c("singleitem", "sumscored", "meanscored")
   )
+  # validate the design before building any grid, as sd_bounds() would
+  check_grid_args(
+    l,
+    u,
+    n,
+    scoring = scoring,
+    n_items = k,
+    alpha = if (grepl("alpha", rule)) alpha
+  )
+  check_scalar(digits, "digits", whole = TRUE, min = 0)
+  check_scalar(round_digits, "round_digits", whole = TRUE, min = 0)
+  check_scalar(by, "by", min = .Machine$double.eps)
   geometry <- scoring_geometry(scoring, k, l, u)
 
   # lattice rules: only GRIM/GRIMMER-attainable reported tuples exist, so the

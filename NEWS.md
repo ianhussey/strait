@@ -1,3 +1,14 @@
+# strait 0.6.4
+
+## Bug fixes
+
+* `umbrella_data()`, `sd_bounds_curve()` and `sd_region_data()` validate
+  the design with `sd_bounds()`'s own checks before building a grid. Reversed
+  limits, such as `umbrella_data(7, 1, 30)`, used to fail inside base `seq()`
+  with "wrong sign in 'by' argument"; they now say
+  "need `scale_max` > `scale_min`", naming the function that was called.
+  `digits`, `round_digits` and `by` are checked too.
+
 # strait 0.6.3
 
 ## Documentation

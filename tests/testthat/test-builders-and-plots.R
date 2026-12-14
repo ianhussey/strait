@@ -168,3 +168,17 @@ test_that("a hand-built uniform curve still works without the attribute", {
   expect_null(attr(flat, "step"))
   expect_equal(n_rings(sd_bounds_plot(flat)), 1L)
 })
+
+test_that("the grid builders validate the design before building a grid", {
+  # reversed limits used to fail inside base seq()
+  expect_error(umbrella_data(7, 1, 30), "scale_max.*scale_min")
+  expect_error(sd_bounds_curve(7, 1, 30), "scale_max.*scale_min")
+  expect_error(sd_region_data(7, 1, 30), "scale_max.*scale_min")
+  expect_error(umbrella_data(1, 7, 1), "n")
+  expect_error(umbrella_data(1, 7, 30, digits = -1), "digits")
+  expect_error(umbrella_data(1.5, 7, 30), "response")
+  expect_error(sd_bounds_curve(1, 7, 30, by = 0), "by")
+  # errors name the function the user called
+  cnd <- rlang::catch_cnd(umbrella_data(7, 1, 30))
+  expect_identical(rlang::call_name(cnd$call), "umbrella_data")
+})

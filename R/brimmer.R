@@ -564,6 +564,8 @@ sd_bounds_curve <- function(
   u <- scale_max
   # errors from the per-mean sd_bounds() calls name this function
   call <- rlang::current_env()
+  check_grid_args(l, u, n, granularity, scoring, n_items, alpha)
+  check_scalar(by, "by", min = .Machine$double.eps)
   m <- if (scoring == "meanscored") n_items else 1L
   if (is.null(by)) {
     by <- (u - l) / MEAN_GRID_DIVISIONS
@@ -661,6 +663,10 @@ umbrella_data <- function(
   u <- scale_max
   # errors from the per-mean sd_bounds() calls name this function
   call <- rlang::current_env()
+  # validate the design before building the grid, as sd_bounds() would; the
+  # grid supplies the means, so the lower limit stands in for one of them
+  check_grid_args(l, u, n, granularity, scoring, n_items, alpha)
+  check_scalar(digits, "digits", whole = TRUE, min = 0)
   check_rounding(rounding)
   step <- 10^(-digits)
   # round() the grids back onto the nearest double to each decimal. seq() by a
