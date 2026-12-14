@@ -16,7 +16,8 @@ results; if FALSE, only the result columns (same row order), for drop-in
 use inside a \code{dplyr::mutate()}/\code{purrr} pipeline.}
 }
 \value{
-A tibble of the \code{\link[=brimmer]{brimmer()}} columns, one row per input row
+A tibble of class \code{strait_check} with the \code{\link[=brimmer]{brimmer()}} columns, one
+row per input row
 (optionally with the inputs prepended). A row with a missing input gets
 a missing verdict, as in \code{\link[=brimmer]{brimmer()}}.
 }

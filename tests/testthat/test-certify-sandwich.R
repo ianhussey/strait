@@ -129,7 +129,7 @@ test_that("brimmest() reaches the same verdicts by either route", {
                sd   = c(5.0, 0.1, 0.5, 0.2, 12.0))
   fast <- do.call(brimmest, args)
   slow <- do.call(brimmest, c(args, list(search_budget = 0)))
-  expect_identical(fast$possible, slow$possible)
+  expect_identical(fast$consistent, slow$consistent)
   expect_identical(fast$rules, slow$rules)
 })
 
@@ -137,7 +137,7 @@ test_that("a design the lattice refuses is certified anyway", {
   # 0-63 at n = 50 needs a 3151 x 24801 state table, so only the targeted
   # routes can answer at all -- and the fast path answers immediately
   r <- brimmest(scale_min = 0, scale_max = 63, n = 50, mean = 30.42, sd = 12.71, digits_mean = 2, digits_sd = 2)
-  expect_true(r$possible)
+  expect_true(r$consistent)
 })
 
 test_that("the search is not bounded by R's evaluation depth", {

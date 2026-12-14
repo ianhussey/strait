@@ -13,7 +13,7 @@ test_that("an SD below the floor fails the bounds test", {
   r <- brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
                sd = 0.10, digits_sd = 2, granularity = "quasiinteger")
   expect_false(r$consistent)
-  expect_true(grepl("bounds", r$failed_tests))
+  expect_true(grepl("brimmer", r$failed_tests))
   expect_lt(r$pomp_sd_sharp, 0)          # below the band -> negative
 })
 
@@ -86,23 +86,23 @@ test_that("brim() runs the mean-side tests only", {
   # SD-side columns are omitted, not returned as NA
   expect_false(any(c("min_sd", "max_sd", "sd_in_bounds", "grimmer",
                      "pomp_sd_parity", "pomp_sd_sharp") %in% names(ok)))
-  expect_true(all(c("in_scale_range", "band_lo", "band_hi",
+  expect_true(all(c("in_scale_range", "min_mean", "max_mean",
                     "pomp_mean") %in% names(ok)))
 })
 
 test_that("brim() rejects a mean outside the feasible band", {
   bad <- brim(scale_min = 1, scale_max = 7, n = 30, mean = 7.5, digits_mean = 1)
   expect_false(bad$consistent)
-  expect_identical(bad$failed_tests, "in_scale_range")
+  expect_identical(bad$failed_tests, "brim")
   expect_false(bad$in_scale_range)
-  expect_equal(c(bad$band_lo, bad$band_hi), c(1, 7))
+  expect_equal(c(bad$min_mean, bad$max_mean), c(1, 7))
 })
 
 test_that("brim() reports the band narrowed by attained extremes", {
   # both extremes attained pins one observation at each, so the band is
   # [a + W/n, b - W/n] = [1.2, 6.8] for a = 1, b = 7, n = 30
   r <- brim(observed_min = 1, observed_max = 7, n = 30, mean = 1.10, digits_mean = 2)
-  expect_equal(c(r$band_lo, r$band_hi), c(1.2, 6.8))
+  expect_equal(c(r$min_mean, r$max_mean), c(1.2, 6.8))
   expect_false(r$consistent)
   # the same mean passes against bare scale limits, where the band is [1, 7]
   expect_true(brim(scale_min = 1, scale_max = 7, n = 30, mean = 1.10, digits_mean = 2)$consistent)
@@ -128,8 +128,8 @@ test_that("in_scale_range and grim are independent, and neither double-counts", 
                          granularity = "integer")
   expect_identical(f(3.50)$failed_tests, "")
   expect_identical(f(3.51)$failed_tests, "grim")
-  expect_identical(f(7.50)$failed_tests, "in_scale_range")
-  expect_identical(f(7.51)$failed_tests, "in_scale_range,grim")
+  expect_identical(f(7.50)$failed_tests, "brim")
+  expect_identical(f(7.51)$failed_tests, "brim,grim")
   # a GRIM failure must not be reported as an out-of-range mean
   expect_true(f(3.51)$in_scale_range)
   # and an out-of-range mean must not be reported as a GRIM failure
@@ -140,9 +140,9 @@ test_that("brimmer() nests the mean-side tests under the SD-side ones", {
   f <- function(mu) brimmer(scale_min = 1, scale_max = 7, n = 30, mean = mu, digits_mean = 2,
                             sd = 1.00, digits_sd = 2, granularity = "integer")
   # every brim() failure is still reported by brimmer(), plus the SD-side ones
-  expect_identical(f(3.51)$failed_tests, "grim,grimmer")
-  expect_identical(f(7.50)$failed_tests, "in_scale_range,grimmer")
-  expect_identical(f(7.51)$failed_tests, "in_scale_range,grim,grimmer")
+  expect_identical(f(3.51)$failed_tests, "grim")
+  expect_identical(f(7.50)$failed_tests, "brim,grimmer")
+  expect_identical(f(7.51)$failed_tests, "brim,grim")
   for (mu in c(3.50, 3.51, 7.50, 7.51)) {
     expect_identical(f(mu)$in_scale_range,
                      brim(scale_min = 1, scale_max = 7, n = 30, mean = mu, digits_mean = 2,

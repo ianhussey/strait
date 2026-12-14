@@ -94,7 +94,7 @@ envelope enumerates the GRIM-consistent means in the interval exactly.
 The SD never changes the bounds; it enables the report-consistency
 columns: \code{sd_in_bounds} (does the SD's own rounding interval overlap
 \verb{[min_sd, max_sd]}?) and, under \code{granularity = "integer"} with \code{rounding} set, the
-GRIMMER verdict.
+GRIMMER result.
 \item \code{granularity} — granularity: \code{"continuous"} (none; the default), \code{"integer"} (all
 observations on the grid), or \code{"quasiinteger"} (all but one on the grid;
 defined at every mean, the GRIM-free relaxation). For mean-scored data the
@@ -108,23 +108,20 @@ integer items, so they sit on a 1/\code{n_items} grid; \code{n_items} sets that
 granularity (and, with \code{alpha}, doubles as the composite item count).
 \item \code{alpha} — reported Cronbach's alpha of the composite; requires
 \code{scoring = "sumscored"} or \code{"meanscored"} (a single item has no internal
-consistency) and \code{l}, \code{u}, \code{mean}, \code{n}. For \code{"sumscored"}, \code{l}, \code{u}, \code{mean}
-are in SUM-score units; for \code{"meanscored"}, in mean-score units. Not
-combinable with \code{a}/\code{b} (open problem).
+consistency) and \code{scale_min}, \code{scale_max}, \code{mean}, \code{n}. For
+\code{"sumscored"}, \code{scale_min}, \code{scale_max}, \code{mean} are in SUM-score units;
+for \code{"meanscored"}, in mean-score units. Not combinable with
+\code{observed_min}/\code{observed_max} (open problem).
 }
 
-GRIM and GRIMMER verdicts are DEFERRED to the scrutiny package
-(\code{scrutiny::grim()}, \code{scrutiny::grimmer()}) rather than reimplemented:
-under \code{granularity = "integer"} with \code{rounding} set, the \code{grim} column carries
-scrutiny's verdict on the mean and (when \code{sd} is supplied) the \code{grimmer}
-column scrutiny's verdict on the (mean, sd) pair. The bounds themselves are
-computed from this package's own enumeration of GRIM-consistent means; when
-scrutiny's verdict disagrees with that enumeration the disagreement is
-surfaced in \code{note}. Divergences are expected in known edge cases: scrutiny's
-GRIM/GRIMMER have documented floating-point boundary bugs (false passes
-under \code{rounding = "up"}; false flags, including under the default rounding,
-when a candidate sum sits exactly on an interval endpoint), so verify such a
-mismatch against a full enumeration before attributing it to the bounds.
+GRIM and GRIMMER come from the scrutiny package (\code{scrutiny::grim()},
+\code{scrutiny::grimmer()}, version 1.0.0 or later, where both are exact):
+under \code{granularity = "integer"} with \code{rounding} set, the \code{grim} column
+carries scrutiny's result for the mean and (when \code{sd} is supplied) the
+\code{grimmer} column its result for the (mean, sd) pair. The bounds
+themselves are computed from this package's own enumeration of
+GRIM-consistent means; should scrutiny's GRIM result ever disagree with
+that enumeration, \code{note} says so.
 }
 \examples{
 sd_bounds()                                     # 0 <= s < Inf

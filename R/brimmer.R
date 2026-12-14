@@ -22,28 +22,31 @@
 #' is consistent only if every applicable test passes, and each names a
 #' distinct defect.
 #'
-#' Tests applied (each only when its inputs are present):
-#' * `in_scale_range` — the BRIM predicate: can the reported mean's rounding
+#' Tests applied (each only when its inputs are present), by the name
+#' `failed_tests` gives them:
+#' * `brim` (column `in_scale_range`) — the BRIM predicate: can the reported mean's rounding
 #'   interval meet the feasible mean band at all? Bounds only, independent of
 #'   granularity; with attained extremes the band narrows (see
 #'   [feasible_mean_band()]). Run by [brim()] on its own.
-#' * `bounds` — does the reported SD's own rounding interval overlap
+#' * `brimmer` (column `sd_in_bounds`) — does the reported SD's own rounding
+#'   interval overlap
 #'   `[min_sd, max_sd]`? (The package's validated mathematics.)
 #' * `feasibility` — a residual: the constraint set admits no sample for a
 #'   reason none of the other tests already accounts for, such as an alpha
 #'   floor exceeding the alpha ceiling. An out-of-range mean reports as
-#'   `in_scale_range` and a granular-impossible one as `grim`, so neither
+#'   `brim` and a granular-impossible one as `grim`, so neither
 #'   double-counts here.
-#' * `grim`, `grimmer` — scrutiny's verdicts, deferred verbatim (only under
-#'   `granularity = "integer"` with `rounding`). NOTE scrutiny's GRIMMER (and, under
-#'   `rounding = "up"`, GRIM) have documented floating-point boundary bugs,
-#'   including false flags under the default rounding. When GRIMMER is the ONLY
-#'   failing test, the note says so explicitly, since that pattern matches
-#'   the documented false-flag family.
+#' * `grim`, `grimmer` — scrutiny's GRIM and GRIMMER results (only under
+#'   `granularity = "integer"` with `rounding`). Since scrutiny 1.0.0 both
+#'   are exact: GRIMMER passes if and only if some sample of whole numbers
+#'   has the reported mean and SD (except that `rounding = "even"` lets a
+#'   tie round either way). GRIMMER is nested on GRIM, so when GRIM fails,
+#'   `grimmer` is `NA` (not tested).
 #'
-#' `consistent` is TRUE iff every applicable test passes. `failed_tests`
-#' names the failures (empty string if none). As in scrutiny, a missing
-#' value among the inputs gives a missing verdict: `consistent` and
+#' `consistent` is TRUE iff every applicable test passes; every test is
+#' exact, so `FALSE` means no dataset has the reported statistics.
+#' `failed_tests` names the failures (empty string if none). As in scrutiny,
+#' a missing value among the inputs gives a missing result: `consistent` and
 #' `failed_tests` are `NA`, and `note` names the missing input.
 #'
 #' Unlike [sd_bounds()], `rounding` here defaults to `"up_or_down"` — a
@@ -70,8 +73,9 @@
 #' @param n_items Positive whole number of response items (default 1).
 #' @param alpha Numeric scalar or NULL, reported Cronbach's alpha.
 #'
-#' @return A one-row tibble: `consistent` (logical), `failed_tests`
-#'   (comma-separated names, "" if none), then the [sd_bounds()] columns
+#' @return A one-row tibble of class `strait_check`: `check` (`"brimmer"`),
+#'   `consistent` (logical), `failed_tests` (comma-separated
+#'   test names, "" if none), then the [sd_bounds()] columns
 #'   `min_sd`, `max_sd`, `feasible`, the BRIM predicate `in_scale_range`, then
 #'   `grim`, `grimmer`, `sd_in_bounds`, the
 #'   percent-of-maximum-possible transforms `pomp_mean`, `pomp_sd_parity`
@@ -87,11 +91,11 @@
 #' brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
 #'         sd = 2.83, digits_sd = 2, granularity = "integer")
 #'
-#' # SD below the quasi-integer floor: inconsistent via the bounds test
+#' # SD below the quasi-integer floor: impossible, failing the brimmer test
 #' brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
 #'         sd = 0.10, digits_sd = 2, granularity = "quasiinteger")
 #'
-#' # GRIM-impossible mean: inconsistent via feasibility (and grim)
+#' # GRIM-inconsistent mean: fails grim (GRIMMER is then not tested)
 #' brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2,
 #'         sd = 1.00, digits_sd = 2, granularity = "integer")
 #' @export
@@ -217,12 +221,14 @@ brimmer <- function(
       interval$lo <= band[2] + TOLERANCE)
   }
 
+  # failed_tests names tests, not columns: `brim` is the in_scale_range
+  # predicate and `brimmer` the sd_in_bounds one
   failed <- character(0)
   if (isFALSE(in_scale_range)) {
-    failed <- c(failed, "in_scale_range")
+    failed <- c(failed, "brim")
   }
   if (isFALSE(bounds$sd_in_bounds)) {
-    failed <- c(failed, "bounds")
+    failed <- c(failed, "brimmer")
   }
   if (isFALSE(bounds$grim)) {
     failed <- c(failed, "grim")
@@ -238,10 +244,6 @@ brimmer <- function(
   }
 
   note <- bounds$note
-  if (identical(failed, "grimmer")) {
-    caveat <- "only GRIMMER failed while feasibility and bounds pass; scrutiny's GRIMMER has documented false-flag cases - verify before flagging"
-    note <- if (is.na(note)) caveat else paste(note, caveat, sep = "; ")
-  }
 
   pomp <- pomp_cols(
     mean,
@@ -255,8 +257,9 @@ brimmer <- function(
   )
 
   # new_tibble(), as in sd_bounds(), since brimmer_map() calls this per row
-  tibble::new_tibble(
+  check_tbl(
     list(
+      check = "brimmer",
       consistent = length(failed) == 0,
       failed_tests = paste(failed, collapse = ","),
       min_sd = bounds$min_sd,
@@ -270,15 +273,15 @@ brimmer <- function(
       pomp_sd_parity = pomp$pomp_sd_parity,
       pomp_sd_sharp = pomp$pomp_sd_sharp,
       note = note
-    ),
-    nrow = 1L
+    )
   )
 }
 
 # Internal: brimmer()'s row for a report that cannot be judged.
 brimmer_na <- function(note) {
-  tibble::new_tibble(
+  check_tbl(
     list(
+      check = "brimmer",
       consistent = NA,
       failed_tests = NA_character_,
       min_sd = NA_real_,
@@ -292,8 +295,7 @@ brimmer_na <- function(note) {
       pomp_sd_parity = NA_real_,
       pomp_sd_sharp = NA_real_,
       note = note
-    ),
-    nrow = 1L
+    )
   )
 }
 
@@ -318,9 +320,10 @@ brimmer_na <- function(note) {
 #' the range but GRIM-impossible (3.51 at `n = 30`), or both (7.51).
 #'
 #' @inheritParams brimmer
-#' @return A one-row tibble: `consistent` (logical), `failed_tests`
-#'   (comma-separated, "" if none), `in_scale_range`, `grim`, the feasible mean
-#'   band `band_lo` and `band_hi`, `pomp_mean`, and `note`.
+#' @return A one-row tibble of class `strait_check`: `check` (`"brim"`),
+#'   `consistent` (logical) and `failed_tests` (as in [brimmer()]),
+#'   `in_scale_range`, `grim`, the feasible mean band `min_mean` and
+#'   `max_mean`, `pomp_mean`, and `note`.
 #' @seealso [brimmer()] for the SD-side test, [brimmest()] for the exact
 #'   certificate.
 #' @examples
@@ -382,18 +385,18 @@ brim <- function(
     max_attained = !is.null(b),
     n = n
   )
-  tibble::new_tibble(
+  check_tbl(
     c(
+      list(check = "brim"),
       as.list(checked[c(
         "consistent",
         "failed_tests",
         "in_scale_range",
         "grim"
       )]),
-      list(band_lo = band[1], band_hi = band[2]),
+      list(min_mean = band[1], max_mean = band[2]),
       as.list(checked[c("pomp_mean", "note")])
-    ),
-    nrow = 1L
+    )
   )
 }
 
@@ -418,7 +421,8 @@ brim <- function(
 #' @param include_inputs If TRUE (default), returns `data` column-bound to the
 #'   results; if FALSE, only the result columns (same row order), for drop-in
 #'   use inside a `dplyr::mutate()`/`purrr` pipeline.
-#' @return A tibble of the [brimmer()] columns, one row per input row
+#' @return A tibble of class `strait_check` with the [brimmer()] columns, one
+#'   row per input row
 #'   (optionally with the inputs prepended). A row with a missing input gets
 #'   a missing verdict, as in [brimmer()].
 #' @examples
@@ -503,7 +507,7 @@ brimmer_map <- function(data, ..., include_inputs = TRUE) {
     }) |>
     dplyr::bind_rows()
   out <- results_unique[back, , drop = FALSE]
-  if (include_inputs) bind_inputs(data, out) else out
+  as_check_tbl(if (include_inputs) bind_inputs(data, out) else out)
 }
 
 # Internal: the inputs, then the results, as one tibble. Names are kept as

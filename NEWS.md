@@ -1,3 +1,27 @@
+# strait 0.6.1
+
+## Breaking changes
+
+* The checks `brim()`, `brimmer()` and `brimmest()`, and their data-frame
+  forms, return one layout: `check` (the test's name), `consistent`,
+  `failed_tests`, then the check's own columns, then `note`. Results have
+  class `strait_check`, whose printed header counts consistent and
+  inconsistent reports.
+* GRIM and GRIMMER failures are treated as proof, like every other test:
+  scrutiny 1.0.0 made both exact. `brimmer()` no longer adds a false-flag
+  caveat to `note` when only GRIMMER fails, and the documentation no longer
+  warns about scrutiny's boundary cases.
+* `failed_tests` names tests rather than columns: `"in_scale_range"` is now
+  `"brim"` and `"bounds"` is now `"brimmer"`.
+* `brimmest()` reports `consistent` instead of `possible`.
+* `brim()` reports the feasible mean band as `min_mean` and `max_mean`
+  (formerly `band_lo` and `band_hi`).
+
+## Bug fixes
+
+* GRIMMER is no longer counted as a second failure when GRIM fails: it is
+  nested on GRIM, so `grimmer` is now `NA` (not tested) in that case.
+
 # strait 0.6.0
 
 ## Breaking changes

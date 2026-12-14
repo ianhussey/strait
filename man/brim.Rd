@@ -41,9 +41,10 @@ as in scrutiny (default \code{"up_or_down"}); NULL treats inputs as exact. See
 \item{n_items}{Positive whole number of response items (default 1).}
 }
 \value{
-A one-row tibble: \code{consistent} (logical), \code{failed_tests}
-(comma-separated, "" if none), \code{in_scale_range}, \code{grim}, the feasible mean
-band \code{band_lo} and \code{band_hi}, \code{pomp_mean}, and \code{note}.
+A one-row tibble of class \code{strait_check}: \code{check} (\code{"brim"}),
+\code{consistent} (logical) and \code{failed_tests} (as in \code{\link[=brimmer]{brimmer()}}),
+\code{in_scale_range}, \code{grim}, the feasible mean band \code{min_mean} and
+\code{max_mean}, \code{pomp_mean}, and \code{note}.
 }
 \description{
 Bounds-Related Inconsistency of Means. The mean-side test: is the reported

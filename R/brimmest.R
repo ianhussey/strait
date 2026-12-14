@@ -192,9 +192,12 @@ round_exact <- function(num, den, rounding, root = FALSE) {
 #'   two independent methods and error on any disagreement (a built-in
 #'   cross-check; also applied against the lattice when the lattice route is
 #'   taken). All rounding rules are supported identically by every engine.
-#' @return A tibble with one row per reported tuple: `mean`, `sd`,
-#'   `possible` (logical), and `rules` — the rounding methods under which the
-#'   tuple is reachable, comma-separated and `""` when none.
+#' @return A tibble of class `strait_check` with one row per reported
+#'   tuple: `check` (`"brimmest"`), `consistent` (logical: is the tuple
+#'   reachable by some integer sample?), `failed_tests`
+#'   (`"brimmest"` or `""`), `mean`, `sd`, `rules` (the rounding methods
+#'   under which the tuple is reachable, comma-separated and `""` when none)
+#'   and `note`.
 #' @seealso [brim()] and [brimmer()] for the closed-form screens to run
 #'   first, and [sd_region_data()] for the lattice itself.
 #' @examples
@@ -273,11 +276,11 @@ brimmest <- function(
   # scrutiny's NA rule: a missing mean or SD gets a missing verdict
   ok <- !is.na(mean) & !is.na(sd)
   if (!all(ok)) {
-    out <- tibble::tibble(
+    out <- brimmest_tbl(
       mean = mean,
       sd = sd,
-      possible = NA,
-      rules = NA_character_
+      consistent = rep(NA, length(mean)),
+      rules = rep(NA_character_, length(mean))
     )
     if (any(ok)) {
       known <- brimmest(
@@ -295,8 +298,9 @@ brimmest <- function(
         search_budget = search_budget,
         engine = engine
       )
-      out$possible[ok] <- known$possible
-      out$rules[ok] <- known$rules
+      for (col in c("consistent", "failed_tests", "rules")) {
+        out[[col]][ok] <- known[[col]]
+      }
     }
     return(out)
   }
@@ -440,14 +444,31 @@ brimmest <- function(
     }
   }
 
-  tibble::tibble(
+  brimmest_tbl(
     mean = mean,
     sd = sd,
-    possible = rowSums(hit_mat) > 0,
+    consistent = rowSums(hit_mat) > 0,
     rules = purrr::map_chr(seq_len(n_reports), function(i) {
       paste(rounding[hit_mat[i, ]], collapse = ",")
     })
   )
+}
+
+# Internal: brimmest()'s result in the shared check layout.
+brimmest_tbl <- function(mean, sd, consistent, rules) {
+  check_tbl(list(
+    check = rep("brimmest", length(mean)),
+    consistent = consistent,
+    failed_tests = dplyr::case_when(
+      is.na(consistent) ~ NA_character_,
+      consistent ~ "",
+      .default = "brimmest"
+    ),
+    mean = mean,
+    sd = sd,
+    rules = rules,
+    note = rep(NA_character_, length(mean))
+  ))
 }
 
 # ---- Batch certification -----------------------------------------------------
@@ -480,11 +501,10 @@ brimmest <- function(
 #' @param include_inputs If TRUE (default), returns `data` column-bound to the
 #'   results; if FALSE, only the result columns (same row order), for drop-in
 #'   use inside a `dplyr::mutate()` / `purrr` pipeline.
-#' @return A tibble with `possible` (logical) and `rules` (the rounding
-#'   rules under which the row is reachable, comma-separated and `""` when
-#'   none), optionally with `data` prepended. Unlike [brimmest()], the reported
-#'   `mean` and `sd` are not echoed back: they are already columns of `data`
-#'   when supplied that way, and repeating them would collide.
+#' @return A tibble of class `strait_check` with the [brimmest()] columns,
+#'   one row per input row. With `include_inputs = TRUE`, `data` comes first
+#'   and the result's `mean` and `sd` are left out, since `data` already has
+#'   them.
 #' @seealso [brimmest()] for one design at a time, [brimmer_map()] for the
 #'   closed-form screen to run first.
 #' @examples
@@ -575,7 +595,7 @@ brimmest_map <- function(data, ..., include_inputs = TRUE) {
     purrr::map(format, nsmall = 6, trim = TRUE) |>
     purrr::reduce(paste, sep = "\r")
 
-  possible <- rep(NA, n_rows)
+  consistent <- rep(NA, n_rows)
   rules <- rep(NA_character_, n_rows)
   for (key_current in unique(design_key)) {
     rows <- which(design_key == key_current)
@@ -593,10 +613,19 @@ brimmest_map <- function(data, ..., include_inputs = TRUE) {
       c(args, list(mean = means[first], sd = sds[first]), passthru)
     )
     back <- match(tuple_key, tuple_key[first])
-    possible[rows] <- certified$possible[back]
+    consistent[rows] <- certified$consistent[back]
     rules[rows] <- certified$rules[back]
   }
 
-  out <- tibble::tibble(possible = possible, rules = rules)
-  if (include_inputs) bind_inputs(data, out) else out
+  out <- brimmest_tbl(
+    mean = cols$mean,
+    sd = cols$sd,
+    consistent = consistent,
+    rules = rules
+  )
+  # mean and sd are already among the inputs
+  if (include_inputs) {
+    out <- bind_inputs(data, out[setdiff(names(out), c("mean", "sd"))])
+  }
+  as_check_tbl(out)
 }

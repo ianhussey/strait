@@ -46,14 +46,16 @@ The two tests mirror the GRIM / GRIMMER pair, and nest the same way:
 - **`brim()`** — the mean-side test. Can the reported mean be attained at all, given the scale limits, `n`, and any reported attained extremes? Bounds only, so it applies to continuous data too. Under `granularity = "integer"` it also runs GRIM (deferred to `scrutiny`), but never GRIMMER.
 - **`brimmer()`** — the SD-side test, nested on top of `brim()`: it applies the mean-side check and then asks whether the reported SD lies inside `[min_sd, max_sd]`.
 
-Each failure is named separately in `failed_tests`, so an out-of-range mean (`in_scale_range`) is never confused with a granularity-impossible one (`grim`):
+Each failure is named separately in `failed_tests`, so an out-of-range mean (`brim`) is never confused with a granularity-impossible one (`grim`). Every test is exact (GRIM and GRIMMER come from scrutiny 1.0.0 or later), so `consistent = FALSE` means no dataset has the reported statistics:
 
 ```r
 brim(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2, granularity = "integer")
-#> # A tibble: 1 × 8
-#>   consistent failed_tests in_scale_range grim  band_lo band_hi pomp_mean note
-#>   <lgl>      <chr>        <lgl>          <lgl>   <dbl>   <dbl>     <dbl> <chr>
-#> 1 FALSE      grim         TRUE           FALSE       1       7     0.418 no GRI…
+#> # A tibble: 1 × 9
+#> # Results:  1 inconsistent
+#>   check consistent failed_tests in_scale_range grim  min_mean max_mean pomp_mean
+#>   <chr> <lgl>      <chr>        <lgl>          <lgl>    <dbl>    <dbl>     <dbl>
+#> 1 brim  FALSE      grim         TRUE           FALSE        1        7     0.418
+#> # ℹ 1 more variable: note <chr>
 ```
 
 `brimmer()` also adds Percent-Of-Maximum-Possible (POMP) transforms of the mean and SD so results from different scales can be compared on one axis. `brimmer_map()` applies it across a data frame.
@@ -78,10 +80,11 @@ For a whole reporting grid it enumerates the exact attainable `(mean, sd)` latti
 # passes the bounds, GRIM and GRIMMER, yet no integer sample produces it
 brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 1.3, sd = 0.9, digits_mean = 1,
          digits_sd = 1)
-#> # A tibble: 1 × 4
-#>    mean    sd possible rules
-#>   <dbl> <dbl> <lgl>    <chr>
-#> 1   1.3   0.9 FALSE    ""
+#> # A tibble: 1 × 7
+#> # Results:  1 inconsistent
+#>   check    consistent failed_tests  mean    sd rules note
+#>   <chr>    <lgl>      <chr>        <dbl> <dbl> <chr> <chr>
+#> 1 brimmest FALSE      brimmest       1.3   0.9 ""    <NA>
 ```
 
 This is the same certificate the CLOSURE algorithm provides (`unsum::closure_generate()`), reached analytically rather than by search — an **analytic CLOSURE certification**. Verified cell-for-cell against CLOSURE across six designs (~5,700 tuples, zero disagreements) at roughly **700–1000x** the speed, because the cost depends only on `l`, `u` and `n` rather than on how many datasets satisfy the constraints, and one lattice certifies every tuple of a design at once.
