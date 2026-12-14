@@ -80,7 +80,7 @@ band_step <- function(d) {
 #' # the feasible region is therefore three rings, not one band
 #' rings <- band_polygon(d, by = 0.001)
 #' length(unique(rings$ring))
-#' @export
+#' @noRd
 band_polygon <- function(d, by) {
   d <- d[is.finite(d$min_sd) & is.finite(d$max_sd), , drop = FALSE]
   if (!nrow(d)) {
@@ -104,7 +104,7 @@ band_polygon <- function(d, by) {
 #'
 #' The envelope of a lattice of reportable `(mean, sd)` tuples, as closed
 #' rings: at each mean the lowest and highest consistent SD, handed to
-#' [band_polygon()]. This is what `umbrella_plot(style = "contour")` draws, and
+#' `band_polygon()`. This is what `umbrella_plot(style = "contour")` draws, and
 #' it is returned as data so the outline can be drawn elsewhere, or measured.
 #'
 #' `by` is the spacing that tells a true gap in the umbrella from its ordinary
@@ -126,9 +126,9 @@ band_polygon <- function(d, by) {
 #' @param by Mean spacing that separates a true gap from the striping;
 #'   defaults to the median spacing between the means that have a consistent
 #'   tuple. Give it explicitly to keep a narrow true gap from being bridged.
-#' @return A tibble with `mean`, `y` and a `ring` id, as [band_polygon()]
+#' @return A tibble with `mean`, `y` and a `ring` id, as `band_polygon()`
 #'   returns. Zero rows if no tuple is consistent.
-#' @seealso [umbrella_plot()] to draw it, [band_polygon()] for the ring
+#' @seealso [umbrella_plot()] to draw it, `band_polygon()` for the ring
 #'   construction, [umbrella_data()] for the lattice.
 #' @examples
 #' grid <- umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits = 1)
@@ -137,7 +137,7 @@ band_polygon <- function(d, by) {
 #' # one region here, and it spans the scale
 #' length(unique(rings$ring))
 #' range(rings$mean)
-#' @export
+#' @noRd
 umbrella_contour <- function(data, by = NULL) {
   points <- if ("consistent" %in% names(data)) {
     data[!is.na(data$consistent) & data$consistent, , drop = FALSE]

@@ -790,7 +790,7 @@ server <- function(input, output, session) {
   report <- reactive({
     p <- params()
     do.call(
-      brimmer_map,
+      brimmer_batch,
       c(list(data = data.frame(mean = p$mean, sd = p$sd)), constraints(p))
     )
   })

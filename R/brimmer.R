@@ -84,7 +84,7 @@
 #'
 #' @seealso [brim()] for the mean-side test, [brimmest()] for the exact
 #'   certificate that settles what this test can only screen, and
-#'   [brimmer_map()] to apply this across a data frame.
+#'   [brimmer_batch()] to apply this across a data frame.
 #' @examples
 #' # a perfectly ordinary report on a 1-7 scale
 #' # (witnessed by c(rep(1, 20), rep(7, 9), 6): mean 2.9667, sd 2.8343)
@@ -256,7 +256,7 @@ brimmer <- function(
     has_mean = !is.null(mean)
   )
 
-  # new_tibble(), as in sd_bounds(), since brimmer_map() calls this per row
+  # new_tibble(), as in sd_bounds(), since brimmer_batch() calls this per row
   check_tbl(
     list(
       check = "brimmer",
@@ -432,11 +432,11 @@ brim <- function(
 #'
 #' # the scale limits and reported precision are constant across rows;
 #' # row 2 reports an SD above the ceiling for a 1-7 scale at n = 30
-#' out <- brimmer_map(reports, scale_min = 1, scale_max = 7,
+#' out <- brimmer_batch(reports, scale_min = 1, scale_max = 7,
 #'                                 digits_mean = 2, digits_sd = 2)
 #' out[, c("mean", "sd", "n", "consistent", "failed_tests")]
 #' @export
-brimmer_map <- function(data, ..., include_inputs = TRUE) {
+brimmer_batch <- function(data, ..., include_inputs = TRUE) {
   if (!is.data.frame(data)) {
     cli::cli_abort("{.arg data} must be a data frame")
   }
@@ -542,7 +542,7 @@ bind_inputs <- function(data, results) {
 #'   used. The mean grid is deliberately NOT uniform - the kinks and their
 #'   neighbourhoods are sampled far more densely than `by` - so the spacing
 #'   cannot be recovered from the returned means, and a consumer that needs to
-#'   tell a sampling gap from a genuine gap in the band (as [band_polygon()]
+#'   tell a sampling gap from a genuine gap in the band (as `band_polygon()`
 #'   and hence [sd_bounds_plot()] must) has to be told. See [sd_bounds_plot()].
 #' @examples
 #' curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.1)

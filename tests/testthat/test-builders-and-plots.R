@@ -28,7 +28,7 @@ test_that("umbrella_data() passing set matches an independent GRIMMER + bounds s
 
 test_that("the plot functions return ggplot objects", {
   cv  <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, granularity = "quasiinteger")
-  pts <- brimmer_map(
+  pts <- brimmer_batch(
     data.frame(mean = c(3, 4, 5), sd = c(2.5, 0.2, 1.8)),
     scale_min = 1, scale_max = 7, n = 30, digits_mean = 1, digits_sd = 1, granularity = "quasiinteger")
   expect_s3_class(sd_bounds_plot(cv, reports = pts), "ggplot")

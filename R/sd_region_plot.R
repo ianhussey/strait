@@ -528,7 +528,7 @@ sd_region_data <- function(
 #' @param title Optional plot title.
 #' @param shade For a band, `"outside"` (default) shades the infeasible region
 #'   and leaves the feasible one clear, matching [sd_bounds_plot()]; `"inside"`
-#'   fills the band. The outside form is drawn with [band_polygon()], so a band
+#'   fills the band. The outside form is drawn with `band_polygon()`, so a band
 #'   that is undefined at some means — the alpha rules near each limit — leaves
 #'   those means shaded rather than blank.
 #' @param expand Padding around the plotted region, as a proportion of the

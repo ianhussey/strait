@@ -50,10 +50,10 @@ test_that("pomp_sd_sharp is 1 at the ceiling and 0 at the floor", {
   expect_equal(sh0, 0, tolerance = 1e-6)
 })
 
-test_that("brimmer_map() equals a row-wise loop, incl. duplicates", {
+test_that("brimmer_batch() equals a row-wise loop, incl. duplicates", {
   df <- expand.grid(mean = c(2.90, 2.97, 3.50), sd = c(0.10, 1.50, 2.83))
   df <- rbind(df, df[1:3, ])
-  mult <- brimmer_map(df, scale_min = 1, scale_max = 7, n = 30, digits_mean = 2,
+  mult <- brimmer_batch(df, scale_min = 1, scale_max = 7, n = 30, digits_mean = 2,
                            digits_sd = 2, granularity = "integer")
   roww <- do.call(rbind, lapply(seq_len(nrow(df)), function(i)
     brimmer(scale_min = 1, scale_max = 7, n = 30, mean = df$mean[i], digits_mean = 2,
@@ -63,18 +63,18 @@ test_that("brimmer_map() equals a row-wise loop, incl. duplicates", {
   expect_equal(mult$pomp_sd_sharp, roww$pomp_sd_sharp)
 })
 
-test_that("brimmer_map() honours include_inputs and column/constant collisions", {
+test_that("brimmer_batch() honours include_inputs and column/constant collisions", {
   df <- data.frame(mean = c(3, 4), sd = c(1.5, 1.6))
-  keep <- brimmer_map(df, scale_min = 1, scale_max = 7, n = 30, digits_mean = 1,
+  keep <- brimmer_batch(df, scale_min = 1, scale_max = 7, n = 30, digits_mean = 1,
                            digits_sd = 1, granularity = "integer")
-  drop <- brimmer_map(df, scale_min = 1, scale_max = 7, n = 30, digits_mean = 1,
+  drop <- brimmer_batch(df, scale_min = 1, scale_max = 7, n = 30, digits_mean = 1,
                            digits_sd = 1, granularity = "integer",
                            include_inputs = FALSE)
   expect_true(all(c("mean", "sd") %in% names(keep)))
   expect_false("mean" %in% setdiff(names(drop), names(keep)))
   expect_equal(nrow(drop), nrow(df))
   df$n <- 30
-  expect_error(brimmer_map(df, n = 30, scale_min = 1, scale_max = 7,
+  expect_error(brimmer_batch(df, n = 30, scale_min = 1, scale_max = 7,
                                 digits_mean = 1, digits_sd = 1, sd = 1))
 })
 
@@ -199,20 +199,20 @@ test_that("a missing input gives a missing verdict, not a pass", {
                         digits_mean = 1)$consistent, NA)
 })
 
-test_that("brimmer_map() handles NA rows, factors and NULL constants", {
+test_that("brimmer_batch() handles NA rows, factors and NULL constants", {
   df <- data.frame(mean = c(3, 3), sd = c(1, NA), n = 30,
                    granularity = factor("integer"))
-  r <- brimmer_map(df, scale_min = 1, scale_max = 7, digits_mean = 1, digits_sd = 1)
+  r <- brimmer_batch(df, scale_min = 1, scale_max = 7, digits_mean = 1, digits_sd = 1)
   expect_identical(r$consistent, c(TRUE, NA))
   expect_s3_class(r, "tbl_df")
   # rounding = NULL treats the inputs as exact rather than falling back to
   # the default unrounding
   # the ceiling at mean 4 is 3.051: an exact 3.1 is above it, a 3.1 rounded
   # from [3.05, 3.15] is not
-  ex <- brimmer_map(data.frame(mean = 4, sd = 3.1), scale_min = 1, scale_max = 7,
+  ex <- brimmer_batch(data.frame(mean = 4, sd = 3.1), scale_min = 1, scale_max = 7,
                          n = 30, rounding = NULL)
   expect_false(ex$consistent)
-  rd <- brimmer_map(data.frame(mean = 4, sd = 3.1), scale_min = 1, scale_max = 7,
+  rd <- brimmer_batch(data.frame(mean = 4, sd = 3.1), scale_min = 1, scale_max = 7,
                          n = 30, digits_mean = 0, digits_sd = 1)
   expect_identical(rd$consistent, TRUE)
 })

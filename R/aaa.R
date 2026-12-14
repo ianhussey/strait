@@ -79,7 +79,7 @@ check_renamed_args <- function(old, call = sys.call(-1), env = rlang::caller_env
   )
 }
 
-# Internal: the same check for the _map() functions, whose arguments arrive
+# Internal: the same check for the _batch() functions, whose arguments arrive
 # as columns of `data` or as constants in `...`. An old-named column is an
 # error only when its new name is absent, so an unrelated column called `a`
 # beside an `observed_min` column is left alone.

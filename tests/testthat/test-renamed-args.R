@@ -23,20 +23,20 @@ test_that("pre-0.6.0 argument names error", {
   )
 })
 
-test_that("the _map() functions reject old column and constant names", {
+test_that("the _batch() functions reject old column and constant names", {
   reports <- data.frame(mean = 2.97, sd = 1, n = 30)
   expect_error(
-    brimmer_map(reports, l = 1, u = 7, digits_mean = 2, digits_sd = 2),
+    brimmer_batch(reports, l = 1, u = 7, digits_mean = 2, digits_sd = 2),
     "`l` is now `scale_min`"
   )
   reports$l <- 1
   reports$u <- 7
   expect_error(
-    brimmer_map(reports, digits_mean = 2, digits_sd = 2),
+    brimmer_batch(reports, digits_mean = 2, digits_sd = 2),
     "renamed in strait 0.6.0"
   )
   expect_error(
-    brimmest_map(reports, digits_mean = 2, digits_sd = 2),
+    brimmest_batch(reports, digits_mean = 2, digits_sd = 2),
     "renamed in strait 0.6.0"
   )
 })
