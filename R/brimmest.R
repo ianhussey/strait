@@ -194,8 +194,7 @@ round_exact <- function(num, den, rounding, root = FALSE) {
 #'   taken). All rounding rules are supported identically by every engine.
 #' @return A tibble of class `strait_check` with one row per reported
 #'   tuple: `check` (`"brimmest"`), `consistent` (logical: is the tuple
-#'   reachable by some integer sample?), `verdict` (`"consistent"` or
-#'   `"impossible"`, since the certificate is exact), `failed_tests`
+#'   reachable by some integer sample?), `failed_tests`
 #'   (`"brimmest"` or `""`), `mean`, `sd`, `rules` (the rounding methods
 #'   under which the tuple is reachable, comma-separated and `""` when none)
 #'   and `note`.
@@ -299,7 +298,7 @@ brimmest <- function(
         search_budget = search_budget,
         engine = engine
       )
-      for (col in c("consistent", "verdict", "failed_tests", "rules")) {
+      for (col in c("consistent", "failed_tests", "rules")) {
         out[[col]][ok] <- known[[col]]
       }
     }
@@ -460,11 +459,6 @@ brimmest_tbl <- function(mean, sd, consistent, rules) {
   check_tbl(list(
     check = rep("brimmest", length(mean)),
     consistent = consistent,
-    verdict = dplyr::case_when(
-      is.na(consistent) ~ NA_character_,
-      consistent ~ "consistent",
-      .default = "impossible"
-    ),
     failed_tests = dplyr::case_when(
       is.na(consistent) ~ NA_character_,
       consistent ~ "",

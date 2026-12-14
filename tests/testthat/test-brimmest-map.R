@@ -34,12 +34,12 @@ test_that("include_inputs controls whether the inputs come back", {
                                include_inputs = FALSE)
   expect_identical(
     names(with_in),
-    c("mean", "sd", "check", "consistent", "verdict", "failed_tests",
+    c("mean", "sd", "check", "consistent", "failed_tests",
       "rules", "note")
   )
   expect_identical(
     names(without),
-    c("check", "consistent", "verdict", "failed_tests", "mean", "sd",
+    c("check", "consistent", "failed_tests", "mean", "sd",
       "rules", "note")
   )
   expect_identical(with_in$consistent, without$consistent)

@@ -42,7 +42,7 @@ as in scrutiny (default \code{"up_or_down"}); NULL treats inputs as exact. See
 }
 \value{
 A one-row tibble of class \code{strait_check}: \code{check} (\code{"brim"}),
-\code{consistent} (logical), \code{verdict} and \code{failed_tests} (as in \code{\link[=brimmer]{brimmer()}}),
+\code{consistent} (logical) and \code{failed_tests} (as in \code{\link[=brimmer]{brimmer()}}),
 \code{in_scale_range}, \code{grim}, the feasible mean band \code{min_mean} and
 \code{max_mean}, \code{pomp_mean}, and \code{note}.
 }

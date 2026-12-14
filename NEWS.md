@@ -4,13 +4,13 @@
 
 * The checks `brim()`, `brimmer()` and `brimmest()`, and their data-frame
   forms, return one layout: `check` (the test's name), `consistent`,
-  `verdict`, `failed_tests`, then the check's own columns, then `note`.
-  Results have class `strait_check`, whose printed header counts the
-  verdicts.
-* `verdict` separates proof from flag: `"impossible"` when `brim`,
-  `brimmer`, `brimmest` or `feasibility` fails, since no dataset has the
-  reported statistics; `"flagged"` when only scrutiny's `grim` or `grimmer`
-  fails, since those have known false flags; `"consistent"` otherwise.
+  `failed_tests`, then the check's own columns, then `note`. Results have
+  class `strait_check`, whose printed header counts consistent and
+  inconsistent reports.
+* GRIM and GRIMMER failures are treated as proof, like every other test:
+  scrutiny 1.0.0 made both exact. `brimmer()` no longer adds a false-flag
+  caveat to `note` when only GRIMMER fails, and the documentation no longer
+  warns about scrutiny's boundary cases.
 * `failed_tests` names tests rather than columns: `"in_scale_range"` is now
   `"brim"` and `"bounds"` is now `"brimmer"`.
 * `brimmest()` reports `consistent` instead of `possible`.

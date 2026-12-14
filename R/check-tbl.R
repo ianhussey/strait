@@ -1,24 +1,8 @@
 # The result layout shared by the checks: brim(), brimmer(), brimmest() and
-# their _map() forms. Every result leads with `check`, `consistent`,
-# `verdict` and `failed_tests`, has the check's own columns after them, and
-# ends with `note`.
-
-# Tests whose failure proves that no dataset has the reported statistics.
-# GRIM and GRIMMER are deferred to scrutiny, which has documented
-# false-flag cases, so their failures flag a report rather than prove it
-# impossible.
-PROOF_TESTS <- c("brim", "brimmer", "brimmest", "feasibility")
-
-# Internal: the verdict implied by the failed tests of one report.
-verdict_of <- function(failed) {
-  if (length(failed) == 0L) {
-    "consistent"
-  } else if (any(failed %in% PROOF_TESTS)) {
-    "impossible"
-  } else {
-    "flagged"
-  }
-}
+# their data-frame forms. Every result leads with `check`, `consistent` and
+# `failed_tests`, has the check's own columns after them, and ends with
+# `note`. Every test is exact (GRIM and GRIMMER via scrutiny >= 1.0.0), so a
+# failed test proves that no dataset has the reported statistics.
 
 # Internal: a result from a list of equal-length columns.
 check_tbl <- function(columns) {
@@ -38,15 +22,14 @@ as_check_tbl <- function(x) {
 #' @export
 tbl_sum.strait_check <- function(x, ...) {
   out <- NextMethod()
-  if (!"verdict" %in% names(x)) {
+  if (!"consistent" %in% names(x)) {
     return(out)
   }
-  levels <- c("consistent", "flagged", "impossible")
-  counts <- vapply(levels, function(level) sum(x$verdict %in% level), 0L)
-  missing <- sum(is.na(x$verdict))
+  counts <- c(
+    consistent = sum(x$consistent %in% TRUE),
+    inconsistent = sum(x$consistent %in% FALSE),
+    `not testable` = sum(is.na(x$consistent))
+  )
   shown <- paste(counts[counts > 0], names(counts)[counts > 0])
-  if (missing > 0) {
-    shown <- c(shown, paste(missing, "not testable"))
-  }
-  c(out, Verdicts = paste(shown, collapse = ", "))
+  c(out, Results = paste(shown, collapse = ", "))
 }

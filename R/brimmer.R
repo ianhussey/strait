@@ -36,21 +36,17 @@
 #'   floor exceeding the alpha ceiling. An out-of-range mean reports as
 #'   `brim` and a granular-impossible one as `grim`, so neither
 #'   double-counts here.
-#' * `grim`, `grimmer` — scrutiny's verdicts, deferred verbatim (only under
-#'   `granularity = "integer"` with `rounding`). NOTE scrutiny's GRIMMER (and, under
-#'   `rounding = "up"`, GRIM) have documented floating-point boundary bugs,
-#'   including false flags under the default rounding. When GRIMMER is the ONLY
-#'   failing test, the note says so explicitly, since that pattern matches
-#'   the documented false-flag family. GRIMMER is nested on GRIM, so when
-#'   GRIM fails, `grimmer` is `NA` (not tested).
+#' * `grim`, `grimmer` — scrutiny's GRIM and GRIMMER results (only under
+#'   `granularity = "integer"` with `rounding`). Since scrutiny 1.0.0 both
+#'   are exact: GRIMMER passes if and only if some sample of whole numbers
+#'   has the reported mean and SD (except that `rounding = "even"` lets a
+#'   tie round either way). GRIMMER is nested on GRIM, so when GRIM fails,
+#'   `grimmer` is `NA` (not tested).
 #'
-#' `consistent` is TRUE iff every applicable test passes. `verdict` says how
-#' strong a failure is: `"impossible"` when `brim`, `brimmer` or
-#' `feasibility` fails (no dataset has these statistics), `"flagged"` when
-#' only `grim` or `grimmer` fails (scrutiny's verdicts, which have known
-#' false flags), and `"consistent"` otherwise. `failed_tests` names the
-#' failures (empty string if none). As in scrutiny, a missing value among
-#' the inputs gives a missing verdict: `consistent`, `verdict` and
+#' `consistent` is TRUE iff every applicable test passes; every test is
+#' exact, so `FALSE` means no dataset has the reported statistics.
+#' `failed_tests` names the failures (empty string if none). As in scrutiny,
+#' a missing value among the inputs gives a missing result: `consistent` and
 #' `failed_tests` are `NA`, and `note` names the missing input.
 #'
 #' Unlike [sd_bounds()], `rounding` here defaults to `"up_or_down"` — a
@@ -78,7 +74,7 @@
 #' @param alpha Numeric scalar or NULL, reported Cronbach's alpha.
 #'
 #' @return A one-row tibble of class `strait_check`: `check` (`"brimmer"`),
-#'   `consistent` (logical), `verdict`, `failed_tests` (comma-separated
+#'   `consistent` (logical), `failed_tests` (comma-separated
 #'   test names, "" if none), then the [sd_bounds()] columns
 #'   `min_sd`, `max_sd`, `feasible`, the BRIM predicate `in_scale_range`, then
 #'   `grim`, `grimmer`, `sd_in_bounds`, the
@@ -99,7 +95,7 @@
 #' brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
 #'         sd = 0.10, digits_sd = 2, granularity = "quasiinteger")
 #'
-#' # GRIM-inconsistent mean: flagged by grim (GRIMMER is then not tested)
+#' # GRIM-inconsistent mean: fails grim (GRIMMER is then not tested)
 #' brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2,
 #'         sd = 1.00, digits_sd = 2, granularity = "integer")
 #' @export
@@ -248,10 +244,6 @@ brimmer <- function(
   }
 
   note <- bounds$note
-  if (identical(failed, "grimmer")) {
-    caveat <- "only GRIMMER failed while feasibility and bounds pass; scrutiny's GRIMMER has documented false-flag cases - verify before flagging"
-    note <- if (is.na(note)) caveat else paste(note, caveat, sep = "; ")
-  }
 
   pomp <- pomp_cols(
     mean,
@@ -269,7 +261,6 @@ brimmer <- function(
     list(
       check = "brimmer",
       consistent = length(failed) == 0,
-      verdict = verdict_of(failed),
       failed_tests = paste(failed, collapse = ","),
       min_sd = bounds$min_sd,
       max_sd = bounds$max_sd,
@@ -292,7 +283,6 @@ brimmer_na <- function(note) {
     list(
       check = "brimmer",
       consistent = NA,
-      verdict = NA_character_,
       failed_tests = NA_character_,
       min_sd = NA_real_,
       max_sd = NA_real_,
@@ -331,7 +321,7 @@ brimmer_na <- function(note) {
 #'
 #' @inheritParams brimmer
 #' @return A one-row tibble of class `strait_check`: `check` (`"brim"`),
-#'   `consistent` (logical), `verdict` and `failed_tests` (as in [brimmer()]),
+#'   `consistent` (logical) and `failed_tests` (as in [brimmer()]),
 #'   `in_scale_range`, `grim`, the feasible mean band `min_mean` and
 #'   `max_mean`, `pomp_mean`, and `note`.
 #' @seealso [brimmer()] for the SD-side test, [brimmest()] for the exact
@@ -400,7 +390,6 @@ brim <- function(
       list(check = "brim"),
       as.list(checked[c(
         "consistent",
-        "verdict",
         "failed_tests",
         "in_scale_range",
         "grim"

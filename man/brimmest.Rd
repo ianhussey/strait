@@ -61,8 +61,7 @@ taken). All rounding rules are supported identically by every engine.}
 \value{
 A tibble of class \code{strait_check} with one row per reported
 tuple: \code{check} (\code{"brimmest"}), \code{consistent} (logical: is the tuple
-reachable by some integer sample?), \code{verdict} (\code{"consistent"} or
-\code{"impossible"}, since the certificate is exact), \code{failed_tests}
+reachable by some integer sample?), \code{failed_tests}
 (\code{"brimmest"} or \code{""}), \code{mean}, \code{sd}, \code{rules} (the rounding methods
 under which the tuple is reachable, comma-separated and \code{""} when none)
 and \code{note}.

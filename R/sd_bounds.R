@@ -254,7 +254,7 @@ candidate_means <- function(m_lo, m_hi, n, grid_n = ENVELOPE_GRID_POINTS) {
 #'   The SD never changes the bounds; it enables the report-consistency
 #'   columns: `sd_in_bounds` (does the SD's own rounding interval overlap
 #'   `[min_sd, max_sd]`?) and, under `granularity = "integer"` with `rounding` set, the
-#'   GRIMMER verdict.
+#'   GRIMMER result.
 #' * `granularity` — granularity: `"continuous"` (none; the default), `"integer"` (all
 #'   observations on the grid), or `"quasiinteger"` (all but one on the grid;
 #'   defined at every mean, the GRIM-free relaxation). For mean-scored data the
@@ -268,22 +268,19 @@ candidate_means <- function(m_lo, m_hi, n, grid_n = ENVELOPE_GRID_POINTS) {
 #'   granularity (and, with `alpha`, doubles as the composite item count).
 #' * `alpha` — reported Cronbach's alpha of the composite; requires
 #'   `scoring = "sumscored"` or `"meanscored"` (a single item has no internal
-#'   consistency) and `l`, `u`, `mean`, `n`. For `"sumscored"`, `l`, `u`, `mean`
-#'   are in SUM-score units; for `"meanscored"`, in mean-score units. Not
-#'   combinable with `a`/`b` (open problem).
+#'   consistency) and `scale_min`, `scale_max`, `mean`, `n`. For
+#'   `"sumscored"`, `scale_min`, `scale_max`, `mean` are in SUM-score units;
+#'   for `"meanscored"`, in mean-score units. Not combinable with
+#'   `observed_min`/`observed_max` (open problem).
 #'
-#' GRIM and GRIMMER verdicts are DEFERRED to the scrutiny package
-#' (`scrutiny::grim()`, `scrutiny::grimmer()`) rather than reimplemented:
-#' under `granularity = "integer"` with `rounding` set, the `grim` column carries
-#' scrutiny's verdict on the mean and (when `sd` is supplied) the `grimmer`
-#' column scrutiny's verdict on the (mean, sd) pair. The bounds themselves are
-#' computed from this package's own enumeration of GRIM-consistent means; when
-#' scrutiny's verdict disagrees with that enumeration the disagreement is
-#' surfaced in `note`. Divergences are expected in known edge cases: scrutiny's
-#' GRIM/GRIMMER have documented floating-point boundary bugs (false passes
-#' under `rounding = "up"`; false flags, including under the default rounding,
-#' when a candidate sum sits exactly on an interval endpoint), so verify such a
-#' mismatch against a full enumeration before attributing it to the bounds.
+#' GRIM and GRIMMER come from the scrutiny package (`scrutiny::grim()`,
+#' `scrutiny::grimmer()`, version 1.0.0 or later, where both are exact):
+#' under `granularity = "integer"` with `rounding` set, the `grim` column
+#' carries scrutiny's result for the mean and (when `sd` is supplied) the
+#' `grimmer` column its result for the (mean, sd) pair. The bounds
+#' themselves are computed from this package's own enumeration of
+#' GRIM-consistent means; should scrutiny's GRIM result ever disagree with
+#' that enumeration, `note` says so.
 #'
 #' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, logical limits.
 #' @param observed_min,observed_max (\eqn{a}, \eqn{b} in the article) Numeric scalars or NULL, observed (attained) extremes.
@@ -531,11 +528,11 @@ sd_bounds <- function(
     bounds
   }
 
-  # -- scrutiny verdicts (deferred, never reimplemented) -----------------------
+  # -- GRIM and GRIMMER via scrutiny (exact since 1.0.0) -----------------------
   # GRIM and GRIMMER are report-level consistency tests: they apply when the
   # mean is a rounded report (rounding set) and the data are strictly integer.
-  # scrutiny has documented floating-point boundary bugs; verdicts are reported
-  # verbatim and any divergence from our own enumeration is surfaced in `note`.
+  # Results are reported verbatim; any divergence from our own enumeration of
+  # GRIM-consistent means is surfaced in `note`.
   grim_verdict <- NA
   grimmer_verdict <- NA
   if (granularity == "integer" && !is.null(rounding) && !is.null(mean)) {
@@ -662,7 +659,7 @@ sd_bounds <- function(
     }
     # surface any disagreement with scrutiny's deferred GRIM verdict
     if (!is.na(grim_verdict) && grim_verdict != (length(candidates) > 0)) {
-      divergence <- "scrutiny::grim verdict disagrees with the package's GRIM-mean enumeration (a known scrutiny floating-point boundary case)"
+      divergence <- "scrutiny::grim() disagrees with the package's GRIM-mean enumeration; please report this"
     }
     if (!length(candidates)) {
       return(finish(

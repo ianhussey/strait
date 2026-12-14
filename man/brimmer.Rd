@@ -54,7 +54,7 @@ as in scrutiny (default \code{"up_or_down"}); NULL treats inputs as exact. See
 }
 \value{
 A one-row tibble of class \code{strait_check}: \code{check} (\code{"brimmer"}),
-\code{consistent} (logical), \code{verdict}, \code{failed_tests} (comma-separated
+\code{consistent} (logical), \code{failed_tests} (comma-separated
 test names, "" if none), then the \code{\link[=sd_bounds]{sd_bounds()}} columns
 \code{min_sd}, \code{max_sd}, \code{feasible}, the BRIM predicate \code{in_scale_range}, then
 \code{grim}, \code{grimmer}, \code{sd_in_bounds}, the
@@ -96,22 +96,18 @@ reason none of the other tests already accounts for, such as an alpha
 floor exceeding the alpha ceiling. An out-of-range mean reports as
 \code{brim} and a granular-impossible one as \code{grim}, so neither
 double-counts here.
-\item \code{grim}, \code{grimmer} — scrutiny's verdicts, deferred verbatim (only under
-\code{granularity = "integer"} with \code{rounding}). NOTE scrutiny's GRIMMER (and, under
-\code{rounding = "up"}, GRIM) have documented floating-point boundary bugs,
-including false flags under the default rounding. When GRIMMER is the ONLY
-failing test, the note says so explicitly, since that pattern matches
-the documented false-flag family. GRIMMER is nested on GRIM, so when
-GRIM fails, \code{grimmer} is \code{NA} (not tested).
+\item \code{grim}, \code{grimmer} — scrutiny's GRIM and GRIMMER results (only under
+\code{granularity = "integer"} with \code{rounding}). Since scrutiny 1.0.0 both
+are exact: GRIMMER passes if and only if some sample of whole numbers
+has the reported mean and SD (except that \code{rounding = "even"} lets a
+tie round either way). GRIMMER is nested on GRIM, so when GRIM fails,
+\code{grimmer} is \code{NA} (not tested).
 }
 
-\code{consistent} is TRUE iff every applicable test passes. \code{verdict} says how
-strong a failure is: \code{"impossible"} when \code{brim}, \code{brimmer} or
-\code{feasibility} fails (no dataset has these statistics), \code{"flagged"} when
-only \code{grim} or \code{grimmer} fails (scrutiny's verdicts, which have known
-false flags), and \code{"consistent"} otherwise. \code{failed_tests} names the
-failures (empty string if none). As in scrutiny, a missing value among
-the inputs gives a missing verdict: \code{consistent}, \code{verdict} and
+\code{consistent} is TRUE iff every applicable test passes; every test is
+exact, so \code{FALSE} means no dataset has the reported statistics.
+\code{failed_tests} names the failures (empty string if none). As in scrutiny,
+a missing value among the inputs gives a missing result: \code{consistent} and
 \code{failed_tests} are \code{NA}, and \code{note} names the missing input.
 
 Unlike \code{\link[=sd_bounds]{sd_bounds()}}, \code{rounding} here defaults to \code{"up_or_down"} — a
@@ -129,7 +125,7 @@ brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
 brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
         sd = 0.10, digits_sd = 2, granularity = "quasiinteger")
 
-# GRIM-inconsistent mean: flagged by grim (GRIMMER is then not tested)
+# GRIM-inconsistent mean: fails grim (GRIMMER is then not tested)
 brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2,
         sd = 1.00, digits_sd = 2, granularity = "integer")
 }
