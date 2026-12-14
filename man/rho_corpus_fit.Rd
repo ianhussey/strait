@@ -7,7 +7,7 @@
 rho_corpus_fit(corpus, df = 3, iterate = TRUE, ...)
 }
 \arguments{
-\item{corpus}{A data frame with columns \code{l}, \code{u}, \code{n}, \code{mean} and \code{sd},
+\item{corpus}{A data frame with columns \code{scale_min}, \code{scale_max}, \code{n}, \code{mean} and \code{sd},
 one row per study. Scales may differ between rows.}
 
 \item{df}{Degrees of freedom of the natural spline. Default 3.}
@@ -34,7 +34,7 @@ is refitted.
 if (requireNamespace("metafor", quietly = TRUE)) {
   set.seed(1)
   corpus <- data.frame(
-    l = 1, u = 7, n = 40,
+    scale_min = 1, scale_max = 7, n = 40,
     mean = round(runif(20, 2, 6), 2),
     sd = round(runif(20, 1, 1.8), 2)
   )

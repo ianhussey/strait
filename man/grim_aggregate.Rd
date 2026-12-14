@@ -16,7 +16,8 @@ grim_aggregate(
   eps = NULL,
   support_c = c(8, 32),
   ci = FALSE,
-  conf_level = 0.9
+  conf_level = 0.9,
+  quiet = FALSE
 )
 }
 \arguments{
@@ -59,6 +60,10 @@ warning.}
 
 \item{conf_level}{Confidence level for that interval, in (0, 1). Default
 0.90.}
+
+\item{quiet}{If \code{TRUE}, suppress the warnings about values that fail GRIM
+although every ending is consistent, and about a rejected mixture model.
+Default \code{FALSE}.}
 }
 \value{
 An object of class \code{grim_aggregate}: a list with

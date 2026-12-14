@@ -29,7 +29,8 @@ match \code{\link[=brimmer]{brimmer()}} arguments are taken per row; any argumen
 an error.
 }
 \details{
-Recognised names (column or constant): \code{l}, \code{u}, \code{a}, \code{b}, \code{n}, \code{mean},
+Recognised names (column or constant): \code{scale_min}, \code{scale_max},
+\code{observed_min}, \code{observed_max}, \code{n}, \code{mean},
 \code{digits_mean}, \code{sd}, \code{digits_sd}, \code{rounding}, \code{granularity}, \code{scoring}, \code{n_items},
 \code{alpha}.
 }
@@ -40,7 +41,7 @@ reports <- data.frame(mean = c(2.97, 3.51, 4.20),
 
 # the scale limits and reported precision are constant across rows;
 # row 2 reports an SD above the ceiling for a 1-7 scale at n = 30
-out <- brimmer_map(reports, l = 1, u = 7,
+out <- brimmer_map(reports, scale_min = 1, scale_max = 7,
                                 digits_mean = 2, digits_sd = 2)
 out[, c("mean", "sd", "n", "consistent", "failed_tests")]
 }

@@ -4,16 +4,16 @@
 \alias{v_max_alpha}
 \title{Allocation maximum of the item-variance sum (Theorem H3)}
 \usage{
-v_max_alpha(mean_sum, k, n, item_l, item_u)
+v_max_alpha(mean_sum, n_items, n, item_min, item_max)
 }
 \arguments{
 \item{mean_sum}{Numeric vector, sum-score mean(s).}
 
-\item{k}{Integer scalar, number of items.}
+\item{n_items}{Integer scalar, number of items (\eqn{k} in the article).}
 
 \item{n}{Integer scalar, sample size.}
 
-\item{item_l, item_u}{Numeric scalars, the per-item limits.}
+\item{item_min, item_max}{Numeric scalars, the per-item limits.}
 }
 \value{
 Numeric vector, the maximum of the population item-variance sum.
@@ -24,6 +24,6 @@ battery at a given sum-score mean (the STRAIT article, Appendix H).
 }
 \examples{
 # a 3-item 1-5 battery (sum score 3-15) at a sum-score mean of 9
-v_max_alpha(mean_sum = 9, k = 3, n = 50, item_l = 1, item_u = 5)
+v_max_alpha(mean_sum = 9, n_items = 3, n = 50, item_min = 1, item_max = 5)
 }
 \keyword{internal}

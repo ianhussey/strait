@@ -71,8 +71,8 @@ test_that("lattice rules return attainable tuples, and alpha is a strict subset"
   keep <- b[round(seq(1, nrow(b), length.out = min(40, nrow(b)))), ]
   ok <- vapply(seq_len(nrow(keep)), function(i) {
       r <- sd_bounds(
-        l = l,
-        u = u,
+        scale_min = l,
+        scale_max = u,
         n = n,
         mean = keep$mean[i],
         digits_mean = 2,
@@ -272,7 +272,7 @@ test_that("forward-rounded exact tuples are a subset of the GRIMMER lattice", {
 test_that("umbrella_data's reporting grid is free of seq() drift", {
   # seq(0, 6, by = 0.1)[4] is 0.3 + 5.6e-17, and scrutiny reads the value as a
   # decimal, so an unrounded grid flips GRIMMER verdicts
-  um <- umbrella_data(n = 12, l = 0, u = 6, digits = 1, granularity = "integer")
+  um <- umbrella_data(n = 12, scale_min = 0, scale_max = 6, digits = 1, granularity = "integer")
   expect_true(all(abs(um$mean * 10 - round(um$mean * 10)) < 1e-12))
   expect_true(all(abs(um$sd * 10 - round(um$sd * 10)) < 1e-12))
   expect_identical(sum(um$consistent), 1175L)   # 1167 before the fix
@@ -291,8 +291,8 @@ test_that("the alpha band is what sd_bounds() tests a report against", {
   sb <- b$mean |>
     lapply(\(mu) {
       sd_bounds(
-        l = 1,
-        u = 5,
+        scale_min = 1,
+        scale_max = 5,
         n = 30,
         mean = mu,
         granularity = "quasiinteger",

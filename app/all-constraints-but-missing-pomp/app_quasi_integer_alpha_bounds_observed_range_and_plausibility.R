@@ -408,7 +408,7 @@ server <- function(input, output, session) {
     xs <- seq(pb$L, pb$U, length.out = 123)
     xs <- xs[-c(1, length(xs))]
     r <- strait::sd_plausibility(pb$L, pb$U, n = pb$n, mean = xs,
-                                 p = c(0.01, 0.001), rho = pb$rho, tau = pb$tau,
+                                 tail_prob = c(0.01, 0.001), rho = pb$rho, tau = pb$tau,
                                  method = "chisq2", condition_on_mean = TRUE)
     data.frame(muS = xs,
                lo1  = r$lower[r$p == 0.01],  hi1  = r$upper[r$p == 0.01],
@@ -431,7 +431,7 @@ server <- function(input, output, session) {
       out <- ex; method <- "exact"
     } else {
       r <- strait::sd_plausibility(pb$L, pb$U, n = pb$n, mean = b$muS,
-                                   p = c(0.01, 0.001), rho = pb$rho,
+                                   tail_prob = c(0.01, 0.001), rho = pb$rho,
                                    tau = pb$tau, method = "chisq2",
                                    condition_on_mean = TRUE)
       out <- data.frame(p = r$p, lower = r$lower, upper = r$upper)

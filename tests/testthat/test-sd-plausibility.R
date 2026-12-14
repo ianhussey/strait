@@ -5,7 +5,7 @@ test_that("chisq2 reproduces the reference table (BDI-II, M = 25, SD = 8)", {
     n = c(20, 50, 100, 500),
     mean = 25,
     sd = 8,
-    p = c(0.01, 0.001),
+    tail_prob = c(0.01, 0.001),
     condition_on_mean = FALSE
   )
   expect_s3_class(r, "tbl_df")
@@ -181,7 +181,7 @@ test_that("lower quantiles below the integer floor are clipped and flagged", {
     n = 4,
     mean = 0.5,
     rho = 0,
-    p = 0.01,
+    tail_prob = 0.01,
     condition_on_mean = FALSE
   )
   expect_gte(r$lower, r$hard_min)
@@ -262,8 +262,8 @@ test_that("invalid input errors clearly", {
   expect_error(sd_plausibility(0, 10, n = Inf, mean = 5, rho = 0.1), "`n`")
   expect_error(sd_plausibility(0, 10, n = 20.5, mean = 5, rho = 0.1), "`n`")
   expect_error(
-    sd_plausibility(0, 10, n = 20, mean = 5, rho = 0.1, p = 0.6),
-    "`p`"
+    sd_plausibility(0, 10, n = 20, mean = 5, rho = 0.1, tail_prob = 0.6),
+    "`tail_prob`"
   )
   expect_error(
     sd_plausibility(0, 10, N = 20, M = 5, rho = 0.1),
@@ -288,7 +288,7 @@ test_that("the exact DP runs once per rho node, not once per p", {
     n = 8,
     mean = 2.5,
     rho = 0.1,
-    p = c(0.005, 0.01, 0.05),
+    tail_prob = c(0.005, 0.01, 0.05),
     method = "exact"
   )
   expect_equal(nrow(r), 3)
@@ -301,8 +301,8 @@ test_that("the exact DP runs once per rho node, not once per p", {
     mean = 2.5,
     rho = 0.1,
     tau = 0.02,
-    K = 5,
-    p = c(0.005, 0.01, 0.05),
+    n_nodes = 5,
+    tail_prob = c(0.005, 0.01, 0.05),
     method = "exact"
   )
   expect_equal(calls, 5)
@@ -346,7 +346,7 @@ test_that("rho_corpus_fit recovers a flat rho and predicts tau", {
     0
   )
   # population means, as a corpus would report sample means
-  corpus <- data.frame(l = 0, u = m, n = n, mean = m * mu, sd = sd)
+  corpus <- data.frame(scale_min = 0, scale_max = m, n = n, mean = m * mu, sd = sd)
   fit <- rho_corpus_fit(corpus)
   expect_s3_class(fit, "rho_corpus")
   pr <- predict(fit, c(0.3, 0.5, 0.7))

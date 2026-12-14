@@ -57,13 +57,13 @@ bounds_point_layer <- function(reports, xvar, yvar) {
 #'   report is never clipped out of view.
 #' @return A ggplot object.
 #' @examples
-#' curve <- sd_bounds_curve(l = 1, u = 7, n = 30, by = 0.1)
+#' curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.1)
 #' sd_bounds_plot(curve, title = "Feasible SDs, 1-7 scale, n = 30")
 #'
 #' # overlay reported values, coloured by consistency (the second is
 #' # above the ceiling, so it plots as inconsistent)
 #' reports <- data.frame(mean = c(2.97, 3.51), sd = c(2.83, 3.50))
-#' checked <- brimmer_map(reports, l = 1, u = 7, n = 30,
+#' checked <- brimmer_map(reports, scale_min = 1, scale_max = 7, n = 30,
 #'                             digits_mean = 2, digits_sd = 2)
 #' sd_bounds_plot(curve, reports = checked)
 #'
@@ -172,7 +172,7 @@ sd_bounds_plot <- function(
 #' @param title Optional plot title.
 #' @return A ggplot object.
 #' @examples
-#' curve <- sd_bounds_curve(l = 1, u = 7, n = 30, by = 0.1)
+#' curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.1)
 #'
 #' # "sharp" makes the feasible region exactly the unit square
 #' sd_bounds_pomp_plot(curve)
@@ -327,7 +327,7 @@ sd_bounds_pomp_plot <- function(
 #'   [sd_bounds_plot()].
 #' @return A ggplot object.
 #' @examples
-#' grid <- umbrella_data(l = 1, u = 3, n = 12, digits = 1)
+#' grid <- umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits = 1)
 #' umbrella_plot(grid, title = "n = 12, 1-3 scale")
 #'
 #' # the previous look, separating the two ways a tuple can be ruled out
@@ -337,10 +337,10 @@ sd_bounds_pomp_plot <- function(
 #' umbrella_plot(grid, style = "contour")
 #'
 #' # the continuous umbrella that the tuples are drawn from
-#' umbrella_plot(sd_bounds_curve(l = 1, u = 3, n = 12))
+#' umbrella_plot(sd_bounds_curve(scale_min = 1, scale_max = 3, n = 12))
 #'
 #' # the same without kinks: its edges are smooth arcs
-#' umbrella_plot(sd_region_data(l = 1, u = 3, n = 12, rule = "mean_naive_floor"))
+#' umbrella_plot(sd_region_data(scale_min = 1, scale_max = 3, n = 12, rule = "mean_naive_floor"))
 #' @export
 umbrella_plot <- function(
   data,

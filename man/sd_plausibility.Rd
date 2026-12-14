@@ -5,23 +5,23 @@
 \title{Plausibility bounds for a reported SD on a bounded integer scale}
 \usage{
 sd_plausibility(
-  l,
-  u,
+  scale_min,
+  scale_max,
   n,
   mean,
   sd = NULL,
   ...,
   rho = NULL,
   tau = 0,
-  p = 0.01,
+  tail_prob = 0.01,
   method = c("chisq2", "chisq3", "cf", "exact"),
   condition_on_mean = TRUE,
   digits_mean = NULL,
-  K = 41
+  n_nodes = 41
 )
 }
 \arguments{
-\item{l, u}{Scale limits (scalars). \code{u - l} must be a whole number: the
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Scale limits (scalars). \code{u - l} must be a whole number: the
 model is for integer scores. Rescale mean-scored scales to sum scores.}
 
 \item{n}{Sample size(s), whole numbers \eqn{\ge 2}.}
@@ -41,7 +41,7 @@ values of 1 or more give the endpoint-only limit.}
 
 \item{tau}{Between-study SD of \code{rho}, \eqn{\ge 0}. Default 0.}
 
-\item{p}{Tail probability in \strong{each} tail, in (0, 0.5); several values
+\item{tail_prob}{Tail probability in \strong{each} tail, in (0, 0.5); several values
 give several rows. Default 0.01.}
 
 \item{method}{\code{"chisq2"}, \code{"chisq3"}, \code{"cf"} or \code{"exact"}.}
@@ -53,7 +53,7 @@ the hard bounds (minimum and maximum over every sum that rounds to
 \code{mean}) and for exact conditioning. \code{NULL} or \code{NA} treats \code{mean} as
 exact.}
 
-\item{K}{Number of quadrature nodes for the \eqn{\rho} mixture.}
+\item{n_nodes}{Number of quadrature nodes for the \eqn{\rho} mixture.}
 }
 \value{
 A tibble with one row per (\code{mean}, \code{n}, \code{sd}, \code{rho}, \code{tau},
@@ -134,7 +134,7 @@ adding the prediction's squared standard error to \code{tau^2}.
 \examples{
 # BDI-II (0-63), M = 25, SD = 8 sets rho by the method of moments
 sd_plausibility(0, 63, n = c(20, 50, 100, 500), mean = 25, sd = 8,
-                p = c(0.01, 0.001))
+                tail_prob = c(0.01, 0.001))
 
 # a corpus prediction with heterogeneity
 sd_plausibility(0, 63, n = 50, mean = 25, rho = 0.05, tau = 0.02)

@@ -4,14 +4,14 @@
 \alias{sd_max_structure_s}
 \title{Sharp mean-conditional maximum SD (Structure S)}
 \usage{
-sd_max_structure_s(mean, n, lower, upper)
+sd_max_structure_s(mean, n, scale_min, scale_max)
 }
 \arguments{
 \item{mean}{Numeric vector, mean(s) in \verb{[lower, upper]}.}
 
 \item{n}{Integer scalar, sample size, \code{n >= 2}.}
 
-\item{lower, upper}{Numeric scalars, the effective limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars, the effective limits.}
 }
 \value{
 Numeric vector, the maximum sample SD at each mean.
@@ -27,8 +27,8 @@ quasi-integer constraint the remainder observation is the one free real.
 }
 \examples{
 # the sharp mean-conditional ceiling across a 1-7 scale
-sd_max_structure_s(mean = c(2, 4, 6), n = 30, lower = 1, upper = 7)
+sd_max_structure_s(mean = c(2, 4, 6), n = 30, scale_min = 1, scale_max = 7)
 
 # a mean at a limit forces every observation there, so the SD is 0
-sd_max_structure_s(mean = 1, n = 30, lower = 1, upper = 7)
+sd_max_structure_s(mean = 1, n = 30, scale_min = 1, scale_max = 7)
 }

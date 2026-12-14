@@ -232,10 +232,11 @@ candidate_means <- function(m_lo, m_hi, n, grid_n = ENVELOPE_GRID_POINTS) {
 #' supplied the only bound is `0 <= s < Inf`.
 #'
 #' Constraint semantics:
-#' * `l`, `u` — logical scale limits (walls): observations lie in `[l, u]` but
-#'   need not touch either limit.
-#' * `a`, `b` — observed extremes (attained): at least one observation equals
-#'   each. `a` supersedes `l` and `b` supersedes `u` (a wall beyond an attained
+#' * `scale_min`, `scale_max` (\eqn{l}, \eqn{u} in the article and below) —
+#'   logical scale limits (walls): observations lie in `[l, u]` but need not
+#'   touch either limit.
+#' * `observed_min`, `observed_max` (\eqn{a}, \eqn{b}) — observed extremes
+#'   (attained): at least one observation equals each. `a` supersedes `l` and `b` supersedes `u` (a wall beyond an attained
 #'   extreme is vacuous). Attainment leaves ceilings unchanged but creates
 #'   nonzero floors.
 #' * `n` — sample size (required for any mean-conditional bound).
@@ -284,8 +285,8 @@ candidate_means <- function(m_lo, m_hi, n, grid_n = ENVELOPE_GRID_POINTS) {
 #' when a candidate sum sits exactly on an interval endpoint), so verify such a
 #' mismatch against a full enumeration before attributing it to the bounds.
 #'
-#' @param l,u Numeric scalars or NULL, logical limits.
-#' @param a,b Numeric scalars or NULL, observed (attained) extremes.
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, logical limits.
+#' @param observed_min,observed_max (\eqn{a}, \eqn{b} in the article) Numeric scalars or NULL, observed (attained) extremes.
 #' @param n Integer scalar or NULL, sample size (`n >= 2` when given).
 #' @param mean Numeric scalar or NULL, the reported sample mean.
 #' @param digits_mean Integer scalar or NULL, decimal places of the reported
@@ -314,36 +315,36 @@ candidate_means <- function(m_lo, m_hi, n, grid_n = ENVELOPE_GRID_POINTS) {
 #'
 #' @examples
 #' sd_bounds()                                     # 0 <= s < Inf
-#' sd_bounds(l = 1, u = 5)                         # range-only ceiling
-#' sd_bounds(l = 1, u = 5, n = 9)                  # parity ceiling
-#' sd_bounds(l = 1, u = 5, n = 9, mean = 2)        # sharp mean-conditional
-#' sd_bounds(l = 1, u = 5, n = 9, mean = 2.44, granularity = "quasiinteger")
-#' sd_bounds(a = 2, b = 4, n = 9, mean = 2.44, granularity = "integer")   # attained
-#' sd_bounds(l = 1, b = 4, n = 9, mean = 3.5, granularity = "integer")    # mixed
+#' sd_bounds(scale_min = 1, scale_max = 5)                         # range-only ceiling
+#' sd_bounds(scale_min = 1, scale_max = 5, n = 9)                  # parity ceiling
+#' sd_bounds(scale_min = 1, scale_max = 5, n = 9, mean = 2)        # sharp mean-conditional
+#' sd_bounds(scale_min = 1, scale_max = 5, n = 9, mean = 2.44, granularity = "quasiinteger")
+#' sd_bounds(observed_min = 2, observed_max = 4, n = 9, mean = 2.44, granularity = "integer")   # attained
+#' sd_bounds(scale_min = 1, observed_max = 4, n = 9, mean = 3.5, granularity = "integer")    # mixed
 #'
 #' # reported mean rounded to 2 dp: envelope over [2.965, 2.975];
 #' # GRIM verdict deferred to scrutiny
-#' sd_bounds(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+#' sd_bounds(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
 #'           rounding = "up_or_down", granularity = "integer")
 #' # with a reported SD: adds scrutiny's GRIMMER verdict and the bounds check
-#' sd_bounds(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+#' sd_bounds(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
 #'           sd = 2.83, digits_sd = 2, rounding = "up_or_down", granularity = "integer")
 #' # truncated reporting
-#' sd_bounds(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+#' sd_bounds(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
 #'           rounding = "trunc", granularity = "quasiinteger")
 #'
 #' # sum-scored 3-item composite (l, u, mean in sum units) with alpha
-#' sd_bounds(l = 3, u = 15, n = 20, mean = 9, granularity = "integer",
+#' sd_bounds(scale_min = 3, scale_max = 15, n = 20, mean = 9, granularity = "integer",
 #'           scoring = "sumscored", n_items = 3, alpha = 0.8)
 #' # the same composite reported as an item mean (l, u, mean in mean units)
-#' sd_bounds(l = 1, u = 5, n = 20, mean = 3, granularity = "integer",
+#' sd_bounds(scale_min = 1, scale_max = 5, n = 20, mean = 3, granularity = "integer",
 #'           scoring = "meanscored", n_items = 3, alpha = 0.8)
 #' @export
 sd_bounds <- function(
-  l = NULL,
-  u = NULL,
-  a = NULL,
-  b = NULL,
+  scale_min = NULL,
+  scale_max = NULL,
+  observed_min = NULL,
+  observed_max = NULL,
   n = NULL,
   mean = NULL,
   digits_mean = NULL,
@@ -355,6 +356,11 @@ sd_bounds <- function(
   n_items = 1,
   alpha = NULL
 ) {
+  check_renamed_args(c("l", "u", "a", "b"))
+  l <- scale_min
+  u <- scale_max
+  a <- observed_min
+  b <- observed_max
   # new_tibble(), not tibble(): this runs once per mean in the curve and grid
   # builders, and tibble()'s checks cost a hundred times the bounds themselves
   as_row <- function(bounds) {
@@ -386,10 +392,10 @@ sd_bounds <- function(
       "strings with {.fn scrutiny::decimal_places}"
     ))
   }
-  check_scalar(l, "l")
-  check_scalar(u, "u")
-  check_scalar(a, "a")
-  check_scalar(b, "b")
+  check_scalar(l, "scale_min")
+  check_scalar(u, "scale_max")
+  check_scalar(a, "observed_min")
+  check_scalar(b, "observed_max")
   check_scalar(n, "n", whole = TRUE, min = 2)
   check_scalar(mean, "mean")
   check_scalar(sd, "sd", min = 0)
@@ -438,19 +444,19 @@ sd_bounds <- function(
     )
   }
   if (!is.null(l) && !is.null(u) && u <= l) {
-    cli::cli_abort("need {.arg u} > {.arg l}")
+    cli::cli_abort("need {.arg scale_max} > {.arg scale_min}")
   }
   if (!is.null(a) && !is.null(b) && b < a) {
-    cli::cli_abort("need {.arg b} >= {.arg a}")
+    cli::cli_abort("need {.arg observed_max} >= {.arg observed_min}")
   }
   if (!is.null(a) && !is.null(l) && a < l) {
     cli::cli_abort(
-      "observed minimum {.arg a} cannot lie below the wall {.arg l}"
+      "{.arg observed_min} cannot lie below {.arg scale_min}"
     )
   }
   if (!is.null(b) && !is.null(u) && b > u) {
     cli::cli_abort(
-      "observed maximum {.arg b} cannot lie above the wall {.arg u}"
+      "{.arg observed_max} cannot lie above {.arg scale_max}"
     )
   }
 
@@ -485,7 +491,7 @@ sd_bounds <- function(
       alpha <- NULL
     } else if (is.null(l) || is.null(u) || is.null(n) || is.null(mean)) {
       cli::cli_abort(
-        "{.arg alpha} bounds require {.arg l}, {.arg u}, {.arg n}, and {.arg mean}"
+        "{.arg alpha} bounds require {.arg scale_min}, {.arg scale_max}, {.arg n}, and {.arg mean}"
       )
     } else if (!is.null(a) || !is.null(b)) {
       cli::cli_abort(

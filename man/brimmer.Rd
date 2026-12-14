@@ -5,10 +5,10 @@
 \title{BRIMMER: check a reported (mean, SD, n) against the SD bounds}
 \usage{
 brimmer(
-  l = NULL,
-  u = NULL,
-  a = NULL,
-  b = NULL,
+  scale_min = NULL,
+  scale_max = NULL,
+  observed_min = NULL,
+  observed_max = NULL,
   n = NULL,
   mean = NULL,
   digits_mean = NULL,
@@ -22,9 +22,9 @@ brimmer(
 )
 }
 \arguments{
-\item{l, u}{Numeric scalars or NULL, logical limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, logical limits.}
 
-\item{a, b}{Numeric scalars or NULL, observed (attained) extremes.}
+\item{observed_min, observed_max}{(\eqn{a}, \eqn{b} in the article) Numeric scalars or NULL, observed (attained) extremes.}
 
 \item{n}{Integer scalar, sample size.}
 
@@ -114,15 +114,15 @@ unused).
 \examples{
 # a perfectly ordinary report on a 1-7 scale
 # (witnessed by c(rep(1, 20), rep(7, 9), 6): mean 2.9667, sd 2.8343)
-brimmer(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
         sd = 2.83, digits_sd = 2, granularity = "integer")
 
 # SD below the quasi-integer floor: inconsistent via the bounds test
-brimmer(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
         sd = 0.10, digits_sd = 2, granularity = "quasiinteger")
 
 # GRIM-impossible mean: inconsistent via feasibility (and grim)
-brimmer(l = 1, u = 7, n = 30, mean = 3.51, digits_mean = 2,
+brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2,
         sd = 1.00, digits_sd = 2, granularity = "integer")
 }
 \seealso{

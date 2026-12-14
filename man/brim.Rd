@@ -5,10 +5,10 @@
 \title{BRIM: check a reported mean against the scale bounds}
 \usage{
 brim(
-  l = NULL,
-  u = NULL,
-  a = NULL,
-  b = NULL,
+  scale_min = NULL,
+  scale_max = NULL,
+  observed_min = NULL,
+  observed_max = NULL,
   n = NULL,
   mean = NULL,
   digits_mean = NULL,
@@ -19,9 +19,9 @@ brim(
 )
 }
 \arguments{
-\item{l, u}{Numeric scalars or NULL, logical limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, logical limits.}
 
-\item{a, b}{Numeric scalars or NULL, observed (attained) extremes.}
+\item{observed_min, observed_max}{(\eqn{a}, \eqn{b} in the article) Numeric scalars or NULL, observed (attained) extremes.}
 
 \item{n}{Integer scalar, sample size.}
 
@@ -67,14 +67,14 @@ the range but GRIM-impossible (3.51 at \code{n = 30}), or both (7.51).
 }
 \examples{
 # an ordinary mean on a 1-7 scale
-brim(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2)
+brim(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2)
 
 # a mean above the scale maximum cannot be attained
-brim(l = 1, u = 7, n = 30, mean = 7.5, digits_mean = 1)
+brim(scale_min = 1, scale_max = 7, n = 30, mean = 7.5, digits_mean = 1)
 
 # attained extremes narrow the band, and can exclude a mean the bare
 # scale limits would allow
-brim(a = 1, b = 7, n = 30, mean = 1.10, digits_mean = 2)
+brim(observed_min = 1, observed_max = 7, n = 30, mean = 1.10, digits_mean = 2)
 }
 \seealso{
 \code{\link[=brimmer]{brimmer()}} for the SD-side test, \code{\link[=brimmest]{brimmest()}} for the exact

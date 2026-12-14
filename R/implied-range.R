@@ -45,19 +45,19 @@
 #' @examples
 #' # an SD near the ceiling of a 1-7 scale: the data must include both a 1
 #' # and a 7
-#' implied_range(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+#' implied_range(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
 #'               sd = 2.83, digits_sd = 2, granularity = "integer")
 #'
 #' # a small SD forces only neighbouring values: at least one response of 3 or
 #' # lower, and one of 5 or higher
-#' implied_range(l = 1, u = 7, n = 30, mean = 4.00, digits_mean = 2,
+#' implied_range(scale_min = 1, scale_max = 7, n = 30, mean = 4.00, digits_mean = 2,
 #'               sd = 0.53, digits_sd = 2, granularity = "integer")
 #' @export
 implied_range <- function(
-  l = NULL,
-  u = NULL,
-  a = NULL,
-  b = NULL,
+  scale_min = NULL,
+  scale_max = NULL,
+  observed_min = NULL,
+  observed_max = NULL,
   n = NULL,
   mean = NULL,
   digits_mean = NULL,
@@ -68,6 +68,11 @@ implied_range <- function(
   scoring = c("singleitem", "sumscored", "meanscored"),
   n_items = 1
 ) {
+  check_renamed_args(c("l", "u", "a", "b"))
+  l <- scale_min
+  u <- scale_max
+  a <- observed_min
+  b <- observed_max
   granularity <- rlang::arg_match(granularity)
   scoring <- rlang::arg_match(scoring)
   if (is.null(sd)) {
@@ -77,16 +82,16 @@ implied_range <- function(
   upper <- if (!is.null(b)) b else u
   if (is.null(lower) || is.null(upper)) {
     cli::cli_abort(
-      "{.fn implied_range} needs both scale limits ({.arg l} or {.arg a}, and {.arg u} or {.arg b})"
+      "{.fn implied_range} needs both scale limits ({.arg scale_min} or {.arg observed_min}, and {.arg scale_max} or {.arg observed_max})"
     )
   }
 
   consistent <- function(l, u, a, b) {
     with_error_call(brimmer(
-      l = l,
-      u = u,
-      a = a,
-      b = b,
+      scale_min = l,
+      scale_max = u,
+      observed_min = a,
+      observed_max = b,
       n = n,
       mean = mean,
       digits_mean = digits_mean,
@@ -106,10 +111,10 @@ implied_range <- function(
     )
   }
   first <- with_error_call(brimmer(
-    l = l,
-    u = u,
-    a = a,
-    b = b,
+    scale_min = l,
+    scale_max = u,
+    observed_min = a,
+    observed_max = b,
     n = n,
     mean = mean,
     digits_mean = digits_mean,

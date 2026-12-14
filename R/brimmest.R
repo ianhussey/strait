@@ -165,7 +165,7 @@ round_exact <- function(num, den, rounding, root = FALSE) {
 #' [roundwork::unround()] does, since software does not reliably round decimal
 #' ties to even.
 #'
-#' @param l,u Numeric scalars, the scale limits. Integer-valued (in mean-score
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, the scale limits. Integer-valued (in mean-score
 #'   units when `n_items > 1` and `scoring` is `"meanscored"`).
 #' @param n Integer scalar, sample size.
 #' @param mean,sd Numeric vectors of reported means and SDs, recycled against
@@ -199,21 +199,21 @@ round_exact <- function(num, den, rounding, root = FALSE) {
 #'   first, and [sd_region_data()] for the lattice itself.
 #' @examples
 #' # a report a real 1-5 scale sample can produce
-#' brimmest(l = 1, u = 5, n = 9, mean = 3.0, sd = 1.0, digits_mean = 1,
+#' brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 3.0, sd = 1.0, digits_mean = 1,
 #'          digits_sd = 1)
 #'
 #' # inside the SD bounds and passing GRIM and GRIMMER, yet no integer
 #' # sample produces it: the residual blind spot of the closed-form screen
-#' brimmest(l = 1, u = 5, n = 9, mean = 1.3, sd = 0.9, digits_mean = 1,
+#' brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 1.3, sd = 0.9, digits_mean = 1,
 #'          digits_sd = 1)
 #'
 #' # one lattice certifies many reports at once
-#' brimmest(l = 1, u = 5, n = 9, digits_mean = 1, digits_sd = 1,
+#' brimmest(scale_min = 1, scale_max = 5, n = 9, digits_mean = 1, digits_sd = 1,
 #'          mean = c(3.0, 1.3, 2.5), sd = c(1.0, 0.9, 1.2))
 #' @export
 brimmest <- function(
-  l,
-  u,
+  scale_min,
+  scale_max,
   n,
   mean,
   sd,
@@ -226,6 +226,9 @@ brimmest <- function(
   search_budget = 2e5,
   engine = c("analytic", "search", "both")
 ) {
+  check_renamed_args(c("l", "u"))
+  l <- scale_min
+  u <- scale_max
   scoring <- rlang::arg_match(scoring)
   engine <- rlang::arg_match(engine)
   rounding <- rounding |>
@@ -238,8 +241,8 @@ brimmest <- function(
   }
   check_scalar(digits_mean, "digits_mean", whole = TRUE, min = 0)
   check_scalar(digits_sd, "digits_sd", whole = TRUE, min = 0)
-  check_scalar(l, "l")
-  check_scalar(u, "u")
+  check_scalar(l, "scale_min")
+  check_scalar(u, "scale_max")
   check_scalar(n, "n", whole = TRUE, min = 2)
   check_scalar(n_items, "n_items", whole = TRUE, min = 1)
 
@@ -253,7 +256,7 @@ brimmest <- function(
       u <= l
   ) {
     cli::cli_abort(
-      "{.arg l} and {.arg u} must lie on the response grid (whole numbers, or multiples of 1/{.arg n_items} for mean-scored data), with {.code u > l}"
+      "{.arg scale_min} and {.arg scale_max} must lie on the response grid (whole numbers, or multiples of 1/{.arg n_items} for mean-scored data), with {.code scale_max > scale_min}"
     )
   }
 
@@ -463,7 +466,8 @@ brimmest <- function(
 #' Repeated `(mean, sd)` pairs within a design are computed once and reused.
 #' Row order is preserved.
 #'
-#' Recognised per row (column or constant): `l`, `u`, `n`, `mean`, `sd`,
+#' Recognised per row (column or constant): `scale_min`, `scale_max`, `n`,
+#' `mean`, `sd`,
 #' `digits_mean`, `digits_sd`, `scoring`, `n_items`.
 #'
 #' `rounding`, `max_cells`, `search_budget` and `engine` may be given only as
@@ -490,14 +494,14 @@ brimmest <- function(
 #' # one design, one lattice. Rows 2 and 3 are both impossible, for different
 #' # reasons: row 3 already fails GRIM and GRIMMER, while row 2 clears every
 #' # closed-form screen and is caught only here.
-#' brimmest_map(reports, l = 1, u = 5, n = 9, digits_mean = 1,
+#' brimmest_map(reports, scale_min = 1, scale_max = 5, n = 9, digits_mean = 1,
 #'                   digits_sd = 1)
 #'
 #' # designs may vary per row; rows sharing one are certified together
 #' mixed <- data.frame(mean = c(3.0, 1.3, 4.0),
 #'                     sd   = c(1.0, 0.9, 1.5),
 #'                     n    = c(9, 9, 12))
-#' brimmest_map(mixed, l = 1, u = 5, digits_mean = 1, digits_sd = 1,
+#' brimmest_map(mixed, scale_min = 1, scale_max = 5, digits_mean = 1, digits_sd = 1,
 #'                   include_inputs = FALSE)
 #' @export
 brimmest_map <- function(data, ..., include_inputs = TRUE) {
@@ -505,8 +509,8 @@ brimmest_map <- function(data, ..., include_inputs = TRUE) {
     cli::cli_abort("{.arg data} must be a data frame")
   }
   row_args <- c(
-    "l",
-    "u",
+    "scale_min",
+    "scale_max",
     "n",
     "mean",
     "sd",
@@ -517,6 +521,7 @@ brimmest_map <- function(data, ..., include_inputs = TRUE) {
   )
   call_args <- c("rounding", "max_cells", "search_budget", "engine")
   constants <- list(...)
+  check_renamed_columns(data, constants, c("l", "u"))
   unknown <- setdiff(names(constants), c(row_args, call_args))
   if (length(unknown)) {
     cli::cli_abort("unknown constant argument{?s}: {.arg {unknown}}")
@@ -551,7 +556,7 @@ brimmest_map <- function(data, ..., include_inputs = TRUE) {
     rlang::set_names() |>
     purrr::map(resolve)
   present <- names(purrr::discard(cols, is.null))
-  for (name in c("l", "u", "n", "mean", "sd", "digits_mean", "digits_sd")) {
+  for (name in c("scale_min", "scale_max", "n", "mean", "sd", "digits_mean", "digits_sd")) {
     if (!(name %in% present)) {
       cli::cli_abort(
         "{.arg {name}} is required (as a column of data or a constant)"

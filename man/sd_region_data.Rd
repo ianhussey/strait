@@ -5,8 +5,8 @@
 \title{Feasible-region data for one constraint set}
 \usage{
 sd_region_data(
-  l,
-  u,
+  scale_min,
+  scale_max,
   n,
   rule = c("quasi", "range", "range_n", "mean", "muilwijk", "mean_naive_floor",
     "mestdagh", "pesant_regin", "alpha", "integer", "integer_alpha", "attainable",
@@ -21,7 +21,7 @@ sd_region_data(
 )
 }
 \arguments{
-\item{l, u}{Numeric scalars, the scale limits (mean-score units when
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars, the scale limits (mean-score units when
 \code{n_items > 1} and \code{scoring} is left at its default).}
 
 \item{n}{Integer scalar, sample size.}
@@ -129,12 +129,12 @@ testing membership means rounding the candidate first: an exact sample SD of
 }
 \examples{
 # a band rule returns (mean, min_sd, max_sd) across the scale
-band <- sd_region_data(l = 1, u = 5, n = 7, rule = "quasi")
+band <- sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "quasi")
 head(band)
 attr(band, "type")
 
 # a lattice rule returns the attainable (mean, sd) tuples themselves
-pts <- sd_region_data(l = 1, u = 5, n = 7, rule = "attainable")
+pts <- sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "attainable")
 head(pts)
 attr(pts, "type")
 }

@@ -51,8 +51,8 @@
 #' `rounding = NULL` to treat the inputs as exact instead (digits then
 #' unused).
 #'
-#' @param l,u Numeric scalars or NULL, logical limits.
-#' @param a,b Numeric scalars or NULL, observed (attained) extremes.
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, logical limits.
+#' @param observed_min,observed_max (\eqn{a}, \eqn{b} in the article) Numeric scalars or NULL, observed (attained) extremes.
 #' @param n Integer scalar, sample size.
 #' @param mean Numeric scalar or NULL, the reported mean.
 #' @param digits_mean Integer scalar or NULL, its reported decimal places
@@ -84,22 +84,22 @@
 #' @examples
 #' # a perfectly ordinary report on a 1-7 scale
 #' # (witnessed by c(rep(1, 20), rep(7, 9), 6): mean 2.9667, sd 2.8343)
-#' brimmer(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+#' brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
 #'         sd = 2.83, digits_sd = 2, granularity = "integer")
 #'
 #' # SD below the quasi-integer floor: inconsistent via the bounds test
-#' brimmer(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+#' brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
 #'         sd = 0.10, digits_sd = 2, granularity = "quasiinteger")
 #'
 #' # GRIM-impossible mean: inconsistent via feasibility (and grim)
-#' brimmer(l = 1, u = 7, n = 30, mean = 3.51, digits_mean = 2,
+#' brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2,
 #'         sd = 1.00, digits_sd = 2, granularity = "integer")
 #' @export
 brimmer <- function(
-  l = NULL,
-  u = NULL,
-  a = NULL,
-  b = NULL,
+  scale_min = NULL,
+  scale_max = NULL,
+  observed_min = NULL,
+  observed_max = NULL,
   n = NULL,
   mean = NULL,
   digits_mean = NULL,
@@ -111,6 +111,11 @@ brimmer <- function(
   n_items = 1,
   alpha = NULL
 ) {
+  check_renamed_args(c("l", "u", "a", "b"))
+  l <- scale_min
+  u <- scale_max
+  a <- observed_min
+  b <- observed_max
   if (is.null(sd) && is.null(mean)) {
     cli::cli_abort(
       "{.fn brimmer} needs a reported sd, a reported mean, or both"
@@ -123,10 +128,10 @@ brimmer <- function(
   # scrutiny's NA rule: a missing input gives a missing verdict, rather than a
   # pass (an NA SD used to pass every SD-side test) or an opaque error
   supplied <- list(
-    l = l,
-    u = u,
-    a = a,
-    b = b,
+    scale_min = l,
+    scale_max = u,
+    observed_min = a,
+    observed_max = b,
     n = n,
     mean = mean,
     digits_mean = digits_mean,
@@ -146,10 +151,10 @@ brimmer <- function(
   # a mean-free check is legitimate (e.g. sd vs the parity ceiling), but
   # rounding then applies to the sd only
   bounds <- with_error_call(sd_bounds(
-    l = l,
-    u = u,
-    a = a,
-    b = b,
+    scale_min = l,
+    scale_max = u,
+    observed_min = a,
+    observed_max = b,
     n = n,
     mean = mean,
     digits_mean = digits_mean,
@@ -197,10 +202,10 @@ brimmer <- function(
       (!is.null(l) || !is.null(u) || !is.null(a) || !is.null(b))
   ) {
     band <- feasible_mean_band(
-      lower = eff_lower,
-      upper = eff_upper,
-      lower_attained = !is.null(a),
-      upper_attained = !is.null(b),
+      scale_min = eff_lower,
+      scale_max = eff_upper,
+      min_attained = !is.null(a),
+      max_attained = !is.null(b),
       n = n
     )
     interval <- if (is.null(rounding)) {
@@ -320,20 +325,20 @@ brimmer_na <- function(note) {
 #'   certificate.
 #' @examples
 #' # an ordinary mean on a 1-7 scale
-#' brim(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2)
+#' brim(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2)
 #'
 #' # a mean above the scale maximum cannot be attained
-#' brim(l = 1, u = 7, n = 30, mean = 7.5, digits_mean = 1)
+#' brim(scale_min = 1, scale_max = 7, n = 30, mean = 7.5, digits_mean = 1)
 #'
 #' # attained extremes narrow the band, and can exclude a mean the bare
 #' # scale limits would allow
-#' brim(a = 1, b = 7, n = 30, mean = 1.10, digits_mean = 2)
+#' brim(observed_min = 1, observed_max = 7, n = 30, mean = 1.10, digits_mean = 2)
 #' @export
 brim <- function(
-  l = NULL,
-  u = NULL,
-  a = NULL,
-  b = NULL,
+  scale_min = NULL,
+  scale_max = NULL,
+  observed_min = NULL,
+  observed_max = NULL,
   n = NULL,
   mean = NULL,
   digits_mean = NULL,
@@ -342,6 +347,11 @@ brim <- function(
   scoring = c("singleitem", "sumscored", "meanscored"),
   n_items = 1
 ) {
+  check_renamed_args(c("l", "u", "a", "b"))
+  l <- scale_min
+  u <- scale_max
+  a <- observed_min
+  b <- observed_max
   if (is.null(mean)) {
     cli::cli_abort("{.fn brim} checks a reported mean: mean is required")
   }
@@ -349,10 +359,10 @@ brim <- function(
   # would propagate through the bounds arithmetic instead of switching the
   # SD-side tests off
   checked <- with_error_call(brimmer(
-    l = l,
-    u = u,
-    a = a,
-    b = b,
+    scale_min = l,
+    scale_max = u,
+    observed_min = a,
+    observed_max = b,
     n = n,
     mean = mean,
     digits_mean = digits_mean,
@@ -366,10 +376,10 @@ brim <- function(
   # same resolution of sides and attainment that sd_bounds() applies, so the
   # reported band is the one feasibility was actually tested against
   band <- feasible_mean_band(
-    lower = if (!is.null(a)) a else l,
-    upper = if (!is.null(b)) b else u,
-    lower_attained = !is.null(a),
-    upper_attained = !is.null(b),
+    scale_min = if (!is.null(a)) a else l,
+    scale_max = if (!is.null(b)) b else u,
+    min_attained = !is.null(a),
+    max_attained = !is.null(b),
     n = n
   )
   tibble::new_tibble(
@@ -398,7 +408,8 @@ brim <- function(
 #' `...` is a constant broadcast to every row. Supplying one name both ways is
 #' an error.
 #'
-#' Recognised names (column or constant): `l`, `u`, `a`, `b`, `n`, `mean`,
+#' Recognised names (column or constant): `scale_min`, `scale_max`,
+#' `observed_min`, `observed_max`, `n`, `mean`,
 #' `digits_mean`, `sd`, `digits_sd`, `rounding`, `granularity`, `scoring`, `n_items`,
 #' `alpha`.
 #'
@@ -417,7 +428,7 @@ brim <- function(
 #'
 #' # the scale limits and reported precision are constant across rows;
 #' # row 2 reports an SD above the ceiling for a 1-7 scale at n = 30
-#' out <- brimmer_map(reports, l = 1, u = 7,
+#' out <- brimmer_map(reports, scale_min = 1, scale_max = 7,
 #'                                 digits_mean = 2, digits_sd = 2)
 #' out[, c("mean", "sd", "n", "consistent", "failed_tests")]
 #' @export
@@ -426,10 +437,10 @@ brimmer_map <- function(data, ..., include_inputs = TRUE) {
     cli::cli_abort("{.arg data} must be a data frame")
   }
   arg_names <- c(
-    "l",
-    "u",
-    "a",
-    "b",
+    "scale_min",
+    "scale_max",
+    "observed_min",
+    "observed_max",
     "n",
     "mean",
     "digits_mean",
@@ -442,6 +453,7 @@ brimmer_map <- function(data, ..., include_inputs = TRUE) {
     "alpha"
   )
   consts <- list(...)
+  check_renamed_columns(data, consts, c("l", "u", "a", "b"))
   unknown <- setdiff(names(consts), arg_names)
   if (length(unknown)) {
     cli::cli_abort("unknown constant argument(s): {.arg {unknown}}")
@@ -515,7 +527,7 @@ bind_inputs <- function(data, results) {
 #' floor, which exists only at GRIM means. Returns raw bounds and their
 #' parity-normalised counterparts for the POMP plot.
 #'
-#' @param l,u Numeric scalars, limits.
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, limits.
 #' @param n Integer scalar, sample size.
 #' @param granularity `"quasiinteger"` (default) gives a hole-free floor.
 #' @param scoring,n_items,alpha As in [sd_bounds()].
@@ -529,22 +541,27 @@ bind_inputs <- function(data, results) {
 #'   tell a sampling gap from a genuine gap in the band (as [band_polygon()]
 #'   and hence [sd_bounds_plot()] must) has to be told. See [sd_bounds_plot()].
 #' @examples
-#' curve <- sd_bounds_curve(l = 1, u = 7, n = 30, by = 0.1)
+#' curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.1)
 #' head(curve[, c("mean", "min_sd", "max_sd")])
 #'
 #' # the ceiling peaks near the scale midpoint
 #' curve[which.max(curve$max_sd), c("mean", "min_sd", "max_sd")]
 #' @export
 sd_bounds_curve <- function(
-  l,
-  u,
+  scale_min,
+  scale_max,
   n,
-  granularity = "quasiinteger",
-  scoring = "singleitem",
+  granularity = c("quasiinteger", "integer", "continuous"),
+  scoring = c("singleitem", "sumscored", "meanscored"),
   n_items = 1,
   alpha = NULL,
   by = NULL
 ) {
+  check_renamed_args(c("l", "u"))
+  granularity <- rlang::arg_match(granularity)
+  scoring <- rlang::arg_match(scoring)
+  l <- scale_min
+  u <- scale_max
   # errors from the per-mean sd_bounds() calls name this function
   call <- rlang::current_env()
   m <- if (scoring == "meanscored") n_items else 1L
@@ -566,8 +583,8 @@ sd_bounds_curve <- function(
   rows <- means |>
     purrr::map(\(mean_current) {
       with_error_call(sd_bounds(
-        l = l,
-        u = u,
+        scale_min = l,
+        scale_max = u,
         n = n,
         mean = mean_current,
         granularity = granularity,
@@ -603,7 +620,7 @@ sd_bounds_curve <- function(
 #' than only the passing tuples, so the plotting layer can render failures as
 #' well as the passing "umbrella".
 #'
-#' @param l,u Numeric scalars, limits.
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, limits.
 #' @param n Integer scalar, sample size.
 #' @param digits Integer, reported decimal places (grid step `10^-digits`).
 #' @param granularity Response granularity (default `"integer"`).
@@ -621,23 +638,28 @@ sd_bounds_curve <- function(
 #' @examples
 #' # the full grid of reportable (mean, sd) pairs for a small design
 #' # (a 3-point scale at 1 decimal place, to keep the example quick)
-#' grid <- umbrella_data(l = 1, u = 3, n = 12, digits = 1)
+#' grid <- umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits = 1)
 #' head(grid)
 #'
 #' # how many pairs survive every test
 #' table(grid$consistent)
 #' @export
 umbrella_data <- function(
-  l,
-  u,
+  scale_min,
+  scale_max,
   n,
   digits = 2,
-  granularity = "integer",
-  scoring = "singleitem",
+  granularity = c("integer", "quasiinteger", "continuous"),
+  scoring = c("singleitem", "sumscored", "meanscored"),
   n_items = 1,
   alpha = NULL,
   rounding = "up_or_down"
 ) {
+  check_renamed_args(c("l", "u"))
+  granularity <- rlang::arg_match(granularity)
+  scoring <- rlang::arg_match(scoring)
+  l <- scale_min
+  u <- scale_max
   # errors from the per-mean sd_bounds() calls name this function
   call <- rlang::current_env()
   check_rounding(rounding)
@@ -655,8 +677,8 @@ umbrella_data <- function(
     # rounding interval admits no integer sum is infeasible under strict granularity,
     # so none of its SDs need testing.
     bounds <- with_error_call(sd_bounds(
-      l = l,
-      u = u,
+      scale_min = l,
+      scale_max = u,
       n = n,
       mean = mean_current,
       digits_mean = digits,

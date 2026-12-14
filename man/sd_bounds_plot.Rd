@@ -52,13 +52,13 @@ unreachable. \code{shade = "inside"} fills the feasible band instead, which was
 the behaviour before this argument existed.
 }
 \examples{
-curve <- sd_bounds_curve(l = 1, u = 7, n = 30, by = 0.1)
+curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.1)
 sd_bounds_plot(curve, title = "Feasible SDs, 1-7 scale, n = 30")
 
 # overlay reported values, coloured by consistency (the second is
 # above the ceiling, so it plots as inconsistent)
 reports <- data.frame(mean = c(2.97, 3.51), sd = c(2.83, 3.50))
-checked <- brimmer_map(reports, l = 1, u = 7, n = 30,
+checked <- brimmer_map(reports, scale_min = 1, scale_max = 7, n = 30,
                             digits_mean = 2, digits_sd = 2)
 sd_bounds_plot(curve, reports = checked)
 

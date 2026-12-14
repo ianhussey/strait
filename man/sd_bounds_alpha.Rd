@@ -4,10 +4,10 @@
 \alias{sd_bounds_alpha}
 \title{SD bounds for a k-item composite with reported Cronbach's alpha}
 \usage{
-sd_bounds_alpha(l, u, n, mean, granularity, alpha, k_items)
+sd_bounds_alpha(scale_min, scale_max, n, mean, granularity, alpha, n_items)
 }
 \arguments{
-\item{l, u}{Numeric scalars, limits of the SUM score (composite units).}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars, limits of the SUM score (composite units).}
 
 \item{n}{Integer scalar, sample size.}
 
@@ -17,7 +17,7 @@ sd_bounds_alpha(l, u, n, mean, granularity, alpha, k_items)
 
 \item{alpha}{Numeric scalar, reported Cronbach's alpha, \code{alpha < 1}.}
 
-\item{k_items}{Integer scalar, number of items, \code{k_items >= 1}.}
+\item{n_items}{Integer scalar, number of items (\eqn{k} in the article), \code{n_items >= 1}.}
 }
 \value{
 List with \code{min_sd}, \code{max_sd}, \code{feasible}, \code{min_rule}, \code{note}.
@@ -37,10 +37,10 @@ constraint set); this is reported rather than clipped.
 }
 \examples{
 # a 3-item 1-5 battery, so the sum score runs 3-15
-sd_bounds_alpha(l = 3, u = 15, n = 50, mean = 9.4, granularity = "continuous",
-                alpha = 0.8, k_items = 3)
+sd_bounds_alpha(scale_min = 3, scale_max = 15, n = 50, mean = 9.4, granularity = "continuous",
+                alpha = 0.8, n_items = 3)
 
 # integer items lift the floor off zero and tighten the ceiling
-sd_bounds_alpha(l = 3, u = 15, n = 50, mean = 9.4, granularity = "integer",
-                alpha = 0.8, k_items = 3)
+sd_bounds_alpha(scale_min = 3, scale_max = 15, n = 50, mean = 9.4, granularity = "integer",
+                alpha = 0.8, n_items = 3)
 }
