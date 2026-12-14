@@ -19,15 +19,15 @@ brim(
 )
 }
 \arguments{
-\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, logical limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric or NULL, logical limits.}
 
-\item{observed_min, observed_max}{(\eqn{a}, \eqn{b} in the article) Numeric scalars or NULL, observed (attained) extremes.}
+\item{observed_min, observed_max}{(\eqn{a}, \eqn{b} in the article) Numeric or NULL, observed (attained) extremes.}
 
-\item{n}{Integer scalar or NULL, sample size (\code{n >= 2} when given).}
+\item{n}{Whole number or NULL, sample size (\code{n >= 2} when given).}
 
-\item{mean}{Numeric scalar or NULL, the reported mean.}
+\item{mean}{Numeric or NULL, the reported mean.}
 
-\item{digits_mean}{Integer scalar or NULL, its reported decimal places
+\item{digits_mean}{Whole number or NULL, its reported decimal places
 (required when \code{mean} and \code{rounding} are both given).}
 
 \item{rounding}{Rounding method for unrounding the reported values, named
@@ -42,7 +42,8 @@ as in scrutiny (default \code{"up_or_down"}); NULL treats inputs as exact. See
 1 for \code{scoring = "singleitem"}.}
 }
 \value{
-A one-row tibble of class \code{strait_check}: \code{check} (\code{"brim"}),
+A tibble of class \code{strait_check}, one row per report (vectors
+work as in \code{\link[=brimmer]{brimmer()}}): \code{check} (\code{"brim"}),
 \code{consistent} (logical) and \code{failed_tests} (as in \code{\link[=brimmer]{brimmer()}}),
 \code{in_scale_range}, \code{grim}, the feasible mean band \code{min_mean} and
 \code{max_mean}, \code{pomp_mean}, and \code{note}.

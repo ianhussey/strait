@@ -16,9 +16,9 @@ sd_bounds_curve(
 )
 }
 \arguments{
-\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, logical limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric or NULL, logical limits.}
 
-\item{n}{Integer scalar or NULL, sample size (\code{n >= 2} when given).}
+\item{n}{Whole number or NULL, sample size (\code{n >= 2} when given).}
 
 \item{granularity}{\code{"quasiinteger"} (default) gives a hole-free floor.}
 
@@ -27,7 +27,7 @@ sd_bounds_curve(
 \item{n_items}{Positive whole number of response items (default 1). Must be
 1 for \code{scoring = "singleitem"}.}
 
-\item{alpha}{Numeric scalar or NULL, reported Cronbach's alpha (requires
+\item{alpha}{Numeric or NULL, reported Cronbach's alpha (requires
 \code{scoring = "sumscored"} or \code{"meanscored"}).}
 
 \item{by}{Numeric or NULL; mean-grid spacing (default ~ \code{(u - l) / 1000}).}

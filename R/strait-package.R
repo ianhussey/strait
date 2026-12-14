@@ -51,7 +51,7 @@
 #' (`digits_x`, `items_averaged`) because they are expected to move to
 #' scrutiny.
 #'
-#' @seealso The package README and vignette (\code{vignette("strait")}) for a
-#'   worked example and the method background.
-#' @keywords internal
+#' @seealso `vignette("strait")` for a short tour, and the articles at
+#'   <https://ianhussey.github.io/strait/> for choosing a check, checking
+#'   tables, how the bounds are built and the experimental tools.
 "_PACKAGE"

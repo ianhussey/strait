@@ -65,8 +65,14 @@ lattice_cells <- function(l, u, n, mg) {
 # the common case when screening a table of reports.
 lattice_cache <- new.env(parent = emptyenv())
 
+lattice_key <- function(l, u, n, mg) paste(l, u, n, mg, sep = "\r")
+
+lattice_is_cached <- function(l, u, n, mg) {
+  exists(lattice_key(l, u, n, mg), envir = lattice_cache, inherits = FALSE)
+}
+
 lattice_cached <- function(l, u, n, mg, max_cells = MAX_LATTICE_CELLS) {
-  key <- paste(l, u, n, mg, sep = "\r")
+  key <- lattice_key(l, u, n, mg)
   cached <- get0(key, envir = lattice_cache, inherits = FALSE)
   if (!is.null(cached)) {
     return(cached)

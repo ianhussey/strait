@@ -3,7 +3,38 @@ url: https://ianhussey.github.io/strait/
 template:
   bootstrap: 5
 
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+
+articles:
+  - title: Checking reports
+    navbar: Checking reports
+    contents:
+      - articles/which-check
+      - articles/checking-tables
+      - articles/exact-certification
+      - articles/implied-range
+  - title: Method
+    navbar: Method
+    contents:
+      - articles/bounds-explained
+      - articles/plotting
+      - articles/validation
+  - title: Experimental
+    navbar: Experimental
+    desc: Interfaces that may change.
+    contents:
+      - articles/multi-item-scales
+      - articles/sd-plausibility
+      - articles/grim-aggregation
+
 reference:
+  - title: Package overview and conventions
+    contents:
+      - strait-package
+
   - title: Report checking
     desc: >
       The three nested tests, cheapest first. `brim()` and `brimmer()` are
@@ -14,6 +45,10 @@ reference:
       - brimmest
       - brimmer_batch
       - brimmest_batch
+
+  - title: What the data must contain
+    desc: Turn a consistent report into limits on its data.
+    contents:
       - implied_range
 
   - title: Bounds

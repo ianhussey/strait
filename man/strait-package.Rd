@@ -60,8 +60,9 @@ scrutiny.
 }
 
 \seealso{
-The package README and vignette (\code{vignette("strait")}) for a
-worked example and the method background.
+\code{vignette("strait")} for a short tour, and the articles at
+\url{https://ianhussey.github.io/strait/} for choosing a check, checking
+tables, how the bounds are built and the experimental tools.
 }
 \author{
 \strong{Maintainer}: Ian Hussey \email{ian.hussey@unibe.ch} (\href{https://orcid.org/0000-0001-8906-7559}{ORCID}) [copyright holder]
@@ -73,4 +74,3 @@ Other contributors:
 }
 
 }
-\keyword{internal}

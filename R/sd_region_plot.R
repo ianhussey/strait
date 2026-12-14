@@ -375,6 +375,18 @@ sd_region_data <- function(
     scoring,
     c("singleitem", "sumscored", "meanscored")
   )
+  # validate the design before building any grid, as sd_bounds() would
+  check_grid_args(
+    l,
+    u,
+    n,
+    scoring = scoring,
+    n_items = k,
+    alpha = if (grepl("alpha", rule)) alpha
+  )
+  check_scalar(digits, "digits", whole = TRUE, min = 0)
+  check_scalar(round_digits, "round_digits", whole = TRUE, min = 0)
+  check_scalar(by, "by", min = .Machine$double.eps)
   geometry <- scoring_geometry(scoring, k, l, u)
 
   # lattice rules: only GRIM/GRIMMER-attainable reported tuples exist, so the
@@ -518,7 +530,7 @@ sd_region_data <- function(
 #' attainable `(mean, sd)` tuples. A second band can be drawn as a dashed
 #' reference, such as the sharp `"quasi"` band that the other rules are judged
 #' against. Together these reproduce the panels of the nested-constraints
-#' figure in the STRAIT article.
+#' figure in the accompanying article (in preparation).
 #'
 #' @param data Output of [sd_region_data()]: a band, with `mean`, `min_sd`, and
 #'   `max_sd`, or a lattice, with `mean` and `sd`, filtered by `consistent`

@@ -200,6 +200,187 @@ check_scalar <- function(
   invisible()
 }
 
+# Internal: validate the design and report arguments shared by sd_bounds()
+# and the builders that call it once per grid point (umbrella_data(),
+# sd_bounds_curve(), sd_region_data()), so that a bad design fails before
+# any grid is built, with the same message wherever it is given. Arguments
+# use the article's short names; messages use the exported ones.
+check_bounds_args <- function(
+  l = NULL,
+  u = NULL,
+  a = NULL,
+  b = NULL,
+  n = NULL,
+  mean = NULL,
+  digits_mean = NULL,
+  sd = NULL,
+  digits_sd = NULL,
+  rounding = NULL,
+  granularity = "continuous",
+  scoring = "singleitem",
+  n_items = 1,
+  alpha = NULL,
+  call = rlang::caller_env()
+) {
+  if (is.character(mean) || is.character(sd)) {
+    cli::cli_abort(
+      paste(
+        "{.arg mean} and {.arg sd} must be numeric, with their decimal places in",
+        "{.arg digits_mean} and {.arg digits_sd}, as in scrutiny; count them from",
+        "strings with {.fn scrutiny::decimal_places}"
+      ),
+      call = call
+    )
+  }
+  check_scalar(l, "scale_min", call = call)
+  check_scalar(u, "scale_max", call = call)
+  check_scalar(a, "observed_min", call = call)
+  check_scalar(b, "observed_max", call = call)
+  check_scalar(n, "n", whole = TRUE, min = 2, call = call)
+  check_scalar(mean, "mean", call = call)
+  check_scalar(sd, "sd", min = 0, call = call)
+  check_scalar(digits_mean, "digits_mean", whole = TRUE, min = 0, call = call)
+  check_scalar(digits_sd, "digits_sd", whole = TRUE, min = 0, call = call)
+  if (!is.null(rounding)) {
+    check_rounding(rounding, call = call)
+  }
+  if (
+    is.null(n_items) ||
+      !is.numeric(n_items) ||
+      length(n_items) != 1 ||
+      is.na(n_items) ||
+      n_items < 1 ||
+      abs(n_items - round(n_items)) > TOLERANCE
+  ) {
+    cli::cli_abort("{.arg n_items} must be a positive whole number", call = call)
+  }
+  if (scoring == "singleitem") {
+    if (n_items != 1) {
+      cli::cli_abort(
+        "{.code scoring = 'singleitem'} requires {.code n_items = 1}",
+        call = call
+      )
+    }
+    if (!is.null(alpha)) {
+      cli::cli_abort(
+        paste(
+          "{.code scoring = 'singleitem'} cannot take {.arg alpha} (a single",
+          "item has no internal consistency); use {.code scoring = 'sumscored'}",
+          "or {.code 'meanscored'}"
+        ),
+        call = call
+      )
+    }
+  }
+  if (!is.null(mean) && is.null(n)) {
+    cli::cli_abort("mean-conditional bounds require {.arg n}", call = call)
+  }
+  if (!is.null(rounding) && is.null(mean)) {
+    cli::cli_abort("{.arg rounding} requires a {.arg mean}", call = call)
+  }
+  if (!is.null(rounding) && is.null(digits_mean)) {
+    cli::cli_abort(
+      "{.arg rounding} requires {.arg digits_mean} (decimal places of the reported mean)",
+      call = call
+    )
+  }
+  if (!is.null(sd) && !is.null(rounding) && is.null(digits_sd)) {
+    cli::cli_abort(
+      "a reported {.arg sd} with {.arg rounding} requires {.arg digits_sd}",
+      call = call
+    )
+  }
+  if (!is.null(l) && !is.null(u) && u <= l) {
+    cli::cli_abort("need {.arg scale_max} > {.arg scale_min}", call = call)
+  }
+  if (!is.null(a) && !is.null(b) && b < a) {
+    cli::cli_abort("need {.arg observed_max} >= {.arg observed_min}", call = call)
+  }
+  if (!is.null(a) && !is.null(l) && a < l) {
+    cli::cli_abort(
+      "{.arg observed_min} cannot lie below {.arg scale_min}",
+      call = call
+    )
+  }
+  if (!is.null(b) && !is.null(u) && b > u) {
+    cli::cli_abort(
+      "{.arg observed_max} cannot lie above {.arg scale_max}",
+      call = call
+    )
+  }
+  # granular limits must lie on the response grid: the integers, or the
+  # 1/n_items lattice of a mean-scored composite (w = m * x maps it to them)
+  m <- if (scoring == "meanscored") n_items else 1
+  if (granularity %in% c("integer", "quasiinteger")) {
+    limits <- c(l, u, a, b) * m
+    if (length(limits) && any(abs(limits - round(limits)) > TOLERANCE)) {
+      cli::cli_abort(
+        paste(
+          "integer/quasiinteger constraints require limits on the response",
+          "grid (whole numbers, or multiples of 1/n_items for mean-scored",
+          "data)"
+        ),
+        call = call
+      )
+    }
+  }
+  if (!is.null(alpha)) {
+    check_scalar(alpha, "alpha", call = call)
+    if (alpha >= 1) {
+      cli::cli_abort("{.arg alpha} must be < 1", call = call)
+    }
+    if (n_items > 1) {
+      if (is.null(l) || is.null(u) || is.null(n) || is.null(mean)) {
+        cli::cli_abort(
+          "{.arg alpha} bounds require {.arg scale_min}, {.arg scale_max}, {.arg n}, and {.arg mean}",
+          call = call
+        )
+      }
+      if (!is.null(a) || !is.null(b)) {
+        cli::cli_abort(
+          "{.arg alpha} with attained extremes is not supported (open problem)",
+          call = call
+        )
+      }
+    }
+  }
+  invisible()
+}
+
+# Internal: check_bounds_args() for the grid builders, which take a design
+# (limits, n, scoring) but no single mean. `n` is required here; the lower
+# limit stands in for the grid's means, which only the alpha checks need.
+check_grid_args <- function(
+  l,
+  u,
+  n,
+  granularity = "continuous",
+  scoring = "singleitem",
+  n_items = 1,
+  alpha = NULL,
+  call = rlang::caller_env()
+) {
+  if (is.null(n)) {
+    cli::cli_abort("{.arg n} is required", call = call)
+  }
+  for (arg in list(list(l, "scale_min"), list(u, "scale_max"))) {
+    if (is.null(arg[[1]])) {
+      cli::cli_abort("{.arg {arg[[2]]}} is required", call = call)
+    }
+  }
+  check_bounds_args(
+    l = l,
+    u = u,
+    n = n,
+    mean = if (is.numeric(l) && length(l) == 1L) l,
+    granularity = granularity,
+    scoring = scoring,
+    n_items = n_items,
+    alpha = alpha,
+    call = call
+  )
+}
+
 # Internal: candidate exact means inside [m_lo, m_hi] for the envelope —
 # a dense grid plus every analytic breakpoint of the piecewise bounds
 # (multiples of 1/n, where both floors and Structure S can kink).
@@ -227,7 +408,8 @@ candidate_means <- function(m_lo, m_hi, n, grid_n = ENVELOPE_GRID_POINTS) {
 #'
 #' Computes the smallest and largest sample standard deviations consistent with
 #' whichever constraints are supplied, following the nested framework and the
-#' attained-extremes extensions of the STRAIT article. All constraints default
+#' attained-extremes extensions of the accompanying article (in preparation).
+#' All constraints default
 #' to NULL; supplying more of them can only narrow the bounds. With none
 #' supplied the only bound is `0 <= s < Inf`.
 #'
@@ -273,6 +455,13 @@ candidate_means <- function(m_lo, m_hi, n, grid_n = ENVELOPE_GRID_POINTS) {
 #'   for `"meanscored"`, in mean-score units. Not combinable with
 #'   `observed_min`/`observed_max` (open problem).
 #'
+#' **Vectors.** `scale_min`, `scale_max`, `observed_min`, `observed_max`,
+#' `n`, `mean`, `digits_mean`, `sd`, `digits_sd`, `rounding`, `n_items` and
+#' `alpha` may be vectors of length 1 or one common length; length-1 values
+#' are recycled, and each element is one report, giving one row each, so
+#' data-frame columns can be passed directly. `granularity` and `scoring`
+#' take one value.
+#'
 #' GRIM and GRIMMER come from the scrutiny package (`scrutiny::grim()`,
 #' `scrutiny::grimmer()`, version 1.0.0 or later, where both are exact):
 #' under `granularity = "integer"` with `rounding` set, the `grim` column
@@ -282,15 +471,15 @@ candidate_means <- function(m_lo, m_hi, n, grid_n = ENVELOPE_GRID_POINTS) {
 #' GRIM-consistent means; should scrutiny's GRIM result ever disagree with
 #' that enumeration, `note` says so.
 #'
-#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, logical limits.
-#' @param observed_min,observed_max (\eqn{a}, \eqn{b} in the article) Numeric scalars or NULL, observed (attained) extremes.
-#' @param n Integer scalar or NULL, sample size (`n >= 2` when given).
-#' @param mean Numeric scalar or NULL, the reported sample mean.
-#' @param digits_mean Integer scalar or NULL, decimal places of the reported
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric or NULL, logical limits.
+#' @param observed_min,observed_max (\eqn{a}, \eqn{b} in the article) Numeric or NULL, observed (attained) extremes.
+#' @param n Whole number or NULL, sample size (`n >= 2` when given).
+#' @param mean Numeric or NULL, the reported sample mean.
+#' @param digits_mean Whole number or NULL, decimal places of the reported
 #'   mean (required with `rounding`).
-#' @param sd Numeric scalar or NULL, the reported sample SD (verdict columns
+#' @param sd Numeric or NULL, the reported sample SD (verdict columns
 #'   only; never affects the bounds).
-#' @param digits_sd Integer scalar or NULL, decimal places of the reported SD
+#' @param digits_sd Whole number or NULL, decimal places of the reported SD
 #'   (required for GRIMMER and for interval-based `sd_in_bounds` when
 #'   `rounding` is set).
 #' @param rounding NULL (mean is exact) or a rounding method, named as in
@@ -301,10 +490,11 @@ candidate_means <- function(m_lo, m_hi, n, grid_n = ENVELOPE_GRID_POINTS) {
 #' @param scoring "singleitem" (default), "sumscored", or "meanscored".
 #' @param n_items Positive whole number of response items (default 1). Must be
 #'   1 for `scoring = "singleitem"`.
-#' @param alpha Numeric scalar or NULL, reported Cronbach's alpha (requires
+#' @param alpha Numeric or NULL, reported Cronbach's alpha (requires
 #'   `scoring = "sumscored"` or `"meanscored"`).
 #'
-#' @return A one-row tibble: `min_sd`, `max_sd` (Inf if unbounded),
+#' @return A tibble with one row per report (one row for scalar inputs):
+#'   `min_sd`, `max_sd` (Inf if unbounded),
 #'   `feasible` (FALSE when the constraint set admits no sample, with
 #'   `min_sd`/`max_sd` NA), `min_rule`, `max_rule` (which bound binds),
 #'   `grim`, `grimmer` (scrutiny's verdicts; NA when not applicable),
@@ -337,6 +527,10 @@ candidate_means <- function(m_lo, m_hi, n, grid_n = ENVELOPE_GRID_POINTS) {
 #' # the same composite reported as an item mean (l, u, mean in mean units)
 #' sd_bounds(scale_min = 1, scale_max = 5, n = 20, mean = 3, granularity = "integer",
 #'           scoring = "meanscored", n_items = 3, alpha = 0.8)
+#'
+#' # several reports at once: one row each
+#' sd_bounds(scale_min = 1, scale_max = 7, n = c(20, 30, 40),
+#'           mean = c(2.5, 3.1, 4.8))
 #' @export
 sd_bounds <- function(
   scale_min = NULL,
@@ -355,6 +549,31 @@ sd_bounds <- function(
   alpha = NULL
 ) {
   check_renamed_args(c("l", "u", "a", "b"))
+  # several reports: one call per element, one row each
+  vector_args <- list(
+    scale_min = scale_min,
+    scale_max = scale_max,
+    observed_min = observed_min,
+    observed_max = observed_max,
+    n = n,
+    mean = mean,
+    digits_mean = digits_mean,
+    sd = sd,
+    digits_sd = digits_sd,
+    rounding = rounding,
+    n_items = n_items,
+    alpha = alpha
+  )
+  if (is_vectorised(vector_args)) {
+    return(vectorise_over(
+      sd_bounds,
+      vector_args,
+      list(
+        granularity = match.arg(granularity),
+        scoring = match.arg(scoring)
+      )
+    ))
+  }
   l <- scale_min
   u <- scale_max
   a <- observed_min
@@ -383,80 +602,23 @@ sd_bounds <- function(
   # curve and grid builders, where arg_match() would double its cost
   granularity <- match.arg(granularity)
   scoring <- match.arg(scoring)
-  if (is.character(mean) || is.character(sd)) {
-    cli::cli_abort(paste(
-      "{.arg mean} and {.arg sd} must be numeric, with their decimal places in",
-      "{.arg digits_mean} and {.arg digits_sd}, as in scrutiny; count them from",
-      "strings with {.fn scrutiny::decimal_places}"
-    ))
-  }
-  check_scalar(l, "scale_min")
-  check_scalar(u, "scale_max")
-  check_scalar(a, "observed_min")
-  check_scalar(b, "observed_max")
-  check_scalar(n, "n", whole = TRUE, min = 2)
-  check_scalar(mean, "mean")
-  check_scalar(sd, "sd", min = 0)
-  check_scalar(digits_mean, "digits_mean", whole = TRUE, min = 0)
-  check_scalar(digits_sd, "digits_sd", whole = TRUE, min = 0)
-  if (!is.null(rounding)) {
-    check_rounding(rounding)
-  }
-  if (
-    is.null(n_items) ||
-      length(n_items) != 1 ||
-      n_items < 1 ||
-      abs(n_items - round(n_items)) > TOLERANCE
-  ) {
-    cli::cli_abort("{.arg n_items} must be a positive whole number")
-  }
+  check_bounds_args(
+    l = l,
+    u = u,
+    a = a,
+    b = b,
+    n = n,
+    mean = mean,
+    digits_mean = digits_mean,
+    sd = sd,
+    digits_sd = digits_sd,
+    rounding = rounding,
+    granularity = granularity,
+    scoring = scoring,
+    n_items = n_items,
+    alpha = alpha
+  )
   n_items <- as.integer(round(n_items))
-  if (scoring == "singleitem") {
-    if (n_items != 1L) {
-      cli::cli_abort(
-        "{.code scoring = 'singleitem'} requires {.code n_items = 1}"
-      )
-    }
-    if (!is.null(alpha)) {
-      cli::cli_abort(paste(
-        "{.code scoring = 'singleitem'} cannot take {.arg alpha} (a single",
-        "item has no internal consistency); use {.code scoring = 'sumscored'}",
-        "or {.code 'meanscored'}"
-      ))
-    }
-  }
-  if (!is.null(mean) && is.null(n)) {
-    cli::cli_abort("mean-conditional bounds require {.arg n}")
-  }
-  if (!is.null(rounding) && is.null(mean)) {
-    cli::cli_abort("{.arg rounding} requires a {.arg mean}")
-  }
-  if (!is.null(rounding) && is.null(digits_mean)) {
-    cli::cli_abort(
-      "{.arg rounding} requires {.arg digits_mean} (decimal places of the reported mean)"
-    )
-  }
-  if (!is.null(sd) && !is.null(rounding) && is.null(digits_sd)) {
-    cli::cli_abort(
-      "a reported {.arg sd} with {.arg rounding} requires {.arg digits_sd}"
-    )
-  }
-  if (!is.null(l) && !is.null(u) && u <= l) {
-    cli::cli_abort("need {.arg scale_max} > {.arg scale_min}")
-  }
-  if (!is.null(a) && !is.null(b) && b < a) {
-    cli::cli_abort("need {.arg observed_max} >= {.arg observed_min}")
-  }
-  if (!is.null(a) && !is.null(l) && a < l) {
-    cli::cli_abort(
-      "{.arg observed_min} cannot lie below {.arg scale_min}"
-    )
-  }
-  if (!is.null(b) && !is.null(u) && b > u) {
-    cli::cli_abort(
-      "{.arg observed_max} cannot lie above {.arg scale_max}"
-    )
-  }
 
   # -- granularity multiplier (m) and alpha item count (k) ---------------------
   # m rescales the reported (mean-score) scale to the integer sum scale on which
@@ -468,34 +630,9 @@ sd_bounds <- function(
   # divisor and the composite item count (a mean-scored composite with alpha).
   m <- if (scoring == "meanscored") n_items else 1L
   k <- n_items
-  # granular limits must lie on the response grid: the integers, or the
-  # 1/n_items lattice of a mean-scored composite (w = m * x maps it to them)
-  if (granularity %in% c("integer", "quasiinteger")) {
-    limits <- c(l, u, a, b) * m
-    if (length(limits) && any(abs(limits - round(limits)) > TOLERANCE)) {
-      cli::cli_abort(paste(
-        "integer/quasiinteger constraints require limits on the response",
-        "grid (whole numbers, or multiples of 1/n_items for mean-scored",
-        "data)"
-      ))
-    }
-  }
-  if (!is.null(alpha)) {
-    if (alpha >= 1) {
-      cli::cli_abort("{.arg alpha} must be < 1")
-    }
-    if (k == 1L) {
-      # alpha is inert at k = 1
-      alpha <- NULL
-    } else if (is.null(l) || is.null(u) || is.null(n) || is.null(mean)) {
-      cli::cli_abort(
-        "{.arg alpha} bounds require {.arg scale_min}, {.arg scale_max}, {.arg n}, and {.arg mean}"
-      )
-    } else if (!is.null(a) || !is.null(b)) {
-      cli::cli_abort(
-        "{.arg alpha} with attained extremes is not supported (open problem)"
-      )
-    }
+  if (!is.null(alpha) && k == 1L) {
+    # alpha is inert at k = 1
+    alpha <- NULL
   }
 
   # -- resolve sides: attained supersedes wall ---------------------------------

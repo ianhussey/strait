@@ -4,6 +4,7 @@
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/ianhussey/strait/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ianhussey/strait/actions/workflows/R-CMD-check.yaml)
+[![Test coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ianhussey/strait/badges/coverage.json)](https://github.com/ianhussey/strait/actions/workflows/test-coverage.yaml)
 
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 
@@ -91,7 +92,7 @@ This is the same certificate the CLOSURE algorithm provides (`unsum::closure_gen
 
 For a *single* report, enumerating every attainable pair to answer one membership question is the wrong shape of work — and past a certain scale width it is impossible, since the state table outgrows its own guard. A report pins the sample sum to a few integers and the sum of squares to a narrow window, so `brimmest()` answers it directly instead: a closed-form sandwich between the clustered and Structure-S configurations, plus the parity condition every sample obeys, disposes of most reports as arithmetic; what survives goes to a constructive search over the sample itself, which returns a witness when it completes and a proof of impossibility when it exhausts. A 0–63 inventory at *n* = 50 certifies in **0.006 s**, where the lattice route refuses to run at all and the earlier corridor sweep took 82 s.
 
-The trade is that no witness datasets are produced. Use CLOSURE when you need the actual candidate samples; use `brimmest()` when the verdict is the deliverable. See `validation/validate_brimmer_against_brimmest.qmd` in the repository.
+The trade is that no witness datasets are produced. Use CLOSURE when you need the actual candidate samples; use `brimmest()` when the verdict is the deliverable. See the [Validation](https://ianhussey.github.io/strait/articles/validation.html) article.
 
 ## Installation
 
@@ -101,10 +102,6 @@ remotes::install_github("ianhussey/strait")
 ```
 
 ## Usage
-
-See also `vignette("strait")` in the R package for the bounds and the
-consistency verdict, and `validation/validate_brimmer_against_brimmest.qmd` in
-the repository for exact certification and how it compares with CLOSURE.
 
 ```r
 library(strait)
@@ -153,29 +150,27 @@ umbrella_data(scale_min = 1, scale_max = 7, n = 14, digits = 2) |>
   umbrella_plot()
 ```
 
-## API
+## Documentation
 
-| function | purpose |
-|---|---|
-| `sd_bounds(scale_min, scale_max, observed_min, observed_max, n, mean, granularity, scoring, n_items, alpha, ...)` | the smallest and largest sample SD consistent with the constraints supplied, in closed form |
-| `brim(scale_min, scale_max, observed_min, observed_max, n, mean, digits_mean, granularity, ...)` | the mean-side test: is the reported mean attainable within the scale limits (and, under `granularity = "integer"`, GRIM)? |
-| `brimmer(...)` | the SD-side test, nested on `brim()`: turn the bounds into a consistent/inconsistent verdict with POMP transforms; defers GRIM/GRIMMER to `scrutiny` |
-| `brimmer_batch(data, ...)` | apply `brimmer()` to each row of a data frame |
-| `brimmest(scale_min, scale_max, n, mean, sd, digits_mean, digits_sd, ...)` | exact possible / impossible certificate for reported tuples, by analytic enumeration of the attainable lattice (no dataset reconstruction) |
-| `brimmest_batch(data, ...)` | the same certificate across a data frame, grouping rows by design so one lattice serves them all |
-| `sd_bounds_curve(scale_min, scale_max, n, ...)` | trace the floor and ceiling of the SD across the mean (hole-free under `"quasiinteger"`) |
-| `umbrella_data(scale_min, scale_max, n, ...)` | build the grid of reported (mean, SD) pairs with their consistency verdicts |
-| `sd_bounds_plot(data, ...)` | plot the SD-bounds envelope on the native scale, with reported values |
-| `sd_bounds_pomp_plot(data, ...)` | plot on a POMP scale (`reference = "parity"` or `"sharp"`) so designs can be pooled |
-| `umbrella_plot(data, ...)` | plot the feasible (mean, SD) umbrella: its reportable values, or, given a band, the continuous region they are drawn from |
+The website, <https://ianhussey.github.io/strait/>, has the full
+[function reference](https://ianhussey.github.io/strait/reference/) and these
+articles:
 
-The single-purpose bound primitives (e.g. `sd_max_structure_s()`, `sd_min_quasi_integer()`) are also exported.
+- [Get started](https://ianhussey.github.io/strait/articles/strait.html): a five-minute tour.
+- [Which check do I need?](https://ianhussey.github.io/strait/articles/which-check.html)
+- [Checking a table of reported statistics](https://ianhussey.github.io/strait/articles/checking-tables.html)
+- [Exact certification](https://ianhussey.github.io/strait/articles/exact-certification.html) with `brimmest()`
+- [What the data must contain](https://ianhussey.github.io/strait/articles/implied-range.html)
+- [The bounds, explained](https://ianhussey.github.io/strait/articles/bounds-explained.html)
+- [Plotting the feasible region](https://ianhussey.github.io/strait/articles/plotting.html)
+- [Validation](https://ianhussey.github.io/strait/articles/validation.html)
+- Experimental: [multi-item scales and alpha](https://ianhussey.github.io/strait/articles/multi-item-scales.html), [SD plausibility](https://ianhussey.github.io/strait/articles/sd-plausibility.html) and [pooling GRIM tests](https://ianhussey.github.io/strait/articles/grim-aggregation.html).
 
 Scale limits are `scale_min` and `scale_max`, and attained extremes `observed_min` and `observed_max`; the documentation keeps the article's notation `l`, `u`, `a` and `b`. Other arguments and rounding methods follow scrutiny: reported values are numbers with their decimal places in `digits_mean` and `digits_sd` (count them from strings with `scrutiny::decimal_places()`), `rounding` takes scrutiny's names (`"up_or_down"` by default, `"up"`, `"even"`, `"trunc"`, ...), results are tibbles, and a missing input gives a missing verdict.
 
 ## Limitations
 
-- **A small residual blind spot at the umbrella's edge.** A handful of reported (mean, SD) tuples pass GRIM, GRIMMER *and* the SD bounds yet still have no integer-data solution. These are rare and predictably located, hugging the mean-conditional ceiling at the very top of the umbrella. The closed-form screen is *necessary but not sufficient*: it never rejects a report real integer data can produce, but it does admit these. `brimmest()` settles them exactly — see [Exact certification](#exact-certification) above. See also the validation documents in `validation/` in the repository.
+- **A small residual blind spot at the umbrella's edge.** A handful of reported (mean, SD) tuples pass GRIM, GRIMMER *and* the SD bounds yet still have no integer-data solution. These are rare and predictably located, hugging the mean-conditional ceiling at the very top of the umbrella. The closed-form screen is *necessary but not sufficient*: it never rejects a report real integer data can produce, but it does admit these. `brimmest()` settles them exactly — see [Exact certification](#exact-certification) above. See also the [Validation](https://ianhussey.github.io/strait/articles/validation.html) article.
 
 ## Suggested citation
 

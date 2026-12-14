@@ -21,20 +21,20 @@ implied_range(
 )
 }
 \arguments{
-\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, logical limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric or NULL, logical limits.}
 
-\item{observed_min, observed_max}{(\eqn{a}, \eqn{b} in the article) Numeric scalars or NULL, observed (attained) extremes.}
+\item{observed_min, observed_max}{(\eqn{a}, \eqn{b} in the article) Numeric or NULL, observed (attained) extremes.}
 
-\item{n}{Integer scalar or NULL, sample size (\code{n >= 2} when given).}
+\item{n}{Whole number or NULL, sample size (\code{n >= 2} when given).}
 
-\item{mean}{Numeric scalar or NULL, the reported mean.}
+\item{mean}{Numeric or NULL, the reported mean.}
 
-\item{digits_mean}{Integer scalar or NULL, its reported decimal places
+\item{digits_mean}{Whole number or NULL, its reported decimal places
 (required when \code{mean} and \code{rounding} are both given).}
 
 \item{sd}{Numeric scalar, the reported SD (required).}
 
-\item{digits_sd}{Integer scalar or NULL, its reported decimal places
+\item{digits_sd}{Whole number or NULL, its reported decimal places
 (required when \code{rounding} is given).}
 
 \item{rounding}{Rounding method for unrounding the reported values, named

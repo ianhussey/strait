@@ -49,25 +49,30 @@
 #' a missing value among the inputs gives a missing result: `consistent` and
 #' `failed_tests` are `NA`, and `note` names the missing input.
 #'
+#' **Vectors.** As in [sd_bounds()], the numeric arguments and `rounding`
+#' may be vectors of length 1 or one common length, one report per element,
+#' giving one row each. [brimmer_batch()] does the same from a data frame's
+#' columns and can return the inputs beside the results.
+#'
 #' Unlike [sd_bounds()], `rounding` here defaults to `"up_or_down"` — a
 #' report-checking context virtually always deals with rounded values. Pass
 #' `rounding = NULL` to treat the inputs as exact instead (digits then
 #' unused).
 #'
 #' @inheritParams sd_bounds
-#' @param mean Numeric scalar or NULL, the reported mean.
-#' @param digits_mean Integer scalar or NULL, its reported decimal places
+#' @param mean Numeric or NULL, the reported mean.
+#' @param digits_mean Whole number or NULL, its reported decimal places
 #'   (required when `mean` and `rounding` are both given).
-#' @param sd Numeric scalar or NULL, the reported SD — the thing being
+#' @param sd Numeric or NULL, the reported SD — the thing being
 #'   checked. NULL runs the mean-side tests only, which is what [brim()]
 #'   does; the SD columns are then `NA`.
-#' @param digits_sd Integer scalar or NULL, its reported decimal places
+#' @param digits_sd Whole number or NULL, its reported decimal places
 #'   (required when `rounding` is given).
 #' @param rounding Rounding method for unrounding the reported values, named
 #'   as in scrutiny (default `"up_or_down"`); NULL treats inputs as exact. See
 #'   [sd_bounds()] and [roundwork::unround()].
 #'
-#' @return A one-row tibble of class `strait_check`: `check` (`"brimmer"`),
+#' @return A tibble of class `strait_check`, one row per report: `check` (`"brimmer"`),
 #'   `consistent` (logical), `failed_tests` (comma-separated
 #'   test names, "" if none), then the [sd_bounds()] columns
 #'   `min_sd`, `max_sd`, `feasible`, the BRIM predicate `in_scale_range`, then
@@ -93,6 +98,11 @@
 #' # GRIM-inconsistent mean: fails grim (GRIMMER is then not tested)
 #' brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2,
 #'         sd = 1.00, digits_sd = 2, granularity = "integer")
+#'
+#' # several reports at once: one row each
+#' brimmer(scale_min = 1, scale_max = 7, n = 30, mean = c(2.97, 3.51),
+#'         digits_mean = 2, sd = c(2.83, 1.00), digits_sd = 2,
+#'         granularity = "integer")
 #' @export
 brimmer <- function(
   scale_min = NULL,
@@ -111,6 +121,31 @@ brimmer <- function(
   alpha = NULL
 ) {
   check_renamed_args(c("l", "u", "a", "b"))
+  # several reports: one call per element, one row each
+  vector_args <- list(
+    scale_min = scale_min,
+    scale_max = scale_max,
+    observed_min = observed_min,
+    observed_max = observed_max,
+    n = n,
+    mean = mean,
+    digits_mean = digits_mean,
+    sd = sd,
+    digits_sd = digits_sd,
+    rounding = rounding,
+    n_items = n_items,
+    alpha = alpha
+  )
+  if (is_vectorised(vector_args)) {
+    return(as_check_tbl(vectorise_over(
+      brimmer,
+      vector_args,
+      list(
+        granularity = match.arg(granularity),
+        scoring = match.arg(scoring)
+      )
+    )))
+  }
   l <- scale_min
   u <- scale_max
   a <- observed_min
@@ -315,7 +350,8 @@ brimmer_na <- function(note) {
 #' the range but GRIM-impossible (3.51 at `n = 30`), or both (7.51).
 #'
 #' @inheritParams brimmer
-#' @return A one-row tibble of class `strait_check`: `check` (`"brim"`),
+#' @return A tibble of class `strait_check`, one row per report (vectors
+#'   work as in [brimmer()]): `check` (`"brim"`),
 #'   `consistent` (logical) and `failed_tests` (as in [brimmer()]),
 #'   `in_scale_range`, `grim`, the feasible mean band `min_mean` and
 #'   `max_mean`, `pomp_mean`, and `note`.
@@ -347,6 +383,28 @@ brim <- function(
   n_items = 1
 ) {
   check_renamed_args(c("l", "u", "a", "b"))
+  # several reports: one call per element, one row each
+  vector_args <- list(
+    scale_min = scale_min,
+    scale_max = scale_max,
+    observed_min = observed_min,
+    observed_max = observed_max,
+    n = n,
+    mean = mean,
+    digits_mean = digits_mean,
+    rounding = rounding,
+    n_items = n_items
+  )
+  if (is_vectorised(vector_args)) {
+    return(as_check_tbl(vectorise_over(
+      brim,
+      vector_args,
+      list(
+        granularity = match.arg(granularity),
+        scoring = match.arg(scoring)
+      )
+    )))
+  }
   l <- scale_min
   u <- scale_max
   a <- observed_min
@@ -564,6 +622,8 @@ sd_bounds_curve <- function(
   u <- scale_max
   # errors from the per-mean sd_bounds() calls name this function
   call <- rlang::current_env()
+  check_grid_args(l, u, n, granularity, scoring, n_items, alpha)
+  check_scalar(by, "by", min = .Machine$double.eps)
   m <- if (scoring == "meanscored") n_items else 1L
   if (is.null(by)) {
     by <- (u - l) / MEAN_GRID_DIVISIONS
@@ -661,6 +721,10 @@ umbrella_data <- function(
   u <- scale_max
   # errors from the per-mean sd_bounds() calls name this function
   call <- rlang::current_env()
+  # validate the design before building the grid, as sd_bounds() would; the
+  # grid supplies the means, so the lower limit stands in for one of them
+  check_grid_args(l, u, n, granularity, scoring, n_items, alpha)
+  check_scalar(digits, "digits", whole = TRUE, min = 0)
   check_rounding(rounding)
   step <- 10^(-digits)
   # round() the grids back onto the nearest double to each decimal. seq() by a

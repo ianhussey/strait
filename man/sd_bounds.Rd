@@ -22,21 +22,21 @@ sd_bounds(
 )
 }
 \arguments{
-\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, logical limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric or NULL, logical limits.}
 
-\item{observed_min, observed_max}{(\eqn{a}, \eqn{b} in the article) Numeric scalars or NULL, observed (attained) extremes.}
+\item{observed_min, observed_max}{(\eqn{a}, \eqn{b} in the article) Numeric or NULL, observed (attained) extremes.}
 
-\item{n}{Integer scalar or NULL, sample size (\code{n >= 2} when given).}
+\item{n}{Whole number or NULL, sample size (\code{n >= 2} when given).}
 
-\item{mean}{Numeric scalar or NULL, the reported sample mean.}
+\item{mean}{Numeric or NULL, the reported sample mean.}
 
-\item{digits_mean}{Integer scalar or NULL, decimal places of the reported
+\item{digits_mean}{Whole number or NULL, decimal places of the reported
 mean (required with \code{rounding}).}
 
-\item{sd}{Numeric scalar or NULL, the reported sample SD (verdict columns
+\item{sd}{Numeric or NULL, the reported sample SD (verdict columns
 only; never affects the bounds).}
 
-\item{digits_sd}{Integer scalar or NULL, decimal places of the reported SD
+\item{digits_sd}{Whole number or NULL, decimal places of the reported SD
 (required for GRIMMER and for interval-based \code{sd_in_bounds} when
 \code{rounding} is set).}
 
@@ -52,11 +52,12 @@ the \code{"ties_*"} methods. See \code{\link[roundwork:unround]{roundwork::unrou
 \item{n_items}{Positive whole number of response items (default 1). Must be
 1 for \code{scoring = "singleitem"}.}
 
-\item{alpha}{Numeric scalar or NULL, reported Cronbach's alpha (requires
+\item{alpha}{Numeric or NULL, reported Cronbach's alpha (requires
 \code{scoring = "sumscored"} or \code{"meanscored"}).}
 }
 \value{
-A one-row tibble: \code{min_sd}, \code{max_sd} (Inf if unbounded),
+A tibble with one row per report (one row for scalar inputs):
+\code{min_sd}, \code{max_sd} (Inf if unbounded),
 \code{feasible} (FALSE when the constraint set admits no sample, with
 \code{min_sd}/\code{max_sd} NA), \code{min_rule}, \code{max_rule} (which bound binds),
 \code{grim}, \code{grimmer} (scrutiny's verdicts; NA when not applicable),
@@ -65,7 +66,8 @@ A one-row tibble: \code{min_sd}, \code{max_sd} (Inf if unbounded),
 \description{
 Computes the smallest and largest sample standard deviations consistent with
 whichever constraints are supplied, following the nested framework and the
-attained-extremes extensions of the STRAIT article. All constraints default
+attained-extremes extensions of the accompanying article (in preparation).
+All constraints default
 to NULL; supplying more of them can only narrow the bounds. With none
 supplied the only bound is \verb{0 <= s < Inf}.
 }
@@ -114,6 +116,13 @@ for \code{"meanscored"}, in mean-score units. Not combinable with
 \code{observed_min}/\code{observed_max} (open problem).
 }
 
+\strong{Vectors.} \code{scale_min}, \code{scale_max}, \code{observed_min}, \code{observed_max},
+\code{n}, \code{mean}, \code{digits_mean}, \code{sd}, \code{digits_sd}, \code{rounding}, \code{n_items} and
+\code{alpha} may be vectors of length 1 or one common length; length-1 values
+are recycled, and each element is one report, giving one row each, so
+data-frame columns can be passed directly. \code{granularity} and \code{scoring}
+take one value.
+
 GRIM and GRIMMER come from the scrutiny package (\code{scrutiny::grim()},
 \code{scrutiny::grimmer()}, version 1.0.0 or later, where both are exact):
 under \code{granularity = "integer"} with \code{rounding} set, the \code{grim} column
@@ -149,6 +158,10 @@ sd_bounds(scale_min = 3, scale_max = 15, n = 20, mean = 9, granularity = "intege
 # the same composite reported as an item mean (l, u, mean in mean units)
 sd_bounds(scale_min = 1, scale_max = 5, n = 20, mean = 3, granularity = "integer",
           scoring = "meanscored", n_items = 3, alpha = 0.8)
+
+# several reports at once: one row each
+sd_bounds(scale_min = 1, scale_max = 7, n = c(20, 30, 40),
+          mean = c(2.5, 3.1, 4.8))
 }
 \seealso{
 Other bounds: 

@@ -1,0 +1,90 @@
+---
+title: "Exact certification"
+---
+
+```{r include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 7,
+  fig.height = 4.5
+)
+options(scipen = 999)
+```
+
+```{r setup}
+library(strait)
+```
+
+`brim()` and `brimmer()` are necessary tests: a failure proves a report
+impossible, but a pass does not prove it possible. GRIM and GRIMMER share that
+limit. A small residue of reports passes the SD bounds, GRIM and GRIMMER, and
+still corresponds to no integer data set. `brimmest()` settles every report
+exactly.
+
+## A blind-spot report
+
+```{r}
+brimmer(scale_min = 1, scale_max = 5, n = 9, mean = 1.3, digits_mean = 1,
+        sd = 0.9, digits_sd = 1, granularity = "integer")
+
+brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 1.3, digits_mean = 1,
+         sd = 0.9, digits_sd = 1)
+```
+
+A report a real sample produces passes both:
+
+```{r}
+brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 3.0, digits_mean = 1,
+         sd = 1.0, digits_sd = 1)
+```
+
+`rules` names the rounding conventions under which the report is reachable.
+
+## How it works
+
+For a design (scale limits and `n`), the exact (mean, SD) pairs that integer
+samples can produce form a lattice. `brimmest()` enumerates it by dynamic
+programming over the reachable (sum, sum of squares) states, rounds each pair to
+the reporting precision and tests membership. No data set is constructed: the
+lattice records which pairs are reachable, not how.
+
+One lattice serves every report from the same design, so certifying a table
+costs barely more than certifying one report.
+
+```{r}
+brimmest(scale_min = 1, scale_max = 5, n = 9, digits_mean = 1, digits_sd = 1,
+         mean = c(3.0, 1.3, 2.5, 2.0),
+         sd   = c(1.0, 0.9, 1.2, 1.1))
+```
+
+For a single report on a wide scale, enumerating the whole lattice is the wrong
+shape of work. A report pins the sample sum to a few integers and the sum of
+squares to a narrow window, so `brimmest()` decides it directly instead: closed
+bounds dispose of most reports, and a constructive search over the sample
+settles what is left. It chooses the route by what the reports in the call would
+cost; `engine` can force one.
+
+```{r}
+# a 0-63 inventory: too wide for the lattice, quick for the direct route
+brimmest(scale_min = 0, scale_max = 63, n = 50, mean = 21.4, digits_mean = 1,
+         sd = 9.8, digits_sd = 1)
+```
+
+## The two verdicts are not symmetric
+
+A hit proves possibility outright: some sample rounds to exactly this report. A
+miss proves impossibility only for the rounding conventions admitted. That is
+why the default `rounding = "up_or_down"` admits both directions. Narrowing it to
+a convention the source did not use risks calling a real sample impossible, and
+in forensic work that is the costly error.
+
+## Witnesses
+
+`brimmest()` returns a verdict, not the samples behind it. When the candidate
+data sets matter, their shape or how many there are, reconstruct them with the
+CLOSURE algorithm in the [unsum](https://lhdjung.github.io/unsum/) package.
+`brimmest()` agrees with CLOSURE cell for cell; see the
+[validation](validation.html) article.
