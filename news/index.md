@@ -1,5 +1,20 @@
 # Changelog
 
+## strait 0.6.9
+
+### New features
+
+- The Shiny app now ships with the package:
+  [`run_app()`](https://ianhussey.github.io/strait/reference/run_app.md)
+  opens it, and
+  [`list_apps()`](https://ianhussey.github.io/strait/reference/run_app.md)
+  lists the apps available. ‘shiny’ and ‘bslib’ are suggested packages,
+  and
+  [`run_app()`](https://ianhussey.github.io/strait/reference/run_app.md)
+  asks to install them if they are missing. The app’s source moved from
+  `app/default-app/` to `inst/apps/strait/`. The older exploratory apps
+  moved to `dev/apps/` and are not part of the package.
+
 ## strait 0.6.8
 
 ### Bug fixes

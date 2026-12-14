@@ -5,6 +5,9 @@
 - [`strait`](https://ianhussey.github.io/strait/reference/strait-package.md)
   [`strait-package`](https://ianhussey.github.io/strait/reference/strait-package.md)
   : strait: Bounds Checks for Reported Summary Statistics
+- [`run_app()`](https://ianhussey.github.io/strait/reference/run_app.md)
+  [`list_apps()`](https://ianhussey.github.io/strait/reference/run_app.md)
+  : Run the strait Shiny app
 
 ## Report checking
 

@@ -283,6 +283,13 @@ in `digits_mean` and `digits_sd` (count them from strings with
 `"even"`, `"trunc"`, …), results are tibbles, and a missing input gives
 a missing verdict.
 
+## Shiny app
+
+[`run_app()`](https://ianhussey.github.io/strait/reference/run_app.md)
+opens a point-and-click app for checking one reported mean, SD and
+sample size, with the bounds, verdicts and plots. It needs the suggested
+packages ‘shiny’ and ‘bslib’.
+
 ## Limitations
 
 - **A small residual blind spot at the umbrella’s edge.** A handful of

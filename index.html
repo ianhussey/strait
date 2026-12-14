@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -272,6 +272,11 @@
 <li>Experimental: <a href="https://ianhussey.github.io/strait/articles/multi-item-scales.html">multi-item scales and alpha</a>, <a href="https://ianhussey.github.io/strait/articles/sd-plausibility.html">SD plausibility</a> and <a href="https://ianhussey.github.io/strait/articles/grim-aggregation.html">pooling GRIM tests</a>.</li>
 </ul>
 <p>Scale limits are <code>scale_min</code> and <code>scale_max</code>, and attained extremes <code>observed_min</code> and <code>observed_max</code>; the documentation keeps the article’s notation <code>l</code>, <code>u</code>, <code>a</code> and <code>b</code>. Other arguments and rounding methods follow scrutiny: reported values are numbers with their decimal places in <code>digits_mean</code> and <code>digits_sd</code> (count them from strings with <code><a href="https://lhdjung.github.io/scrutiny/reference/decimal_places.html" class="external-link">scrutiny::decimal_places()</a></code>), <code>rounding</code> takes scrutiny’s names (<code>"up_or_down"</code> by default, <code>"up"</code>, <code>"even"</code>, <code>"trunc"</code>, …), results are tibbles, and a missing input gives a missing verdict.</p>
+</div>
+<div class="section level2">
+<h2 id="shiny-app">Shiny app<a class="anchor" aria-label="anchor" href="#shiny-app"></a>
+</h2>
+<p><code><a href="reference/run_app.html">run_app()</a></code> opens a point-and-click app for checking one reported mean, SD and sample size, with the bounds, verdicts and plots. It needs the suggested packages ‘shiny’ and ‘bslib’.</p>
 </div>
 <div class="section level2">
 <h2 id="limitations">Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a>
