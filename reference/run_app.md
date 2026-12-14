@@ -8,7 +8,8 @@ verdicts, the bounds and the plots from
 [`sd_bounds_plot()`](https://ianhussey.github.io/strait/reference/sd_bounds_plot.md)
 and
 [`sd_bounds_pomp_plot()`](https://ianhussey.github.io/strait/reference/sd_bounds_pomp_plot.md),
-in the measure's own units or in POMP units.
+in the measure's own units or in POMP units. An online version is at
+<https://errors.shinyapps.io/brimmer/>.
 
 ## Usage
 

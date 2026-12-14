@@ -15,14 +15,14 @@ Source:
 [`inst/CITATION`](https://github.com/ianhussey/strait/blob/main/inst/CITATION)
 
 Hussey, I. (2026). strait: Bounds Checks for Reported Summary
-Statistics. R package version 0.6.10.
+Statistics. R package version 0.6.11.
 https://doi.org/10.5281/zenodo.21439905
 
     @Manual{,
       title = {{strait}: Bounds Checks for Reported Summary Statistics},
       author = {Ian Hussey},
       year = {2026},
-      note = {R package version 0.6.10},
+      note = {R package version 0.6.11},
       doi = {10.5281/zenodo.21439905},
       url = {https://github.com/ianhussey/strait},
     }
