@@ -11,7 +11,7 @@
 ^\.Rhistory$
 ^validation$
 ^paper$
-^app$
+^inst/apps/.*/rsconnect$
 ^dev$
 ^CITATION\.cff$
 ^TODO\.md$

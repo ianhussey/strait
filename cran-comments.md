@@ -10,6 +10,9 @@
 * Some domain terms flagged by the spell checker are intentional (for
   example GRIM, GRIMMER, POMP, Allard) and are listed in `inst/WORDLIST`.
 * The package contains no compiled code and writes no files.
+* `run_app()` starts the bundled 'Shiny' app (in `inst/apps/`), so its
+  example runs only in interactive sessions; 'shiny' and 'bslib' are in
+  Suggests.
 
 ## Test environments
 
