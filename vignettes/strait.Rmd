@@ -16,7 +16,7 @@ knitr::opts_chunk$set(
   fig.width = 7,
   fig.height = 4.5
 )
-options(scipen = 999)
+old_options <- options(scipen = 999)
 ```
 
 ```{r setup}
@@ -104,3 +104,7 @@ The articles on the package website, <https://ianhussey.github.io/strait/>,
 cover choosing a check, checking tables, how the bounds are built, exact
 certification, plots, multi-item scales, and the experimental plausibility and
 GRIM-pooling tools.
+
+```{r reset-options, include = FALSE}
+options(old_options)
+```

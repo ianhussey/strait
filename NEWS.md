@@ -1,4 +1,4 @@
-# strait 0.6.8
+# strait 0.6.9
 
 ## New features
 
@@ -8,6 +8,18 @@
   app's source moved from `app/default-app/` to `inst/apps/strait/`. The
   older exploratory apps moved to `dev/apps/` and are not part of the
   package.
+
+# strait 0.6.7
+
+## CRAN preparation
+
+* The `sd_region_plot()` examples are no longer wrapped in `\donttest{}`:
+  they run in under a second.
+* No example line in `?sd_bounds` is wider than 100 characters (an
+  `R CMD check` NOTE).
+* The "Get started" vignette restores the user's `options()` when it ends.
+* `inst/WORDLIST` is up to date, and a spelling test runs on non-CRAN checks.
+* `cran-comments.md` matches the current examples and CI.
 
 # strait 0.6.6
 
