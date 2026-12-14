@@ -13,7 +13,7 @@ cited in the literature and is useful as a reference curve.
 ## Usage
 
 ``` r
-sd_max_muilwijk(mean, n, lower, upper)
+sd_max_muilwijk(mean, n, scale_min, scale_max)
 ```
 
 ## Arguments
@@ -26,9 +26,9 @@ sd_max_muilwijk(mean, n, lower, upper)
 
   Integer scalar, sample size, `n >= 2`.
 
-- lower, upper:
+- scale_min, scale_max:
 
-  Numeric scalars, the limits.
+  (\\l\\, \\u\\ in the article) Numeric scalars, the limits.
 
 ## Value
 
@@ -53,10 +53,10 @@ uses to find the range a report forces the data to cover.
 
 ``` r
 # the smooth arch, highest at the scale midpoint
-sd_max_muilwijk(mean = c(2, 4, 6), n = 30, lower = 1, upper = 7)
+sd_max_muilwijk(mean = c(2, 4, 6), n = 30, scale_min = 1, scale_max = 7)
 #> [1] 2.274294 3.051286 2.274294
 
 # it is not sharp: the parity-corrected ceiling never exceeds it
-sd_max_structure_s(mean = c(2, 4, 6), n = 30, lower = 1, upper = 7)
+sd_max_structure_s(mean = c(2, 4, 6), n = 30, scale_min = 1, scale_max = 7)
 #> [1] 2.274294 3.051286 2.274294
 ```

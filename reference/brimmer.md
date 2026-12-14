@@ -11,10 +11,10 @@ mean-side test, which needs no SD.
 
 ``` r
 brimmer(
-  l = NULL,
-  u = NULL,
-  a = NULL,
-  b = NULL,
+  scale_min = NULL,
+  scale_max = NULL,
+  observed_min = NULL,
+  observed_max = NULL,
   n = NULL,
   mean = NULL,
   digits_mean = NULL,
@@ -30,13 +30,14 @@ brimmer(
 
 ## Arguments
 
-- l, u:
+- scale_min, scale_max:
 
-  Numeric scalars or NULL, logical limits.
+  (\\l\\, \\u\\ in the article) Numeric scalars or NULL, logical limits.
 
-- a, b:
+- observed_min, observed_max:
 
-  Numeric scalars or NULL, observed (attained) extremes.
+  (\\a\\, \\b\\ in the article) Numeric scalars or NULL, observed
+  (attained) extremes.
 
 - n:
 
@@ -166,7 +167,7 @@ to apply this across a data frame.
 ``` r
 # a perfectly ordinary report on a 1-7 scale
 # (witnessed by c(rep(1, 20), rep(7, 9), 6): mean 2.9667, sd 2.8343)
-brimmer(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
         sd = 2.83, digits_sd = 2, granularity = "integer")
 #> # A tibble: 1 × 13
 #>   consistent failed_tests min_sd max_sd feasible in_scale_range grim  grimmer
@@ -176,7 +177,7 @@ brimmer(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
 #> #   pomp_sd_parity <dbl>, pomp_sd_sharp <dbl>, note <chr>
 
 # SD below the quasi-integer floor: inconsistent via the bounds test
-brimmer(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
         sd = 0.10, digits_sd = 2, granularity = "quasiinteger")
 #> # A tibble: 1 × 13
 #>   consistent failed_tests min_sd max_sd feasible in_scale_range grim  grimmer
@@ -186,7 +187,7 @@ brimmer(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
 #> #   pomp_sd_parity <dbl>, pomp_sd_sharp <dbl>, note <chr>
 
 # GRIM-impossible mean: inconsistent via feasibility (and grim)
-brimmer(l = 1, u = 7, n = 30, mean = 3.51, digits_mean = 2,
+brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2,
         sd = 1.00, digits_sd = 2, granularity = "integer")
 #> # A tibble: 1 × 13
 #>   consistent failed_tests min_sd max_sd feasible in_scale_range grim  grimmer

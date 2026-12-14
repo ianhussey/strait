@@ -19,7 +19,7 @@ observed minimum or maximum is reported."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -58,10 +58,10 @@ observed minimum or maximum is reported.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">brim</span><span class="op">(</span></span>
-<span>  l <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  u <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  a <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  b <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  scale_min <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  scale_max <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  observed_min <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  observed_max <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  mean <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  digits_mean <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -76,12 +76,12 @@ observed minimum or maximum is reported.</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-l-u">l, u<a class="anchor" aria-label="anchor" href="#arg-l-u"></a></dt>
-<dd><p>Numeric scalars or NULL, logical limits.</p></dd>
+<dl><dt id="arg-scale-min-scale-max">scale_min, scale_max<a class="anchor" aria-label="anchor" href="#arg-scale-min-scale-max"></a></dt>
+<dd><p>(\(l\), \(u\) in the article) Numeric scalars or NULL, logical limits.</p></dd>
 
 
-<dt id="arg-a-b">a, b<a class="anchor" aria-label="anchor" href="#arg-a-b"></a></dt>
-<dd><p>Numeric scalars or NULL, observed (attained) extremes.</p></dd>
+<dt id="arg-observed-min-observed-max">observed_min, observed_max<a class="anchor" aria-label="anchor" href="#arg-observed-min-observed-max"></a></dt>
+<dd><p>(\(a\), \(b\) in the article) Numeric scalars or NULL, observed (attained) extremes.</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
@@ -141,14 +141,14 @@ certificate.</p></div>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># an ordinary mean on a 1-7 scale</span></span></span>
-<span class="r-in"><span><span class="fu">brim</span><span class="op">(</span>l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">30</span>, mean <span class="op">=</span> <span class="fl">2.97</span>, digits_mean <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">brim</span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">30</span>, mean <span class="op">=</span> <span class="fl">2.97</span>, digits_mean <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 8</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   consistent failed_tests in_scale_range grim  band_lo band_hi pomp_mean note   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> TRUE       <span style="color: #949494;">""</span>           TRUE           <span style="color: #BB0000;">NA</span>          1       7     0.328 mean t…</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># a mean above the scale maximum cannot be attained</span></span></span>
-<span class="r-in"><span><span class="fu">brim</span><span class="op">(</span>l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">30</span>, mean <span class="op">=</span> <span class="fl">7.5</span>, digits_mean <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">brim</span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">30</span>, mean <span class="op">=</span> <span class="fl">7.5</span>, digits_mean <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 8</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   consistent failed_tests   in_scale_range grim  band_lo band_hi pomp_mean note </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
@@ -156,7 +156,7 @@ certificate.</p></div>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># attained extremes narrow the band, and can exclude a mean the bare</span></span></span>
 <span class="r-in"><span><span class="co"># scale limits would allow</span></span></span>
-<span class="r-in"><span><span class="fu">brim</span><span class="op">(</span>a <span class="op">=</span> <span class="fl">1</span>, b <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">30</span>, mean <span class="op">=</span> <span class="fl">1.10</span>, digits_mean <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">brim</span><span class="op">(</span>observed_min <span class="op">=</span> <span class="fl">1</span>, observed_max <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">30</span>, mean <span class="op">=</span> <span class="fl">1.10</span>, digits_mean <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 8</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   consistent failed_tests   in_scale_range grim  band_lo band_hi pomp_mean note </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>

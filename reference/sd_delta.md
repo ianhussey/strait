@@ -6,7 +6,7 @@ one.
 ## Usage
 
 ``` r
-sd_delta(mean, n, lower, upper, tol = 1e-09)
+sd_delta(mean, n, scale_min, scale_max, tol = 1e-09)
 ```
 
 ## Arguments
@@ -19,9 +19,9 @@ sd_delta(mean, n, lower, upper, tol = 1e-09)
 
   Integer scalar, sample size, `n >= 2`.
 
-- lower, upper:
+- scale_min, scale_max:
 
-  Numeric scalars, the effective limits.
+  (\\l\\, \\u\\ in the article) Numeric scalars, the effective limits.
 
 - tol:
 
@@ -72,11 +72,11 @@ for the corrected maximum.
 
 ``` r
 # whole counts at the midpoint of a 1-5 scale at n = 7: delta = 6/7
-sd_delta(mean = 3, n = 7, lower = 1, upper = 5)
+sd_delta(mean = 3, n = 7, scale_min = 1, scale_max = 5)
 #> [1] 0.8571429
 
 # close to a limit the ceiling is barely attainable
-sd_delta(mean = 1.07, n = 7, lower = 1, upper = 5)
+sd_delta(mean = 1.07, n = 7, scale_min = 1, scale_max = 5)
 #> [1] 0.1068702
 
 # it is exactly the gap between the two ceilings strait already exports

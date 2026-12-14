@@ -42,7 +42,7 @@ when the prediction's own uncertainty should count.
 if (requireNamespace("metafor", quietly = TRUE)) {
   set.seed(1)
   corpus <- data.frame(
-    l = 1, u = 7, n = 40,
+    scale_min = 1, scale_max = 7, n = 40,
     mean = round(runif(20, 2, 6), 2),
     sd = round(runif(20, 1, 1.8), 2)
   )

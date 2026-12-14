@@ -13,12 +13,12 @@ tuples, so the plotting layer can render failures as well as the passing
 
 ``` r
 umbrella_data(
-  l,
-  u,
+  scale_min,
+  scale_max,
   n,
   digits = 2,
-  granularity = "integer",
-  scoring = "singleitem",
+  granularity = c("integer", "quasiinteger", "continuous"),
+  scoring = c("singleitem", "sumscored", "meanscored"),
   n_items = 1,
   alpha = NULL,
   rounding = "up_or_down"
@@ -27,9 +27,9 @@ umbrella_data(
 
 ## Arguments
 
-- l, u:
+- scale_min, scale_max:
 
-  Numeric scalars, limits.
+  (\\l\\, \\u\\ in the article) Numeric scalars, limits.
 
 - n:
 
@@ -72,7 +72,7 @@ is why they are absent from the grid.
 ``` r
 # the full grid of reportable (mean, sd) pairs for a small design
 # (a 3-point scale at 1 decimal place, to keep the example quick)
-grid <- umbrella_data(l = 1, u = 3, n = 12, digits = 1)
+grid <- umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits = 1)
 head(grid)
 #> # A tibble: 6 × 7
 #>    mean    sd min_sd max_sd in_bounds grimmer consistent

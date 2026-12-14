@@ -75,22 +75,22 @@ A ggplot object.
 ## Examples
 
 ``` r
-quasi <- sd_region_data(l = 1, u = 5, n = 7, rule = "quasi")
+quasi <- sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "quasi")
 sd_region_plot(quasi)                                   # sharp, GRIM-free
 
-sd_region_plot(sd_region_data(l = 1, u = 5, n = 7, rule = "mean"),
+sd_region_plot(sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "mean"),
                reference = quasi)                       # Bhatia-Davis
 
 # \donttest{
 # digits = 1 keeps the reporting grid small: the lattice rules screen every
 # cell with GRIMMER
-sd_region_plot(sd_region_data(l = 1, u = 5, n = 7, rule = "integer",
+sd_region_plot(sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "integer",
                               digits = 1),
                reference = quasi)                       # attainable tuples
 
-sd_region_plot(sd_region_data(l = 1, u = 5, n = 7, rule = "alpha",
+sd_region_plot(sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "alpha",
                               n_items = 2, alpha = 0.7),
-               reference = sd_region_data(l = 1, u = 5, n = 7,
+               reference = sd_region_data(scale_min = 1, scale_max = 5, n = 7,
                                           rule = "quasi", n_items = 2))
 
 # }

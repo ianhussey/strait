@@ -22,7 +22,8 @@ grim_aggregate(
   eps = NULL,
   support_c = c(8, 32),
   ci = FALSE,
-  conf_level = 0.9
+  conf_level = 0.9,
+  quiet = FALSE
 )
 ```
 
@@ -86,6 +87,12 @@ grim_aggregate(
 - conf_level:
 
   Confidence level for that interval, in (0, 1). Default 0.90.
+
+- quiet:
+
+  If `TRUE`, suppress the warnings about values that fail GRIM although
+  every ending is consistent, and about a rejected mixture model.
+  Default `FALSE`.
 
 ## Value
 

@@ -9,15 +9,15 @@ are kept, not truncated.
 ## Usage
 
 ``` r
-rho_from_summary(l, u, n, mean, sd, ..., rho_var = NULL)
+rho_from_summary(scale_min, scale_max, n, mean, sd, ..., rho_var = NULL)
 ```
 
 ## Arguments
 
-- l, u:
+- scale_min, scale_max:
 
-  Scale limits (scalars); `u - l` a whole number \\\ge 2\\ (on a
-  two-point scale \\\rho\\ is not identified).
+  (\\l\\, \\u\\ in the article) Scale limits (scalars); `u - l` a whole
+  number \\\ge 2\\ (on a two-point scale \\\rho\\ is not identified).
 
 - n, mean, sd:
 

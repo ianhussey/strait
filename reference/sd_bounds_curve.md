@@ -13,11 +13,11 @@ plot.
 
 ``` r
 sd_bounds_curve(
-  l,
-  u,
+  scale_min,
+  scale_max,
   n,
-  granularity = "quasiinteger",
-  scoring = "singleitem",
+  granularity = c("quasiinteger", "integer", "continuous"),
+  scoring = c("singleitem", "sumscored", "meanscored"),
   n_items = 1,
   alpha = NULL,
   by = NULL
@@ -26,9 +26,9 @@ sd_bounds_curve(
 
 ## Arguments
 
-- l, u:
+- scale_min, scale_max:
 
-  Numeric scalars, limits.
+  (\\l\\, \\u\\ in the article) Numeric scalars, limits.
 
 - n:
 
@@ -65,7 +65,7 @@ must) has to be told. See
 ## Examples
 
 ``` r
-curve <- sd_bounds_curve(l = 1, u = 7, n = 30, by = 0.1)
+curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.1)
 head(curve[, c("mean", "min_sd", "max_sd")])
 #> # A tibble: 6 × 3
 #>    mean        min_sd        max_sd

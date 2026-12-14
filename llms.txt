@@ -50,7 +50,8 @@ data on that scale.
 
 ## The method
 
-For a reported mean `M`, sample size `n` and scale limits `l`, `u`,
+For a reported mean `M`, sample size `n` and scale limits `l`, `u`
+(arguments `scale_min`, `scale_max`),
 [`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md)
 returns, **in closed form**, the smallest and largest sample SD
 (`min_sd`, `max_sd`) consistent with the constraints supplied, and names
@@ -60,8 +61,9 @@ only tighten the bounds:
 - scale limits `l`, `u` give the largest possible SD (observations
   pushed to the two extremes);
 - adding `n`, then the mean, sharpens the ceiling further;
-- **attained extremes** `a`, `b` (an observation is known to equal each)
-  create a nonzero floor;
+- **attained extremes** `a`, `b` (arguments `observed_min`,
+  `observed_max`; an observation is known to equal each) create a
+  nonzero floor;
 - **granularity** `granularity` (`"integer"` or the GRIM-free
   `"quasiinteger"`) adds the floor below which no discrete data can sit;
 - a reported **Cronbach’s alpha** tightens the bounds of a multi-item
@@ -87,7 +89,7 @@ one (`grim`):
 
 ``` r
 
-brim(l = 1, u = 7, n = 30, mean = 3.51, digits_mean = 2, granularity = "integer")
+brim(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2, granularity = "integer")
 #> # A tibble: 1 × 8
 #>   consistent failed_tests in_scale_range grim  band_lo band_hi pomp_mean note
 #>   <lgl>      <chr>        <lgl>          <lgl>   <dbl>   <dbl>     <dbl> <chr>
@@ -133,7 +135,7 @@ precision, and tests membership:
 ``` r
 
 # passes the bounds, GRIM and GRIMMER, yet no integer sample produces it
-brimmest(l = 1, u = 5, n = 9, mean = 1.3, sd = 0.9, digits_mean = 1,
+brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 1.3, sd = 0.9, digits_mean = 1,
          digits_sd = 1)
 #> # A tibble: 1 × 4
 #>    mean    sd possible rules
@@ -192,13 +194,13 @@ exact certification and how it compares with CLOSURE.
 library(strait)
 
 # The feasible SD range for a reported mean on a 1-5 integer scale
-sd_bounds(l = 1, u = 5, n = 30, mean = 3.2, granularity = "integer")
+sd_bounds(scale_min = 1, scale_max = 5, n = 30, mean = 3.2, granularity = "integer")
 
 # Check a reported mean alone: is it attainable within the scale at all?
-brim(l = 1, u = 5, n = 30, mean = 3.20, digits_mean = 2, granularity = "integer")
+brim(scale_min = 1, scale_max = 5, n = 30, mean = 3.20, digits_mean = 2, granularity = "integer")
 
 # Check a reported mean and SD (as printed in a paper: value + decimal places)
-brimmer(l = 1, u = 5, n = 30, mean = 3.20, digits_mean = 2,
+brimmer(scale_min = 1, scale_max = 5, n = 30, mean = 3.20, digits_mean = 2,
         sd = 0.80, digits_sd = 2, granularity = "integer")
 ```
 
@@ -212,13 +214,13 @@ constant:
 ``` r
 
 dat <- data.frame(
-  mean = c(4.2, 4.2, 1.2, 1.4),
-  sd   = c(0.5, 0.5, 0.5, 0.6),
-  n    = c( 14,  14,  30,  35),
-  u    = c(  7,   7,   5,   7)
+  mean      = c(4.2, 4.2, 1.2, 1.4),
+  sd        = c(0.5, 0.5, 0.5, 0.6),
+  n         = c( 14,  14,  30,  35),
+  scale_max = c(7, 7, 5, 7)
 )
 
-brimmer_map(dat, l = 1, digits_mean = 1, digits_sd = 1, granularity = "integer")
+brimmer_map(dat, scale_min = 1, digits_mean = 1, digits_sd = 1, granularity = "integer")
 ```
 
 ### Visualising the feasible region
@@ -226,17 +228,17 @@ brimmer_map(dat, l = 1, digits_mean = 1, digits_sd = 1, granularity = "integer")
 ``` r
 
 # The SD-bounds envelope for a single design, with reported points overlaid
-curve  <- sd_bounds_curve(l = 1, u = 7, n = 15, granularity = "quasiinteger")
+curve  <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 15, granularity = "quasiinteger")
 points <- brimmer_map(
   data.frame(mean = 5.07, sd = 2.92),
-  l = 1, u = 7, n = 15, digits_mean = 2, digits_sd = 2, granularity = "quasiinteger")
+  scale_min = 1, scale_max = 7, n = 15, digits_mean = 2, digits_sd = 2, granularity = "quasiinteger")
 sd_bounds_plot(curve, reports = points)
 
 # The same on a standardised POMP scale so different designs can be pooled
 sd_bounds_pomp_plot(curve, reports = points, reference = "sharp")
 
 # The umbrella of all jointly GRIM + GRIMMER + bounds consistent values
-umbrella_data(l = 1, u = 7, n = 14, digits = 2) |>
+umbrella_data(scale_min = 1, scale_max = 7, n = 14, digits = 2) |>
   umbrella_plot()
 ```
 
@@ -244,14 +246,14 @@ umbrella_data(l = 1, u = 7, n = 14, digits = 2) |>
 
 | function | purpose |
 |----|----|
-| `sd_bounds(l, u, a, b, n, mean, granularity, scoring, n_items, alpha, ...)` | the smallest and largest sample SD consistent with the constraints supplied, in closed form |
-| `brim(l, u, a, b, n, mean, digits_mean, granularity, ...)` | the mean-side test: is the reported mean attainable within the scale limits (and, under `granularity = "integer"`, GRIM)? |
+| `sd_bounds(scale_min, scale_max, observed_min, observed_max, n, mean, granularity, scoring, n_items, alpha, ...)` | the smallest and largest sample SD consistent with the constraints supplied, in closed form |
+| `brim(scale_min, scale_max, observed_min, observed_max, n, mean, digits_mean, granularity, ...)` | the mean-side test: is the reported mean attainable within the scale limits (and, under `granularity = "integer"`, GRIM)? |
 | `brimmer(...)` | the SD-side test, nested on [`brim()`](https://ianhussey.github.io/strait/reference/brim.md): turn the bounds into a consistent/inconsistent verdict with POMP transforms; defers GRIM/GRIMMER to `scrutiny` |
 | `brimmer_map(data, ...)` | apply [`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md) to each row of a data frame |
-| `brimmest(l, u, n, mean, sd, digits_mean, digits_sd, ...)` | exact possible / impossible certificate for reported tuples, by analytic enumeration of the attainable lattice (no dataset reconstruction) |
+| `brimmest(scale_min, scale_max, n, mean, sd, digits_mean, digits_sd, ...)` | exact possible / impossible certificate for reported tuples, by analytic enumeration of the attainable lattice (no dataset reconstruction) |
 | `brimmest_map(data, ...)` | the same certificate across a data frame, grouping rows by design so one lattice serves them all |
-| `sd_bounds_curve(l, u, n, ...)` | trace the floor and ceiling of the SD across the mean (hole-free under `"quasiinteger"`) |
-| `umbrella_data(l, u, n, ...)` | build the grid of reported (mean, SD) pairs with their consistency verdicts |
+| `sd_bounds_curve(scale_min, scale_max, n, ...)` | trace the floor and ceiling of the SD across the mean (hole-free under `"quasiinteger"`) |
+| `umbrella_data(scale_min, scale_max, n, ...)` | build the grid of reported (mean, SD) pairs with their consistency verdicts |
 | `sd_bounds_plot(data, ...)` | plot the SD-bounds envelope on the native scale, with reported values |
 | `sd_bounds_pomp_plot(data, ...)` | plot on a POMP scale (`reference = "parity"` or `"sharp"`) so designs can be pooled |
 | `umbrella_plot(data, ...)` | plot the feasible (mean, SD) umbrella: its reportable values, or, given a band, the continuous region they are drawn from |
@@ -261,9 +263,11 @@ The single-purpose bound primitives
 [`sd_min_quasi_integer()`](https://ianhussey.github.io/strait/reference/sd_min_quasi_integer.md))
 are also exported.
 
-Arguments and rounding methods follow scrutiny: reported values are
-numbers with their decimal places in `digits_mean` and `digits_sd`
-(count them from strings with
+Scale limits are `scale_min` and `scale_max`, and attained extremes
+`observed_min` and `observed_max`; the documentation keeps the article’s
+notation `l`, `u`, `a` and `b`. Other arguments and rounding methods
+follow scrutiny: reported values are numbers with their decimal places
+in `digits_mean` and `digits_sd` (count them from strings with
 [`scrutiny::decimal_places()`](https://lhdjung.github.io/scrutiny/reference/decimal_places.html)),
 `rounding` takes scrutiny’s names (`"up_or_down"` by default, `"up"`,
 `"even"`, `"trunc"`, …), results are tibbles, and a missing input gives

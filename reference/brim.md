@@ -12,10 +12,10 @@ sharply once an observed minimum or maximum is reported.
 
 ``` r
 brim(
-  l = NULL,
-  u = NULL,
-  a = NULL,
-  b = NULL,
+  scale_min = NULL,
+  scale_max = NULL,
+  observed_min = NULL,
+  observed_max = NULL,
   n = NULL,
   mean = NULL,
   digits_mean = NULL,
@@ -28,13 +28,14 @@ brim(
 
 ## Arguments
 
-- l, u:
+- scale_min, scale_max:
 
-  Numeric scalars or NULL, logical limits.
+  (\\l\\, \\u\\ in the article) Numeric scalars or NULL, logical limits.
 
-- a, b:
+- observed_min, observed_max:
 
-  Numeric scalars or NULL, observed (attained) extremes.
+  (\\a\\, \\b\\ in the article) Numeric scalars or NULL, observed
+  (attained) extremes.
 
 - n:
 
@@ -102,14 +103,14 @@ for the exact certificate.
 
 ``` r
 # an ordinary mean on a 1-7 scale
-brim(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2)
+brim(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2)
 #> # A tibble: 1 × 8
 #>   consistent failed_tests in_scale_range grim  band_lo band_hi pomp_mean note   
 #>   <lgl>      <chr>        <lgl>          <lgl>   <dbl>   <dbl>     <dbl> <chr>  
 #> 1 TRUE       ""           TRUE           NA          1       7     0.328 mean t…
 
 # a mean above the scale maximum cannot be attained
-brim(l = 1, u = 7, n = 30, mean = 7.5, digits_mean = 1)
+brim(scale_min = 1, scale_max = 7, n = 30, mean = 7.5, digits_mean = 1)
 #> # A tibble: 1 × 8
 #>   consistent failed_tests   in_scale_range grim  band_lo band_hi pomp_mean note 
 #>   <lgl>      <chr>          <lgl>          <lgl>   <dbl>   <dbl>     <dbl> <chr>
@@ -117,7 +118,7 @@ brim(l = 1, u = 7, n = 30, mean = 7.5, digits_mean = 1)
 
 # attained extremes narrow the band, and can exclude a mean the bare
 # scale limits would allow
-brim(a = 1, b = 7, n = 30, mean = 1.10, digits_mean = 2)
+brim(observed_min = 1, observed_max = 7, n = 30, mean = 1.10, digits_mean = 2)
 #> # A tibble: 1 × 8
 #>   consistent failed_tests   in_scale_range grim  band_lo band_hi pomp_mean note 
 #>   <lgl>      <chr>          <lgl>          <lgl>   <dbl>   <dbl>     <dbl> <chr>

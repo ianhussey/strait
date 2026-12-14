@@ -13,7 +13,7 @@ it is returned as data so the outline can be drawn elsewhere, or measured."><met
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -94,7 +94,7 @@ construction, <code><a href="umbrella_data.html">umbrella_data()</a></code> for 
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="umbrella_data.html">umbrella_data</a></span><span class="op">(</span>l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="fl">12</span>, digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="umbrella_data.html">umbrella_data</a></span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="fl">12</span>, digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">rings</span> <span class="op">&lt;-</span> <span class="fu">umbrella_contour</span><span class="op">(</span><span class="va">grid</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># one region here, and it spans the scale</span></span></span>

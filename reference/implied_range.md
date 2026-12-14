@@ -14,10 +14,10 @@ statistics without simulating a single sample.
 
 ``` r
 implied_range(
-  l = NULL,
-  u = NULL,
-  a = NULL,
-  b = NULL,
+  scale_min = NULL,
+  scale_max = NULL,
+  observed_min = NULL,
+  observed_max = NULL,
   n = NULL,
   mean = NULL,
   digits_mean = NULL,
@@ -32,13 +32,14 @@ implied_range(
 
 ## Arguments
 
-- l, u:
+- scale_min, scale_max:
 
-  Numeric scalars or NULL, logical limits.
+  (\\l\\, \\u\\ in the article) Numeric scalars or NULL, logical limits.
 
-- a, b:
+- observed_min, observed_max:
 
-  Numeric scalars or NULL, observed (attained) extremes.
+  (\\a\\, \\b\\ in the article) Numeric scalars or NULL, observed
+  (attained) extremes.
 
 - n:
 
@@ -132,7 +133,7 @@ the data look like?".
 ``` r
 # an SD near the ceiling of a 1-7 scale: the data must include both a 1
 # and a 7
-implied_range(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+implied_range(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
               sd = 2.83, digits_sd = 2, granularity = "integer")
 #> # A tibble: 1 × 3
 #>   min_at_most max_at_least note 
@@ -141,7 +142,7 @@ implied_range(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
 
 # a small SD forces only neighbouring values: at least one response of 3 or
 # lower, and one of 5 or higher
-implied_range(l = 1, u = 7, n = 30, mean = 4.00, digits_mean = 2,
+implied_range(scale_min = 1, scale_max = 7, n = 30, mean = 4.00, digits_mean = 2,
               sd = 0.53, digits_sd = 2, granularity = "integer")
 #> # A tibble: 1 × 3
 #>   min_at_most max_at_least note 

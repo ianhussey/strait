@@ -9,7 +9,7 @@ continuous region they are drawn from. What is drawn follows from data."><meta p
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -169,7 +169,7 @@ factor of three at <code>l = 0, u = 6, n = 23</code> with two items.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="umbrella_data.html">umbrella_data</a></span><span class="op">(</span>l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="fl">12</span>, digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="umbrella_data.html">umbrella_data</a></span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="fl">12</span>, digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">umbrella_plot</span><span class="op">(</span><span class="va">grid</span>, title <span class="op">=</span> <span class="st">"n = 12, 1-3 scale"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="umbrella_plot-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
@@ -182,11 +182,11 @@ factor of three at <code>l = 0, u = 6, n = 23</code> with two items.</p>
 <span class="r-plt img"><img src="umbrella_plot-3.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># the continuous umbrella that the tuples are drawn from</span></span></span>
-<span class="r-in"><span><span class="fu">umbrella_plot</span><span class="op">(</span><span class="fu"><a href="sd_bounds_curve.html">sd_bounds_curve</a></span><span class="op">(</span>l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">umbrella_plot</span><span class="op">(</span><span class="fu"><a href="sd_bounds_curve.html">sd_bounds_curve</a></span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="umbrella_plot-4.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># the same without kinks: its edges are smooth arcs</span></span></span>
-<span class="r-in"><span><span class="fu">umbrella_plot</span><span class="op">(</span><span class="fu"><a href="sd_region_data.html">sd_region_data</a></span><span class="op">(</span>l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="fl">12</span>, rule <span class="op">=</span> <span class="st">"mean_naive_floor"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">umbrella_plot</span><span class="op">(</span><span class="fu"><a href="sd_region_data.html">sd_region_data</a></span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="fl">12</span>, rule <span class="op">=</span> <span class="st">"mean_naive_floor"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="umbrella_plot-5.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>

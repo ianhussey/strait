@@ -13,7 +13,7 @@ an error. The counterpart of brimmer_map() for the exact test."><meta property="
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,7 +85,8 @@ lattice serves every report of a design and is built once, so certifying a
 200-row table on one design costs barely more than certifying one row of it.
 Repeated <code>(mean, sd)</code> pairs within a design are computed once and reused.
 Row order is preserved.</p>
-<p>Recognised per row (column or constant): <code>l</code>, <code>u</code>, <code>n</code>, <code>mean</code>, <code>sd</code>,
+<p>Recognised per row (column or constant): <code>scale_min</code>, <code>scale_max</code>, <code>n</code>,
+<code>mean</code>, <code>sd</code>,
 <code>digits_mean</code>, <code>digits_sd</code>, <code>scoring</code>, <code>n_items</code>.</p>
 <p><code>rounding</code>, <code>max_cells</code>, <code>search_budget</code> and <code>engine</code> may be given only as
 constants, never as columns. <code>rounding</code> is a <em>set</em> of admitted rules rather
@@ -106,7 +107,7 @@ closed-form screen to run first.</p></div>
 <span class="r-in"><span><span class="co"># one design, one lattice. Rows 2 and 3 are both impossible, for different</span></span></span>
 <span class="r-in"><span><span class="co"># reasons: row 3 already fails GRIM and GRIMMER, while row 2 clears every</span></span></span>
 <span class="r-in"><span><span class="co"># closed-form screen and is caught only here.</span></span></span>
-<span class="r-in"><span><span class="fu">brimmest_map</span><span class="op">(</span><span class="va">reports</span>, l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">9</span>, digits_mean <span class="op">=</span> <span class="fl">1</span>,</span></span>
+<span class="r-in"><span><span class="fu">brimmest_map</span><span class="op">(</span><span class="va">reports</span>, scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">9</span>, digits_mean <span class="op">=</span> <span class="fl">1</span>,</span></span>
 <span class="r-in"><span>                  digits_sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    mean    sd possible rules    </span>
@@ -119,7 +120,7 @@ closed-form screen to run first.</p></div>
 <span class="r-in"><span><span class="va">mixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3.0</span>, <span class="fl">1.3</span>, <span class="fl">4.0</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                    sd   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">0.9</span>, <span class="fl">1.5</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                    n    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">9</span>, <span class="fl">9</span>, <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">brimmest_map</span><span class="op">(</span><span class="va">mixed</span>, l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">5</span>, digits_mean <span class="op">=</span> <span class="fl">1</span>, digits_sd <span class="op">=</span> <span class="fl">1</span>,</span></span>
+<span class="r-in"><span><span class="fu">brimmest_map</span><span class="op">(</span><span class="va">mixed</span>, scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">5</span>, digits_mean <span class="op">=</span> <span class="fl">1</span>, digits_sd <span class="op">=</span> <span class="fl">1</span>,</span></span>
 <span class="r-in"><span>                  include_inputs <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 2</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   possible rules    </span>

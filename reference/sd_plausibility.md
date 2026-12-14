@@ -10,28 +10,29 @@ hard (arithmetic) bounds for integer data.
 
 ``` r
 sd_plausibility(
-  l,
-  u,
+  scale_min,
+  scale_max,
   n,
   mean,
   sd = NULL,
   ...,
   rho = NULL,
   tau = 0,
-  p = 0.01,
+  tail_prob = 0.01,
   method = c("chisq2", "chisq3", "cf", "exact"),
   condition_on_mean = TRUE,
   digits_mean = NULL,
-  K = 41
+  n_nodes = 41
 )
 ```
 
 ## Arguments
 
-- l, u:
+- scale_min, scale_max:
 
-  Scale limits (scalars). `u - l` must be a whole number: the model is
-  for integer scores. Rescale mean-scored scales to sum scores.
+  (\\l\\, \\u\\ in the article) Scale limits (scalars). `u - l` must be
+  a whole number: the model is for integer scores. Rescale mean-scored
+  scales to sum scores.
 
 - n:
 
@@ -64,7 +65,7 @@ sd_plausibility(
 
   Between-study SD of `rho`, \\\ge 0\\. Default 0.
 
-- p:
+- tail_prob:
 
   Tail probability in **each** tail, in (0, 0.5); several values give
   several rows. Default 0.01.
@@ -83,7 +84,7 @@ sd_plausibility(
   bounds (minimum and maximum over every sum that rounds to `mean`) and
   for exact conditioning. `NULL` or `NA` treats `mean` as exact.
 
-- K:
+- n_nodes:
 
   Number of quadrature nodes for the \\\rho\\ mixture.
 
@@ -171,27 +172,27 @@ for estimating `rho`.
 ``` r
 # BDI-II (0-63), M = 25, SD = 8 sets rho by the method of moments
 sd_plausibility(0, 63, n = c(20, 50, 100, 500), mean = 25, sd = 8,
-                p = c(0.01, 0.001))
+                tail_prob = c(0.01, 0.001))
 #> # A tibble: 8 × 17
-#>       l     u  mean     n     p method conditional    mu    rho   tau sigma
-#>   <dbl> <dbl> <dbl> <dbl> <dbl> <chr>  <lgl>       <dbl>  <dbl> <dbl> <dbl>
-#> 1     0    63    25    20 0.01  chisq2 TRUE        0.397 0.0523     0  8.00
-#> 2     0    63    25    20 0.001 chisq2 TRUE        0.397 0.0523     0  8.00
-#> 3     0    63    25    50 0.01  chisq2 TRUE        0.397 0.0523     0  8.00
-#> 4     0    63    25    50 0.001 chisq2 TRUE        0.397 0.0523     0  8.00
-#> 5     0    63    25   100 0.01  chisq2 TRUE        0.397 0.0523     0  8.00
-#> 6     0    63    25   100 0.001 chisq2 TRUE        0.397 0.0523     0  8.00
-#> 7     0    63    25   500 0.01  chisq2 TRUE        0.397 0.0523     0  8.00
-#> 8     0    63    25   500 0.001 chisq2 TRUE        0.397 0.0523     0  8.00
-#> # ℹ 6 more variables: hard_min <dbl>, hard_max <dbl>, lower <dbl>, upper <dbl>,
-#> #   clipped <chr>, note <chr>
+#>   scale_min scale_max  mean     n tail_prob method conditional    mu    rho
+#>       <dbl>     <dbl> <dbl> <dbl>     <dbl> <chr>  <lgl>       <dbl>  <dbl>
+#> 1         0        63    25    20     0.01  chisq2 TRUE        0.397 0.0523
+#> 2         0        63    25    20     0.001 chisq2 TRUE        0.397 0.0523
+#> 3         0        63    25    50     0.01  chisq2 TRUE        0.397 0.0523
+#> 4         0        63    25    50     0.001 chisq2 TRUE        0.397 0.0523
+#> 5         0        63    25   100     0.01  chisq2 TRUE        0.397 0.0523
+#> 6         0        63    25   100     0.001 chisq2 TRUE        0.397 0.0523
+#> 7         0        63    25   500     0.01  chisq2 TRUE        0.397 0.0523
+#> 8         0        63    25   500     0.001 chisq2 TRUE        0.397 0.0523
+#> # ℹ 8 more variables: tau <dbl>, sigma <dbl>, hard_min <dbl>, hard_max <dbl>,
+#> #   lower <dbl>, upper <dbl>, clipped <chr>, note <chr>
 
 # a corpus prediction with heterogeneity
 sd_plausibility(0, 63, n = 50, mean = 25, rho = 0.05, tau = 0.02)
 #> # A tibble: 1 × 17
-#>       l     u  mean     n     p method conditional    mu   rho   tau sigma
-#>   <dbl> <dbl> <dbl> <dbl> <dbl> <chr>  <lgl>       <dbl> <dbl> <dbl> <dbl>
-#> 1     0    63    25    50  0.01 chisq2 TRUE        0.397  0.05  0.02  7.86
-#> # ℹ 6 more variables: hard_min <dbl>, hard_max <dbl>, lower <dbl>, upper <dbl>,
-#> #   clipped <chr>, note <chr>
+#>   scale_min scale_max  mean     n tail_prob method conditional    mu   rho   tau
+#>       <dbl>     <dbl> <dbl> <dbl>     <dbl> <chr>  <lgl>       <dbl> <dbl> <dbl>
+#> 1         0        63    25    50      0.01 chisq2 TRUE        0.397  0.05  0.02
+#> # ℹ 7 more variables: sigma <dbl>, hard_min <dbl>, hard_max <dbl>, lower <dbl>,
+#> #   upper <dbl>, clipped <chr>, note <chr>
 ```

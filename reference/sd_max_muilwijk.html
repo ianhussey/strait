@@ -17,7 +17,7 @@ form most often cited in the literature and is useful as a reference curve."><me
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,7 +54,7 @@ form most often cited in the literature and is useful as a reference curve.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sd_max_muilwijk</span><span class="op">(</span><span class="va">mean</span>, <span class="va">n</span>, <span class="va">lower</span>, <span class="va">upper</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sd_max_muilwijk</span><span class="op">(</span><span class="va">mean</span>, <span class="va">n</span>, <span class="va">scale_min</span>, <span class="va">scale_max</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -69,8 +69,8 @@ form most often cited in the literature and is useful as a reference curve.</p>
 <dd><p>Integer scalar, sample size, <code>n &gt;= 2</code>.</p></dd>
 
 
-<dt id="arg-lower-upper">lower, upper<a class="anchor" aria-label="anchor" href="#arg-lower-upper"></a></dt>
-<dd><p>Numeric scalars, the limits.</p></dd>
+<dt id="arg-scale-min-scale-max">scale_min, scale_max<a class="anchor" aria-label="anchor" href="#arg-scale-min-scale-max"></a></dt>
+<dd><p>(\(l\), \(u\) in the article) Numeric scalars, the limits.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -92,11 +92,11 @@ between any other two values is the ceiling for data confined to them, which
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># the smooth arch, highest at the scale midpoint</span></span></span>
-<span class="r-in"><span><span class="fu">sd_max_muilwijk</span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">6</span><span class="op">)</span>, n <span class="op">=</span> <span class="fl">30</span>, lower <span class="op">=</span> <span class="fl">1</span>, upper <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">sd_max_muilwijk</span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">6</span><span class="op">)</span>, n <span class="op">=</span> <span class="fl">30</span>, scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2.274294 3.051286 2.274294</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># it is not sharp: the parity-corrected ceiling never exceeds it</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="sd_max_structure_s.html">sd_max_structure_s</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">6</span><span class="op">)</span>, n <span class="op">=</span> <span class="fl">30</span>, lower <span class="op">=</span> <span class="fl">1</span>, upper <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="sd_max_structure_s.html">sd_max_structure_s</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">6</span><span class="op">)</span>, n <span class="op">=</span> <span class="fl">30</span>, scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2.274294 3.051286 2.274294</span>
 </code></pre></div>
     </div>

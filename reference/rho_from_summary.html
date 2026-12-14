@@ -15,7 +15,7 @@ unbiased for \(\rho\) (given \(\mu\)), with sampling variance
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,15 +51,15 @@ unbiased for \(\rho\) (given \(\mu\)), with sampling variance
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">rho_from_summary</span><span class="op">(</span><span class="va">l</span>, <span class="va">u</span>, <span class="va">n</span>, <span class="va">mean</span>, <span class="va">sd</span>, <span class="va">...</span>, rho_var <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">rho_from_summary</span><span class="op">(</span><span class="va">scale_min</span>, <span class="va">scale_max</span>, <span class="va">n</span>, <span class="va">mean</span>, <span class="va">sd</span>, <span class="va">...</span>, rho_var <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-l-u">l, u<a class="anchor" aria-label="anchor" href="#arg-l-u"></a></dt>
-<dd><p>Scale limits (scalars); <code>u - l</code> a whole number \(\ge 2\)
+<dl><dt id="arg-scale-min-scale-max">scale_min, scale_max<a class="anchor" aria-label="anchor" href="#arg-scale-min-scale-max"></a></dt>
+<dd><p>(\(l\), \(u\) in the article) Scale limits (scalars); <code>u - l</code> a whole number \(\ge 2\)
 (on a two-point scale \(\rho\) is not identified).</p></dd>
 
 

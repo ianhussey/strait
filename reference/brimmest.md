@@ -8,8 +8,8 @@ bounded integer scale, obtained without reconstructing any dataset.
 
 ``` r
 brimmest(
-  l,
-  u,
+  scale_min,
+  scale_max,
   n,
   mean,
   sd,
@@ -26,10 +26,11 @@ brimmest(
 
 ## Arguments
 
-- l, u:
+- scale_min, scale_max:
 
-  Numeric scalars, the scale limits. Integer-valued (in mean-score units
-  when `n_items > 1` and `scoring` is `"meanscored"`).
+  (\\l\\, \\u\\ in the article) Numeric scalars, the scale limits.
+  Integer-valued (in mean-score units when `n_items > 1` and `scoring`
+  is `"meanscored"`).
 
 - n:
 
@@ -197,7 +198,7 @@ for the lattice itself.
 
 ``` r
 # a report a real 1-5 scale sample can produce
-brimmest(l = 1, u = 5, n = 9, mean = 3.0, sd = 1.0, digits_mean = 1,
+brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 3.0, sd = 1.0, digits_mean = 1,
          digits_sd = 1)
 #> # A tibble: 1 × 4
 #>    mean    sd possible rules  
@@ -206,7 +207,7 @@ brimmest(l = 1, u = 5, n = 9, mean = 3.0, sd = 1.0, digits_mean = 1,
 
 # inside the SD bounds and passing GRIM and GRIMMER, yet no integer
 # sample produces it: the residual blind spot of the closed-form screen
-brimmest(l = 1, u = 5, n = 9, mean = 1.3, sd = 0.9, digits_mean = 1,
+brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 1.3, sd = 0.9, digits_mean = 1,
          digits_sd = 1)
 #> # A tibble: 1 × 4
 #>    mean    sd possible rules
@@ -214,7 +215,7 @@ brimmest(l = 1, u = 5, n = 9, mean = 1.3, sd = 0.9, digits_mean = 1,
 #> 1   1.3   0.9 FALSE    ""   
 
 # one lattice certifies many reports at once
-brimmest(l = 1, u = 5, n = 9, digits_mean = 1, digits_sd = 1,
+brimmest(scale_min = 1, scale_max = 5, n = 9, digits_mean = 1, digits_sd = 1,
          mean = c(3.0, 1.3, 2.5), sd = c(1.0, 0.9, 1.2))
 #> # A tibble: 3 × 4
 #>    mean    sd possible rules    

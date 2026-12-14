@@ -13,7 +13,7 @@ handled by reflection.
 
 ``` r
 sd_min_one_pin(
-  pin,
+  observed,
   n,
   mean,
   granularity = "continuous",
@@ -23,9 +23,9 @@ sd_min_one_pin(
 
 ## Arguments
 
-- pin:
+- observed:
 
-  Numeric scalar, the attained extreme.
+  Numeric scalar, the attained extreme (the pin in the article).
 
 - n:
 
@@ -51,10 +51,10 @@ Numeric scalar, the minimum sample SD.
 
 ``` r
 # an observed maximum of 7 alongside a mean of 3 forces some spread
-sd_min_one_pin(pin = 7, n = 30, mean = 3)
+sd_min_one_pin(observed = 7, n = 30, mean = 3)
 #> [1] 0.7554794
 
 # the mirror case: an observed minimum of 1 alongside a mean of 5
-sd_min_one_pin(pin = 1, n = 30, mean = 5, side = "min")
+sd_min_one_pin(observed = 1, n = 30, mean = 5, side = "min")
 #> [1] 0.7554794
 ```

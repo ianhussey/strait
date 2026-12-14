@@ -54,8 +54,8 @@ serves every report of a design and is built once, so certifying a
 it. Repeated `(mean, sd)` pairs within a design are computed once and
 reused. Row order is preserved.
 
-Recognised per row (column or constant): `l`, `u`, `n`, `mean`, `sd`,
-`digits_mean`, `digits_sd`, `scoring`, `n_items`.
+Recognised per row (column or constant): `scale_min`, `scale_max`, `n`,
+`mean`, `sd`, `digits_mean`, `digits_sd`, `scoring`, `n_items`.
 
 `rounding`, `max_cells`, `search_budget` and `engine` may be given only
 as constants, never as columns. `rounding` is a *set* of admitted rules
@@ -79,7 +79,7 @@ reports <- data.frame(mean = c(3.0, 1.3, 2.5),
 # one design, one lattice. Rows 2 and 3 are both impossible, for different
 # reasons: row 3 already fails GRIM and GRIMMER, while row 2 clears every
 # closed-form screen and is caught only here.
-brimmest_map(reports, l = 1, u = 5, n = 9, digits_mean = 1,
+brimmest_map(reports, scale_min = 1, scale_max = 5, n = 9, digits_mean = 1,
                   digits_sd = 1)
 #> # A tibble: 3 × 4
 #>    mean    sd possible rules    
@@ -92,7 +92,7 @@ brimmest_map(reports, l = 1, u = 5, n = 9, digits_mean = 1,
 mixed <- data.frame(mean = c(3.0, 1.3, 4.0),
                     sd   = c(1.0, 0.9, 1.5),
                     n    = c(9, 9, 12))
-brimmest_map(mixed, l = 1, u = 5, digits_mean = 1, digits_sd = 1,
+brimmest_map(mixed, scale_min = 1, scale_max = 5, digits_mean = 1, digits_sd = 1,
                   include_inputs = FALSE)
 #> # A tibble: 3 × 2
 #>   possible rules    

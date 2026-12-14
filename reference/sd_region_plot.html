@@ -17,7 +17,7 @@ figure in the STRAIT article."><meta property="og:image" content="https://ianhus
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,22 +114,22 @@ Applied to both axes.</p></dd>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">quasi</span> <span class="op">&lt;-</span> <span class="fu"><a href="sd_region_data.html">sd_region_data</a></span><span class="op">(</span>l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">7</span>, rule <span class="op">=</span> <span class="st">"quasi"</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">quasi</span> <span class="op">&lt;-</span> <span class="fu"><a href="sd_region_data.html">sd_region_data</a></span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">7</span>, rule <span class="op">=</span> <span class="st">"quasi"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">sd_region_plot</span><span class="op">(</span><span class="va">quasi</span><span class="op">)</span>                                   <span class="co"># sharp, GRIM-free</span></span></span>
 <span class="r-plt img"><img src="sd_region_plot-1.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">sd_region_plot</span><span class="op">(</span><span class="fu"><a href="sd_region_data.html">sd_region_data</a></span><span class="op">(</span>l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">7</span>, rule <span class="op">=</span> <span class="st">"mean"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span><span class="fu">sd_region_plot</span><span class="op">(</span><span class="fu"><a href="sd_region_data.html">sd_region_data</a></span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">7</span>, rule <span class="op">=</span> <span class="st">"mean"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>               reference <span class="op">=</span> <span class="va">quasi</span><span class="op">)</span>                       <span class="co"># Bhatia-Davis</span></span></span>
 <span class="r-plt img"><img src="sd_region_plot-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="co"># digits = 1 keeps the reporting grid small: the lattice rules screen every</span></span></span>
 <span class="r-in"><span><span class="co"># cell with GRIMMER</span></span></span>
-<span class="r-in"><span><span class="fu">sd_region_plot</span><span class="op">(</span><span class="fu"><a href="sd_region_data.html">sd_region_data</a></span><span class="op">(</span>l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">7</span>, rule <span class="op">=</span> <span class="st">"integer"</span>,</span></span>
+<span class="r-in"><span><span class="fu">sd_region_plot</span><span class="op">(</span><span class="fu"><a href="sd_region_data.html">sd_region_data</a></span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">7</span>, rule <span class="op">=</span> <span class="st">"integer"</span>,</span></span>
 <span class="r-in"><span>                              digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>               reference <span class="op">=</span> <span class="va">quasi</span><span class="op">)</span>                       <span class="co"># attainable tuples</span></span></span>
 <span class="r-plt img"><img src="sd_region_plot-3.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">sd_region_plot</span><span class="op">(</span><span class="fu"><a href="sd_region_data.html">sd_region_data</a></span><span class="op">(</span>l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">7</span>, rule <span class="op">=</span> <span class="st">"alpha"</span>,</span></span>
+<span class="r-in"><span><span class="fu">sd_region_plot</span><span class="op">(</span><span class="fu"><a href="sd_region_data.html">sd_region_data</a></span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">7</span>, rule <span class="op">=</span> <span class="st">"alpha"</span>,</span></span>
 <span class="r-in"><span>                              n_items <span class="op">=</span> <span class="fl">2</span>, alpha <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>               reference <span class="op">=</span> <span class="fu"><a href="sd_region_data.html">sd_region_data</a></span><span class="op">(</span>l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">7</span>,</span></span>
+<span class="r-in"><span>               reference <span class="op">=</span> <span class="fu"><a href="sd_region_data.html">sd_region_data</a></span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">7</span>,</span></span>
 <span class="r-in"><span>                                          rule <span class="op">=</span> <span class="st">"quasi"</span>, n_items <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="sd_region_plot-4.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>

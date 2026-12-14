@@ -27,7 +27,7 @@ constraint set); this is reported rather than clipped."><meta property="og:image
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,15 +69,15 @@ constraint set); this is reported rather than clipped.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sd_bounds_alpha</span><span class="op">(</span><span class="va">l</span>, <span class="va">u</span>, <span class="va">n</span>, <span class="va">mean</span>, <span class="va">granularity</span>, <span class="va">alpha</span>, <span class="va">k_items</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sd_bounds_alpha</span><span class="op">(</span><span class="va">scale_min</span>, <span class="va">scale_max</span>, <span class="va">n</span>, <span class="va">mean</span>, <span class="va">granularity</span>, <span class="va">alpha</span>, <span class="va">n_items</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-l-u">l, u<a class="anchor" aria-label="anchor" href="#arg-l-u"></a></dt>
-<dd><p>Numeric scalars, limits of the SUM score (composite units).</p></dd>
+<dl><dt id="arg-scale-min-scale-max">scale_min, scale_max<a class="anchor" aria-label="anchor" href="#arg-scale-min-scale-max"></a></dt>
+<dd><p>(\(l\), \(u\) in the article) Numeric scalars, limits of the SUM score (composite units).</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
@@ -96,8 +96,8 @@ constraint set); this is reported rather than clipped.</p>
 <dd><p>Numeric scalar, reported Cronbach's alpha, <code>alpha &lt; 1</code>.</p></dd>
 
 
-<dt id="arg-k-items">k_items<a class="anchor" aria-label="anchor" href="#arg-k-items"></a></dt>
-<dd><p>Integer scalar, number of items, <code>k_items &gt;= 1</code>.</p></dd>
+<dt id="arg-n-items">n_items<a class="anchor" aria-label="anchor" href="#arg-n-items"></a></dt>
+<dd><p>Integer scalar, number of items (\(k\) in the article), <code>n_items &gt;= 1</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -108,8 +108,8 @@ constraint set); this is reported rather than clipped.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># a 3-item 1-5 battery, so the sum score runs 3-15</span></span></span>
-<span class="r-in"><span><span class="fu">sd_bounds_alpha</span><span class="op">(</span>l <span class="op">=</span> <span class="fl">3</span>, u <span class="op">=</span> <span class="fl">15</span>, n <span class="op">=</span> <span class="fl">50</span>, mean <span class="op">=</span> <span class="fl">9.4</span>, granularity <span class="op">=</span> <span class="st">"continuous"</span>,</span></span>
-<span class="r-in"><span>                alpha <span class="op">=</span> <span class="fl">0.8</span>, k_items <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">sd_bounds_alpha</span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">3</span>, scale_max <span class="op">=</span> <span class="fl">15</span>, n <span class="op">=</span> <span class="fl">50</span>, mean <span class="op">=</span> <span class="fl">9.4</span>, granularity <span class="op">=</span> <span class="st">"continuous"</span>,</span></span>
+<span class="r-in"><span>                alpha <span class="op">=</span> <span class="fl">0.8</span>, n_items <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $min_sd</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -127,8 +127,8 @@ constraint set); this is reported rather than clipped.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># integer items lift the floor off zero and tighten the ceiling</span></span></span>
-<span class="r-in"><span><span class="fu">sd_bounds_alpha</span><span class="op">(</span>l <span class="op">=</span> <span class="fl">3</span>, u <span class="op">=</span> <span class="fl">15</span>, n <span class="op">=</span> <span class="fl">50</span>, mean <span class="op">=</span> <span class="fl">9.4</span>, granularity <span class="op">=</span> <span class="st">"integer"</span>,</span></span>
-<span class="r-in"><span>                alpha <span class="op">=</span> <span class="fl">0.8</span>, k_items <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">sd_bounds_alpha</span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">3</span>, scale_max <span class="op">=</span> <span class="fl">15</span>, n <span class="op">=</span> <span class="fl">50</span>, mean <span class="op">=</span> <span class="fl">9.4</span>, granularity <span class="op">=</span> <span class="st">"integer"</span>,</span></span>
+<span class="r-in"><span>                alpha <span class="op">=</span> <span class="fl">0.8</span>, n_items <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $min_sd</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.7244179</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

@@ -12,7 +12,7 @@ observation is the one free real.
 ## Usage
 
 ``` r
-sd_max_structure_s(mean, n, lower, upper)
+sd_max_structure_s(mean, n, scale_min, scale_max)
 ```
 
 ## Arguments
@@ -25,9 +25,9 @@ sd_max_structure_s(mean, n, lower, upper)
 
   Integer scalar, sample size, `n >= 2`.
 
-- lower, upper:
+- scale_min, scale_max:
 
-  Numeric scalars, the effective limits.
+  (\\l\\, \\u\\ in the article) Numeric scalars, the effective limits.
 
 ## Value
 
@@ -37,10 +37,10 @@ Numeric vector, the maximum sample SD at each mean.
 
 ``` r
 # the sharp mean-conditional ceiling across a 1-7 scale
-sd_max_structure_s(mean = c(2, 4, 6), n = 30, lower = 1, upper = 7)
+sd_max_structure_s(mean = c(2, 4, 6), n = 30, scale_min = 1, scale_max = 7)
 #> [1] 2.274294 3.051286 2.274294
 
 # a mean at a limit forces every observation there, so the SD is 0
-sd_max_structure_s(mean = 1, n = 30, lower = 1, upper = 7)
+sd_max_structure_s(mean = 1, n = 30, scale_min = 1, scale_max = 7)
 #> [1] 0
 ```

@@ -10,10 +10,10 @@ bounds. With none supplied the only bound is `0 <= s < Inf`.
 
 ``` r
 sd_bounds(
-  l = NULL,
-  u = NULL,
-  a = NULL,
-  b = NULL,
+  scale_min = NULL,
+  scale_max = NULL,
+  observed_min = NULL,
+  observed_max = NULL,
   n = NULL,
   mean = NULL,
   digits_mean = NULL,
@@ -29,13 +29,14 @@ sd_bounds(
 
 ## Arguments
 
-- l, u:
+- scale_min, scale_max:
 
-  Numeric scalars or NULL, logical limits.
+  (\\l\\, \\u\\ in the article) Numeric scalars or NULL, logical limits.
 
-- a, b:
+- observed_min, observed_max:
 
-  Numeric scalars or NULL, observed (attained) extremes.
+  (\\a\\, \\b\\ in the article) Numeric scalars or NULL, observed
+  (attained) extremes.
 
 - n:
 
@@ -99,13 +100,14 @@ no `sd` supplied), `note`.
 
 Constraint semantics:
 
-- `l`, `u` — logical scale limits (walls): observations lie in `[l, u]`
-  but need not touch either limit.
+- `scale_min`, `scale_max` (\\l\\, \\u\\ in the article and below) —
+  logical scale limits (walls): observations lie in `[l, u]` but need
+  not touch either limit.
 
-- `a`, `b` — observed extremes (attained): at least one observation
-  equals each. `a` supersedes `l` and `b` supersedes `u` (a wall beyond
-  an attained extreme is vacuous). Attainment leaves ceilings unchanged
-  but creates nonzero floors.
+- `observed_min`, `observed_max` (\\a\\, \\b\\) — observed extremes
+  (attained): at least one observation equals each. `a` supersedes `l`
+  and `b` supersedes `u` (a wall beyond an attained extreme is vacuous).
+  Attainment leaves ceilings unchanged but creates nonzero floors.
 
 - `n` — sample size (required for any mean-conditional bound).
 
@@ -173,32 +175,32 @@ sd_bounds()                                     # 0 <= s < Inf
 #>   min_sd max_sd feasible min_rule max_rule  grim  grimmer sd_in_bounds note 
 #>    <dbl>  <dbl> <lgl>    <chr>    <chr>     <lgl> <lgl>   <lgl>        <chr>
 #> 1      0    Inf TRUE     s >= 0   unbounded NA    NA      NA           NA   
-sd_bounds(l = 1, u = 5)                         # range-only ceiling
+sd_bounds(scale_min = 1, scale_max = 5)                         # range-only ceiling
 #> # A tibble: 1 × 9
 #>   min_sd max_sd feasible min_rule max_rule      grim  grimmer sd_in_bounds note 
 #>    <dbl>  <dbl> <lgl>    <chr>    <chr>         <lgl> <lgl>   <lgl>        <chr>
 #> 1      0   2.83 TRUE     s >= 0   span/sqrt(2)… NA    NA      NA           NA   
-sd_bounds(l = 1, u = 5, n = 9)                  # parity ceiling
+sd_bounds(scale_min = 1, scale_max = 5, n = 9)                  # parity ceiling
 #> # A tibble: 1 × 9
 #>   min_sd max_sd feasible min_rule max_rule      grim  grimmer sd_in_bounds note 
 #>    <dbl>  <dbl> <lgl>    <chr>    <chr>         <lgl> <lgl>   <lgl>        <chr>
 #> 1      0   2.11 TRUE     s >= 0   parity ceili… NA    NA      NA           NA   
-sd_bounds(l = 1, u = 5, n = 9, mean = 2)        # sharp mean-conditional
+sd_bounds(scale_min = 1, scale_max = 5, n = 9, mean = 2)        # sharp mean-conditional
 #> # A tibble: 1 × 9
 #>   min_sd max_sd feasible min_rule max_rule      grim  grimmer sd_in_bounds note 
 #>    <dbl>  <dbl> <lgl>    <chr>    <chr>         <lgl> <lgl>   <lgl>        <chr>
 #> 1      0   1.73 TRUE     s >= 0   Structure S … NA    NA      NA           NA   
-sd_bounds(l = 1, u = 5, n = 9, mean = 2.44, granularity = "quasiinteger")
+sd_bounds(scale_min = 1, scale_max = 5, n = 9, mean = 2.44, granularity = "quasiinteger")
 #> # A tibble: 1 × 9
 #>   min_sd max_sd feasible min_rule      max_rule grim  grimmer sd_in_bounds note 
 #>    <dbl>  <dbl> <lgl>    <chr>         <chr>    <lgl> <lgl>   <lgl>        <chr>
 #> 1  0.522   1.94 TRUE     quasiinteger… Structu… NA    NA      NA           NA   
-sd_bounds(a = 2, b = 4, n = 9, mean = 2.44, granularity = "integer")   # attained
+sd_bounds(observed_min = 2, observed_max = 4, n = 9, mean = 2.44, granularity = "integer")   # attained
 #> # A tibble: 1 × 9
 #>   min_sd max_sd feasible min_rule max_rule grim  grimmer sd_in_bounds note      
 #>    <dbl>  <dbl> <lgl>    <chr>    <chr>    <lgl> <lgl>   <lgl>        <chr>     
 #> 1     NA     NA FALSE    NA       NA       NA    NA      NA           mean is G…
-sd_bounds(l = 1, b = 4, n = 9, mean = 3.5, granularity = "integer")    # mixed
+sd_bounds(scale_min = 1, observed_max = 4, n = 9, mean = 3.5, granularity = "integer")    # mixed
 #> # A tibble: 1 × 9
 #>   min_sd max_sd feasible min_rule max_rule grim  grimmer sd_in_bounds note      
 #>    <dbl>  <dbl> <lgl>    <chr>    <chr>    <lgl> <lgl>   <lgl>        <chr>     
@@ -206,21 +208,21 @@ sd_bounds(l = 1, b = 4, n = 9, mean = 3.5, granularity = "integer")    # mixed
 
 # reported mean rounded to 2 dp: envelope over [2.965, 2.975];
 # GRIM verdict deferred to scrutiny
-sd_bounds(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+sd_bounds(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
           rounding = "up_or_down", granularity = "integer")
 #> # A tibble: 1 × 9
 #>   min_sd max_sd feasible min_rule      max_rule grim  grimmer sd_in_bounds note 
 #>    <dbl>  <dbl> <lgl>    <chr>         <chr>    <lgl> <lgl>   <lgl>        <chr>
 #> 1  0.183   2.83 TRUE     integer floo… Structu… TRUE  NA      NA           mean…
 # with a reported SD: adds scrutiny's GRIMMER verdict and the bounds check
-sd_bounds(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+sd_bounds(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
           sd = 2.83, digits_sd = 2, rounding = "up_or_down", granularity = "integer")
 #> # A tibble: 1 × 9
 #>   min_sd max_sd feasible min_rule      max_rule grim  grimmer sd_in_bounds note 
 #>    <dbl>  <dbl> <lgl>    <chr>         <chr>    <lgl> <lgl>   <lgl>        <chr>
 #> 1  0.183   2.83 TRUE     integer floo… Structu… TRUE  TRUE    TRUE         mean…
 # truncated reporting
-sd_bounds(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+sd_bounds(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
           rounding = "trunc", granularity = "quasiinteger")
 #> # A tibble: 1 × 9
 #>   min_sd max_sd feasible min_rule      max_rule grim  grimmer sd_in_bounds note 
@@ -228,14 +230,14 @@ sd_bounds(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
 #> 1  0.110   2.85 TRUE     quasiinteger… Structu… NA    NA      NA           mean…
 
 # sum-scored 3-item composite (l, u, mean in sum units) with alpha
-sd_bounds(l = 3, u = 15, n = 20, mean = 9, granularity = "integer",
+sd_bounds(scale_min = 3, scale_max = 15, n = 20, mean = 9, granularity = "integer",
           scoring = "sumscored", n_items = 3, alpha = 0.8)
 #> # A tibble: 1 × 9
 #>   min_sd max_sd feasible min_rule max_rule      grim  grimmer sd_in_bounds note 
 #>    <dbl>  <dbl> <lgl>    <chr>    <chr>         <lgl> <lgl>   <lgl>        <chr>
 #> 1      0   5.20 TRUE     s >= 0   alpha ceiling NA    NA      NA           exac…
 # the same composite reported as an item mean (l, u, mean in mean units)
-sd_bounds(l = 1, u = 5, n = 20, mean = 3, granularity = "integer",
+sd_bounds(scale_min = 1, scale_max = 5, n = 20, mean = 3, granularity = "integer",
           scoring = "meanscored", n_items = 3, alpha = 0.8)
 #> # A tibble: 1 × 9
 #>   min_sd max_sd feasible min_rule max_rule      grim  grimmer sd_in_bounds note 

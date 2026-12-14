@@ -10,23 +10,25 @@ attained minimum). `-Inf`/`Inf` when a side is absent.
 
 ``` r
 feasible_mean_band(
-  lower = NULL,
-  upper = NULL,
-  lower_attained = FALSE,
-  upper_attained = FALSE,
+  scale_min = NULL,
+  scale_max = NULL,
+  min_attained = FALSE,
+  max_attained = FALSE,
   n = NULL
 )
 ```
 
 ## Arguments
 
-- lower, upper:
+- scale_min, scale_max:
 
-  Numeric scalars or NULL, the effective limits.
+  (\\l\\, \\u\\ in the article) Numeric scalars or NULL, the effective
+  limits.
 
-- lower_attained, upper_attained:
+- min_attained, max_attained:
 
-  Logical, is each limit attained?
+  Logical: is `scale_min` (respectively `scale_max`) an attained
+  observed extreme rather than a wall?
 
 - n:
 
@@ -40,15 +42,15 @@ Numeric length-2 vector, the closed feasible mean interval.
 
 ``` r
 # walls alone admit any mean on the scale
-feasible_mean_band(lower = 1, upper = 7, n = 30)
+feasible_mean_band(scale_min = 1, scale_max = 7, n = 30)
 #> [1] 1 7
 
 # an attained maximum pins one observation at 7, lifting the lowest mean
-feasible_mean_band(lower = 1, upper = 7, upper_attained = TRUE, n = 30)
+feasible_mean_band(scale_min = 1, scale_max = 7, max_attained = TRUE, n = 30)
 #> [1] 1.2 7.0
 
 # both extremes attained narrows the band at each end
-feasible_mean_band(lower = 1, upper = 7, lower_attained = TRUE,
-                   upper_attained = TRUE, n = 30)
+feasible_mean_band(scale_min = 1, scale_max = 7, min_attained = TRUE,
+                   max_attained = TRUE, n = 30)
 #> [1] 1.2 6.8
 ```

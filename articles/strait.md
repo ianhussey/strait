@@ -19,7 +19,7 @@ bounds.
 
 ``` r
 
-sd_bounds(l = 1, u = 5)                          # scale limits only
+sd_bounds(scale_min = 1, scale_max = 5)                          # scale limits only
 ```
 
     ## # A tibble: 1 × 9
@@ -29,7 +29,7 @@ sd_bounds(l = 1, u = 5)                          # scale limits only
 
 ``` r
 
-sd_bounds(l = 1, u = 5, n = 9)                   # + sample size (parity ceiling)
+sd_bounds(scale_min = 1, scale_max = 5, n = 9)                   # + sample size (parity ceiling)
 ```
 
     ## # A tibble: 1 × 9
@@ -39,7 +39,7 @@ sd_bounds(l = 1, u = 5, n = 9)                   # + sample size (parity ceiling
 
 ``` r
 
-sd_bounds(l = 1, u = 5, n = 9, mean = 2)         # + mean (sharp ceiling)
+sd_bounds(scale_min = 1, scale_max = 5, n = 9, mean = 2)         # + mean (sharp ceiling)
 ```
 
     ## # A tibble: 1 × 9
@@ -60,7 +60,7 @@ defined at every mean and so never has GRIM holes.
 
 ``` r
 
-sd_bounds(l = 1, u = 5, n = 9, mean = 2.44, granularity = "quasiinteger")
+sd_bounds(scale_min = 1, scale_max = 5, n = 9, mean = 2.44, granularity = "quasiinteger")
 ```
 
     ## # A tibble: 1 × 9
@@ -88,7 +88,7 @@ the narrower band implied by any reported attained extremes, and — under
 ``` r
 
 # an ordinary mean
-brim(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2, granularity = "integer")
+brim(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2, granularity = "integer")
 ```
 
     ## # A tibble: 1 × 8
@@ -99,7 +99,7 @@ brim(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2, granularity = "integer"
 ``` r
 
 # GRIM-impossible: 30 x 3.51 is not a whole number
-brim(l = 1, u = 7, n = 30, mean = 3.51, digits_mean = 2, granularity = "integer")
+brim(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2, granularity = "integer")
 ```
 
     ## # A tibble: 1 × 8
@@ -114,7 +114,7 @@ tested against; reporting an attained minimum and maximum narrows it.
 
 ``` r
 
-brim(a = 1, b = 7, n = 30, mean = 1.10, digits_mean = 2)[
+brim(observed_min = 1, observed_max = 7, n = 30, mean = 1.10, digits_mean = 2)[
   , c("consistent", "failed_tests", "band_lo", "band_hi")]
 ```
 
@@ -132,7 +132,7 @@ to the `scrutiny` package.
 ``` r
 
 # an ordinary report on a 1-7 scale
-brimmer(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
         sd = 2.83, digits_sd = 2, granularity = "integer")
 ```
 
@@ -146,7 +146,7 @@ brimmer(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
 ``` r
 
 # an SD too small to be possible: caught by the bounds test
-brimmer(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
         sd = 0.10, digits_sd = 2, granularity = "quasiinteger")
 ```
 
@@ -183,7 +183,7 @@ reports <- data.frame(
   mean = c(2.97, 4.50, 3.10),
   sd   = c(2.83, 0.10, 1.90)
 )
-brimmer_map(reports, l = 1, u = 7, n = 30,
+brimmer_map(reports, scale_min = 1, scale_max = 7, n = 30,
                  digits_mean = 2, digits_sd = 2, granularity = "integer")[
   , c("mean", "sd", "consistent", "failed_tests")]
 ```
@@ -204,10 +204,10 @@ draws the band and, optionally, reported points coloured by consistency.
 
 ``` r
 
-curve  <- sd_bounds_curve(l = 1, u = 7, n = 30, granularity = "quasiinteger")
+curve  <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, granularity = "quasiinteger")
 points <- brimmer_map(
   data.frame(mean = c(3.0, 4.0, 2.5), sd = c(2.5, 0.2, 3.6)),
-  l = 1, u = 7, n = 30, digits_mean = 1, digits_sd = 1, granularity = "quasiinteger")
+  scale_min = 1, scale_max = 7, n = 30, digits_mean = 1, digits_sd = 1, granularity = "quasiinteger")
 
 sd_bounds_plot(curve, reports = points)
 ```
@@ -250,8 +250,8 @@ That is the quickest way to see what adding a constraint buys.
 
 ``` r
 
-quasi <- sd_region_data(l = 1, u = 5, n = 7, rule = "quasi")
-sd_region_plot(sd_region_data(l = 1, u = 5, n = 7, rule = "muilwijk"),
+quasi <- sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "quasi")
+sd_region_plot(sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "muilwijk"),
                reference = quasi,
                title = "Muilwijk's ceiling, as originally stated")
 ```
@@ -274,7 +274,7 @@ toward 0 near a limit, where the ceiling is least attainable.
 
 ``` r
 
-sd_delta(mean = c(3, 2, 1.07), n = 7, lower = 1, upper = 5)
+sd_delta(mean = c(3, 2, 1.07), n = 7, scale_min = 1, scale_max = 5)
 ```
 
     ## [1] 0.8571429 0.8571429 0.1068702
@@ -330,8 +330,8 @@ value that cannot be reported.
 
 ``` r
 
-um  <- umbrella_data(l = 1, u = 7, n = 14, digits = 2)
-cur <- sd_bounds_curve(l = 1, u = 7, n = 14, granularity = "quasiinteger")
+um  <- umbrella_data(scale_min = 1, scale_max = 7, n = 14, digits = 2)
+cur <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 14, granularity = "quasiinteger")
 umbrella_plot(um, bounds = cur)
 ```
 
@@ -369,17 +369,17 @@ umbrella_plot(cur)
 
 ``` r
 
-umbrella_plot(sd_region_data(l = 1, u = 7, n = 14, rule = "mean_naive_floor"))
+umbrella_plot(sd_region_data(scale_min = 1, scale_max = 7, n = 14, rule = "mean_naive_floor"))
 ```
 
 ![](strait_files/figure-html/unnamed-chunk-17-2.png)
 
 Those two edges are members of one family. A sample on just two values,
 `x` and `y`, has an SD that traces an arch from `x` to `y` as its mean
-moves between them: `sd_max_muilwijk(mean, n, lower = x, upper = y)`, a
-semicircle when the population SD is drawn in the same units as the
-mean. The ceiling is the arch between the scale limits, the integer
-floor
+moves between them:
+`sd_max_muilwijk(mean, n, scale_min = x, scale_max = y)`, a semicircle
+when the population SD is drawn in the same units as the mean. The
+ceiling is the arch between the scale limits, the integer floor
 ([`sd_min_integer()`](https://ianhussey.github.io/strait/reference/sd_min_integer.md))
 the arches between neighbouring whole numbers, and every other pair of
 values spans an arch in between. (In the earliest umbrella plot, in his
@@ -403,7 +403,7 @@ no longer calls the report consistent.
 ``` r
 
 # near the ceiling: the data must include both a 1 and a 7
-implied_range(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+implied_range(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
               sd = 2.83, digits_sd = 2, granularity = "integer")
 ```
 
@@ -415,7 +415,7 @@ implied_range(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
 ``` r
 
 # a small SD: at least one response of 3 or lower, and one of 5 or higher
-implied_range(l = 1, u = 7, n = 30, mean = 4.00, digits_mean = 2,
+implied_range(scale_min = 1, scale_max = 7, n = 30, mean = 4.00, digits_mean = 2,
               sd = 0.53, digits_sd = 2, granularity = "integer")
 ```
 
@@ -442,7 +442,7 @@ constructed — the lattice records which pairs are reachable, not how.
 ``` r
 
 # a report a real 1-5 sample can produce
-brimmest(l = 1, u = 5, n = 9, mean = 3.0, sd = 1.0, digits_mean = 1, digits_sd = 1)
+brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 3.0, sd = 1.0, digits_mean = 1, digits_sd = 1)
 ```
 
     ## # A tibble: 1 × 4
@@ -453,7 +453,7 @@ brimmest(l = 1, u = 5, n = 9, mean = 3.0, sd = 1.0, digits_mean = 1, digits_sd =
 ``` r
 
 # a blind-spot cell: it passes the bounds, GRIM and GRIMMER, yet no sample exists
-brimmest(l = 1, u = 5, n = 9, mean = 1.3, sd = 0.9, digits_mean = 1, digits_sd = 1)
+brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 1.3, sd = 0.9, digits_mean = 1, digits_sd = 1)
 ```
 
     ## # A tibble: 1 × 4
@@ -468,7 +468,7 @@ one report.
 
 ``` r
 
-brimmest(l = 1, u = 5, n = 9, digits_mean = 1, digits_sd = 1,
+brimmest(scale_min = 1, scale_max = 5, n = 9, digits_mean = 1, digits_sd = 1,
         mean = c(3.0, 1.3, 2.5, 2.0),
         sd   = c(1.0, 0.9, 1.2, 1.1))
 ```
@@ -494,7 +494,7 @@ down the table.
 mixed <- data.frame(mean = c(3.0, 1.3, 4.0, 3.0),
                     sd   = c(1.0, 0.9, 1.5, 1.0),
                     n    = c(9, 9, 12, 9))
-brimmest_map(mixed, l = 1, u = 5, digits_mean = 1, digits_sd = 1)
+brimmest_map(mixed, scale_min = 1, scale_max = 5, digits_mean = 1, digits_sd = 1)
 ```
 
     ## # A tibble: 4 × 5
@@ -530,7 +530,7 @@ Cronbach’s alpha tightens the bounds of a composite further.
 ``` r
 
 # a 3-item composite reported as an item mean, with alpha
-sd_bounds(l = 1, u = 5, n = 20, mean = 3, granularity = "integer",
+sd_bounds(scale_min = 1, scale_max = 5, n = 20, mean = 3, granularity = "integer",
           scoring = "meanscored", n_items = 3)$max_sd
 ```
 
@@ -538,7 +538,7 @@ sd_bounds(l = 1, u = 5, n = 20, mean = 3, granularity = "integer",
 
 ``` r
 
-sd_bounds(l = 1, u = 5, n = 20, mean = 3, granularity = "integer",
+sd_bounds(scale_min = 1, scale_max = 5, n = 20, mean = 3, granularity = "integer",
           scoring = "meanscored", n_items = 3, alpha = 0.7)$max_sd
 ```
 

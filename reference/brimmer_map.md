@@ -43,9 +43,9 @@ row with a missing input gets a missing verdict, as in
 
 ## Details
 
-Recognised names (column or constant): `l`, `u`, `a`, `b`, `n`, `mean`,
-`digits_mean`, `sd`, `digits_sd`, `rounding`, `granularity`, `scoring`,
-`n_items`, `alpha`.
+Recognised names (column or constant): `scale_min`, `scale_max`,
+`observed_min`, `observed_max`, `n`, `mean`, `digits_mean`, `sd`,
+`digits_sd`, `rounding`, `granularity`, `scoring`, `n_items`, `alpha`.
 
 ## Examples
 
@@ -56,7 +56,7 @@ reports <- data.frame(mean = c(2.97, 3.51, 4.20),
 
 # the scale limits and reported precision are constant across rows;
 # row 2 reports an SD above the ceiling for a 1-7 scale at n = 30
-out <- brimmer_map(reports, l = 1, u = 7,
+out <- brimmer_map(reports, scale_min = 1, scale_max = 7,
                                 digits_mean = 2, digits_sd = 2)
 out[, c("mean", "sd", "n", "consistent", "failed_tests")]
 #> # A tibble: 3 × 5

@@ -17,7 +17,7 @@ secondary."><meta property="og:image" content="https://ianhussey.github.io/strai
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,8 @@ secondary.</p>
 <span>  eps <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  support_c <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">32</span><span class="op">)</span>,</span>
 <span>  ci <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  conf_level <span class="op">=</span> <span class="fl">0.9</span></span>
+<span>  conf_level <span class="op">=</span> <span class="fl">0.9</span>,</span>
+<span>  quiet <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -132,6 +133,12 @@ warning.</p></dd>
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
 <dd><p>Confidence level for that interval, in (0, 1). Default
 0.90.</p></dd>
+
+
+<dt id="arg-quiet">quiet<a class="anchor" aria-label="anchor" href="#arg-quiet"></a></dt>
+<dd><p>If <code>TRUE</code>, suppress the warnings about values that fail GRIM
+although every ending is consistent, and about a rejected mixture model.
+Default <code>FALSE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

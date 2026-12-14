@@ -17,7 +17,7 @@ and its SD equals the corresponding bound."><meta property="og:image" content="h
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,8 +55,8 @@ and its SD equals the corresponding bound.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sd_bounds_sample</span><span class="op">(</span></span>
-<span>  <span class="va">l</span>,</span>
-<span>  <span class="va">u</span>,</span>
+<span>  <span class="va">scale_min</span>,</span>
+<span>  <span class="va">scale_max</span>,</span>
 <span>  <span class="va">n</span>,</span>
 <span>  <span class="va">mean</span>,</span>
 <span>  which <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"max"</span>, <span class="st">"min"</span><span class="op">)</span>,</span>
@@ -68,8 +68,8 @@ and its SD equals the corresponding bound.</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-l-u">l, u<a class="anchor" aria-label="anchor" href="#arg-l-u"></a></dt>
-<dd><p>Numeric scalars, the scale limits.</p></dd>
+<dl><dt id="arg-scale-min-scale-max">scale_min, scale_max<a class="anchor" aria-label="anchor" href="#arg-scale-min-scale-max"></a></dt>
+<dd><p>(\(l\), \(u\) in the article) Numeric scalars, the scale limits.</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
@@ -106,11 +106,11 @@ require a GRIM-consistent mean, so the whole sample is integer.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">sd_bounds_sample</span><span class="op">(</span>l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">30</span>, mean <span class="op">=</span> <span class="fl">2.9667</span>, which <span class="op">=</span> <span class="st">"max"</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">sd_bounds_sample</span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">30</span>, mean <span class="op">=</span> <span class="fl">2.9667</span>, which <span class="op">=</span> <span class="st">"max"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span>          <span class="co"># 2.9667 and the max-SD bound</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    mean      sd </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2.96670 2.83435 </span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu">sd_bounds_sample</span><span class="op">(</span>l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">30</span>, mean <span class="op">=</span> <span class="fl">89</span><span class="op">/</span><span class="fl">30</span>, which <span class="op">=</span> <span class="st">"max"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu">sd_bounds_sample</span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">30</span>, mean <span class="op">=</span> <span class="fl">89</span><span class="op">/</span><span class="fl">30</span>, which <span class="op">=</span> <span class="st">"max"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  1  6  7 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 20  1  9 </span>

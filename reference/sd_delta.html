@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,7 +39,7 @@
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sd_delta</span><span class="op">(</span><span class="va">mean</span>, <span class="va">n</span>, <span class="va">lower</span>, <span class="va">upper</span>, tol <span class="op">=</span> <span class="fl">1e-09</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sd_delta</span><span class="op">(</span><span class="va">mean</span>, <span class="va">n</span>, <span class="va">scale_min</span>, <span class="va">scale_max</span>, tol <span class="op">=</span> <span class="fl">1e-09</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -54,8 +54,8 @@
 <dd><p>Integer scalar, sample size, <code>n &gt;= 2</code>.</p></dd>
 
 
-<dt id="arg-lower-upper">lower, upper<a class="anchor" aria-label="anchor" href="#arg-lower-upper"></a></dt>
-<dd><p>Numeric scalars, the effective limits.</p></dd>
+<dt id="arg-scale-min-scale-max">scale_min, scale_max<a class="anchor" aria-label="anchor" href="#arg-scale-min-scale-max"></a></dt>
+<dd><p>(\(l\), \(u\) in the article) Numeric scalars, the effective limits.</p></dd>
 
 
 <dt id="arg-tol">tol<a class="anchor" aria-label="anchor" href="#arg-tol"></a></dt>
@@ -97,11 +97,11 @@ point give exactly 1.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># whole counts at the midpoint of a 1-5 scale at n = 7: delta = 6/7</span></span></span>
-<span class="r-in"><span><span class="fu">sd_delta</span><span class="op">(</span>mean <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="fl">7</span>, lower <span class="op">=</span> <span class="fl">1</span>, upper <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">sd_delta</span><span class="op">(</span>mean <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="fl">7</span>, scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.8571429</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># close to a limit the ceiling is barely attainable</span></span></span>
-<span class="r-in"><span><span class="fu">sd_delta</span><span class="op">(</span>mean <span class="op">=</span> <span class="fl">1.07</span>, n <span class="op">=</span> <span class="fl">7</span>, lower <span class="op">=</span> <span class="fl">1</span>, upper <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">sd_delta</span><span class="op">(</span>mean <span class="op">=</span> <span class="fl">1.07</span>, n <span class="op">=</span> <span class="fl">7</span>, scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.1068702</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># it is exactly the gap between the two ceilings strait already exports</span></span></span>

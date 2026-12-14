@@ -9,7 +9,7 @@ reported points coloured by consistency (green/red outlined dots)."><meta proper
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,14 +106,14 @@ the behaviour before this argument existed.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">curve</span> <span class="op">&lt;-</span> <span class="fu"><a href="sd_bounds_curve.html">sd_bounds_curve</a></span><span class="op">(</span>l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">30</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">curve</span> <span class="op">&lt;-</span> <span class="fu"><a href="sd_bounds_curve.html">sd_bounds_curve</a></span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">30</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">sd_bounds_plot</span><span class="op">(</span><span class="va">curve</span>, title <span class="op">=</span> <span class="st">"Feasible SDs, 1-7 scale, n = 30"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="sd_bounds_plot-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># overlay reported values, coloured by consistency (the second is</span></span></span>
 <span class="r-in"><span><span class="co"># above the ceiling, so it plots as inconsistent)</span></span></span>
 <span class="r-in"><span><span class="va">reports</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.97</span>, <span class="fl">3.51</span><span class="op">)</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.83</span>, <span class="fl">3.50</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">checked</span> <span class="op">&lt;-</span> <span class="fu"><a href="brimmer_map.html">brimmer_map</a></span><span class="op">(</span><span class="va">reports</span>, l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">30</span>,</span></span>
+<span class="r-in"><span><span class="va">checked</span> <span class="op">&lt;-</span> <span class="fu"><a href="brimmer_map.html">brimmer_map</a></span><span class="op">(</span><span class="va">reports</span>, scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">30</span>,</span></span>
 <span class="r-in"><span>                            digits_mean <span class="op">=</span> <span class="fl">2</span>, digits_sd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">sd_bounds_plot</span><span class="op">(</span><span class="va">curve</span>, reports <span class="op">=</span> <span class="va">checked</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="sd_bounds_plot-2.png" alt="" width="700" height="433"></span>

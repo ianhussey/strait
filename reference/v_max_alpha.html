@@ -9,7 +9,7 @@ battery at a given sum-score mean (the STRAIT article, Appendix H)."><meta prope
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,7 +42,7 @@ battery at a given sum-score mean (the STRAIT article, Appendix H).</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">v_max_alpha</span><span class="op">(</span><span class="va">mean_sum</span>, <span class="va">k</span>, <span class="va">n</span>, <span class="va">item_l</span>, <span class="va">item_u</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">v_max_alpha</span><span class="op">(</span><span class="va">mean_sum</span>, <span class="va">n_items</span>, <span class="va">n</span>, <span class="va">item_min</span>, <span class="va">item_max</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -53,15 +53,15 @@ battery at a given sum-score mean (the STRAIT article, Appendix H).</p>
 <dd><p>Numeric vector, sum-score mean(s).</p></dd>
 
 
-<dt id="arg-k">k<a class="anchor" aria-label="anchor" href="#arg-k"></a></dt>
-<dd><p>Integer scalar, number of items.</p></dd>
+<dt id="arg-n-items">n_items<a class="anchor" aria-label="anchor" href="#arg-n-items"></a></dt>
+<dd><p>Integer scalar, number of items (\(k\) in the article).</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
 <dd><p>Integer scalar, sample size.</p></dd>
 
 
-<dt id="arg-item-l-item-u">item_l, item_u<a class="anchor" aria-label="anchor" href="#arg-item-l-item-u"></a></dt>
+<dt id="arg-item-min-item-max">item_min, item_max<a class="anchor" aria-label="anchor" href="#arg-item-min-item-max"></a></dt>
 <dd><p>Numeric scalars, the per-item limits.</p></dd>
 
 </dl></div>
@@ -73,7 +73,7 @@ battery at a given sum-score mean (the STRAIT article, Appendix H).</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># a 3-item 1-5 battery (sum score 3-15) at a sum-score mean of 9</span></span></span>
-<span class="r-in"><span><span class="fu">v_max_alpha</span><span class="op">(</span>mean_sum <span class="op">=</span> <span class="fl">9</span>, k <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="fl">50</span>, item_l <span class="op">=</span> <span class="fl">1</span>, item_u <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">v_max_alpha</span><span class="op">(</span>mean_sum <span class="op">=</span> <span class="fl">9</span>, n_items <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="fl">50</span>, item_min <span class="op">=</span> <span class="fl">1</span>, item_max <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 12</span>
 </code></pre></div>
     </div>

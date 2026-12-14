@@ -11,8 +11,8 @@ draws the bands of the umbrella-shaped rules.
 
 ``` r
 sd_region_data(
-  l,
-  u,
+  scale_min,
+  scale_max,
   n,
   rule = c("quasi", "range", "range_n", "mean", "muilwijk", "mean_naive_floor",
     "mestdagh", "pesant_regin", "alpha", "integer", "integer_alpha", "attainable",
@@ -29,10 +29,11 @@ sd_region_data(
 
 ## Arguments
 
-- l, u:
+- scale_min, scale_max:
 
-  Numeric scalars, the scale limits (mean-score units when `n_items > 1`
-  and `scoring` is left at its default).
+  (\\l\\, \\u\\ in the article) Numeric scalars, the scale limits
+  (mean-score units when `n_items > 1` and `scoring` is left at its
+  default).
 
 - n:
 
@@ -190,7 +191,7 @@ SD of 0.5270463 matches nothing until it becomes 0.53.
 
 ``` r
 # a band rule returns (mean, min_sd, max_sd) across the scale
-band <- sd_region_data(l = 1, u = 5, n = 7, rule = "quasi")
+band <- sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "quasi")
 head(band)
 #> # A tibble: 6 × 4
 #>    mean min_sd max_sd    sd
@@ -205,7 +206,7 @@ attr(band, "type")
 #> [1] "band"
 
 # a lattice rule returns the attainable (mean, sd) tuples themselves
-pts <- sd_region_data(l = 1, u = 5, n = 7, rule = "attainable")
+pts <- sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "attainable")
 head(pts)
 #> # A tibble: 6 × 4
 #>    mean min_sd max_sd    sd

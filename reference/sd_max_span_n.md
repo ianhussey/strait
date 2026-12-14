@@ -8,14 +8,14 @@ occupies both limits).
 ## Usage
 
 ``` r
-sd_max_span_n(lower, upper, n)
+sd_max_span_n(scale_min, scale_max, n)
 ```
 
 ## Arguments
 
-- lower, upper:
+- scale_min, scale_max:
 
-  Numeric scalars, the effective limits.
+  (\\l\\, \\u\\ in the article) Numeric scalars, the effective limits.
 
 - n:
 
@@ -29,12 +29,12 @@ Numeric, the maximum sample SD.
 
 ``` r
 # an even n splits exactly; an odd n pays the parity correction
-sd_max_span_n(lower = 1, upper = 7, n = 30)
+sd_max_span_n(scale_min = 1, scale_max = 7, n = 30)
 #> [1] 3.051286
-sd_max_span_n(lower = 1, upper = 7, n = 31)
+sd_max_span_n(scale_min = 1, scale_max = 7, n = 31)
 #> [1] 3.048003
 
 # both sit below the n-free maximum
-sd_max_span(lower = 1, upper = 7)
+sd_max_span(scale_min = 1, scale_max = 7)
 #> [1] 4.242641
 ```

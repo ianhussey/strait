@@ -7,14 +7,15 @@ limits are walls or attained extremes.
 ## Usage
 
 ``` r
-sd_max_span(lower, upper)
+sd_max_span(scale_min, scale_max)
 ```
 
 ## Arguments
 
-- lower, upper:
+- scale_min, scale_max:
 
-  Numeric scalars, the effective lower and upper limits.
+  (\\l\\, \\u\\ in the article) Numeric scalars, the effective lower and
+  upper limits.
 
 ## Value
 
@@ -24,6 +25,6 @@ sd_max_span(lower, upper)
 
 ``` r
 # the n-free maximum for a 1-7 scale, attained at n = 2
-sd_max_span(lower = 1, upper = 7)
+sd_max_span(scale_min = 1, scale_max = 7)
 #> [1] 4.242641
 ```

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,82 @@
       <small>Source: <a href="https://github.com/ianhussey/strait/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.0" id="strait-060">strait 0.6.0<a class="anchor" aria-label="anchor" href="#strait-060"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-0-6-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-6-0"></a></h3>
+<p>Arguments say what they are. The documentation keeps the notation of the accompanying article (l, u, a, b, k) beside each argument. Old names now error; where R would otherwise match an old name to a new one (<code>a</code> to <code>alpha</code>), the error names the replacement.</p>
+<table class="table"><colgroup><col width="33%"><col width="33%"><col width="33%"></colgroup><thead><tr><th>Old</th>
+<th>New</th>
+<th>Functions</th>
+</tr></thead><tbody><tr><td>
+<code>l</code>, <code>u</code>
+</td>
+<td>
+<code>scale_min</code>, <code>scale_max</code>
+</td>
+<td>all checks, builders and <code><a href="../reference/sd_bounds_alpha.html">sd_bounds_alpha()</a></code>; columns of <code><a href="../reference/brimmer_map.html">brimmer_map()</a></code>, <code><a href="../reference/brimmest_map.html">brimmest_map()</a></code> and the <code><a href="../reference/rho_corpus_fit.html">rho_corpus_fit()</a></code> corpus; output columns of <code><a href="../reference/sd_plausibility.html">sd_plausibility()</a></code>
+</td>
+</tr><tr><td>
+<code>a</code>, <code>b</code>
+</td>
+<td>
+<code>observed_min</code>, <code>observed_max</code>
+</td>
+<td>
+<code><a href="../reference/sd_bounds.html">sd_bounds()</a></code>, <code><a href="../reference/brim.html">brim()</a></code>, <code><a href="../reference/brimmer.html">brimmer()</a></code>, <code><a href="../reference/implied_range.html">implied_range()</a></code>, <code><a href="../reference/sd_min_two_pin.html">sd_min_two_pin()</a></code>, <code><a href="../reference/brimmer_map.html">brimmer_map()</a></code>
+</td>
+</tr><tr><td>
+<code>lower</code>, <code>upper</code>
+</td>
+<td>
+<code>scale_min</code>, <code>scale_max</code>
+</td>
+<td>
+<code><a href="../reference/sd_max_span.html">sd_max_span()</a></code>, <code><a href="../reference/sd_max_span_n.html">sd_max_span_n()</a></code>, <code><a href="../reference/sd_max_muilwijk.html">sd_max_muilwijk()</a></code>, <code><a href="../reference/sd_max_structure_s.html">sd_max_structure_s()</a></code>, <code><a href="../reference/sd_delta.html">sd_delta()</a></code>, <code><a href="../reference/feasible_mean_band.html">feasible_mean_band()</a></code>
+</td>
+</tr><tr><td>
+<code>lower_attained</code>, <code>upper_attained</code>
+</td>
+<td>
+<code>min_attained</code>, <code>max_attained</code>
+</td>
+<td><code><a href="../reference/feasible_mean_band.html">feasible_mean_band()</a></code></td>
+</tr><tr><td><code>pin</code></td>
+<td><code>observed</code></td>
+<td><code><a href="../reference/sd_min_one_pin.html">sd_min_one_pin()</a></code></td>
+</tr><tr><td>
+<code>k_items</code>, <code>k</code>
+</td>
+<td><code>n_items</code></td>
+<td>
+<code><a href="../reference/sd_bounds_alpha.html">sd_bounds_alpha()</a></code>, <code><a href="../reference/v_max_alpha.html">v_max_alpha()</a></code>
+</td>
+</tr><tr><td>
+<code>item_l</code>, <code>item_u</code>
+</td>
+<td>
+<code>item_min</code>, <code>item_max</code>
+</td>
+<td><code><a href="../reference/v_max_alpha.html">v_max_alpha()</a></code></td>
+</tr><tr><td>
+<code>p</code>, <code>K</code>
+</td>
+<td>
+<code>tail_prob</code>, <code>n_nodes</code>
+</td>
+<td>
+<code><a href="../reference/sd_plausibility.html">sd_plausibility()</a></code> (also its <code>p</code> output column)</td>
+</tr></tbody></table><p><code><a href="../reference/grim_aggregate.html">grim_aggregate()</a></code> keeps scrutiny’s <code>digits_x</code> and <code>items_averaged</code>, since it is likely to move to scrutiny.</p>
+</div>
+<div class="section level3">
+<h3 id="minor-improvements-0-6-0">Minor improvements<a class="anchor" aria-label="anchor" href="#minor-improvements-0-6-0"></a></h3>
+<ul><li>
+<code><a href="../reference/sd_bounds_curve.html">sd_bounds_curve()</a></code> and <code><a href="../reference/umbrella_data.html">umbrella_data()</a></code> list their <code>granularity</code> and <code>scoring</code> choices in their usage and check them.</li>
+<li>
+<code><a href="../reference/grim_aggregate.html">grim_aggregate()</a></code> gains <code>quiet</code> to silence its warnings.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.1" id="strait-051">strait 0.5.1<a class="anchor" aria-label="anchor" href="#strait-051"></a></h2>
 <ul><li>DESCRIPTION: Ian Hussey is also the copyright holder (<code>cph</code>); <code>URL</code> points to the GitHub repository and the documentation site; Description cites GRIMMER (Allard, 2018) beside GRIM.</li>

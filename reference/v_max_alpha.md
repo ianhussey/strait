@@ -7,7 +7,7 @@ H).
 ## Usage
 
 ``` r
-v_max_alpha(mean_sum, k, n, item_l, item_u)
+v_max_alpha(mean_sum, n_items, n, item_min, item_max)
 ```
 
 ## Arguments
@@ -16,15 +16,15 @@ v_max_alpha(mean_sum, k, n, item_l, item_u)
 
   Numeric vector, sum-score mean(s).
 
-- k:
+- n_items:
 
-  Integer scalar, number of items.
+  Integer scalar, number of items (\\k\\ in the article).
 
 - n:
 
   Integer scalar, sample size.
 
-- item_l, item_u:
+- item_min, item_max:
 
   Numeric scalars, the per-item limits.
 
@@ -36,6 +36,6 @@ Numeric vector, the maximum of the population item-variance sum.
 
 ``` r
 # a 3-item 1-5 battery (sum score 3-15) at a sum-score mean of 9
-v_max_alpha(mean_sum = 9, k = 3, n = 50, item_l = 1, item_u = 5)
+v_max_alpha(mean_sum = 9, n_items = 3, n = 50, item_min = 1, item_max = 5)
 #> [1] 12
 ```

@@ -14,8 +14,8 @@ corresponding bound.
 
 ``` r
 sd_bounds_sample(
-  l,
-  u,
+  scale_min,
+  scale_max,
   n,
   mean,
   which = c("max", "min"),
@@ -25,9 +25,9 @@ sd_bounds_sample(
 
 ## Arguments
 
-- l, u:
+- scale_min, scale_max:
 
-  Numeric scalars, the scale limits.
+  (\\l\\, \\u\\ in the article) Numeric scalars, the scale limits.
 
 - n:
 
@@ -64,11 +64,11 @@ whole sample is integer.
 ## Examples
 
 ``` r
-x <- sd_bounds_sample(l = 1, u = 7, n = 30, mean = 2.9667, which = "max")
+x <- sd_bounds_sample(scale_min = 1, scale_max = 7, n = 30, mean = 2.9667, which = "max")
 c(mean = mean(x), sd = sd(x))          # 2.9667 and the max-SD bound
 #>    mean      sd 
 #> 2.96670 2.83435 
-table(sd_bounds_sample(l = 1, u = 7, n = 30, mean = 89/30, which = "max"))
+table(sd_bounds_sample(scale_min = 1, scale_max = 7, n = 30, mean = 89/30, which = "max"))
 #> 
 #>  1  6  7 
 #> 20  1  9 

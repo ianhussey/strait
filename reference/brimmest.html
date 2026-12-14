@@ -11,7 +11,7 @@ bounded integer scale, obtained without reconstructing any dataset."><meta prope
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,8 +46,8 @@ bounded integer scale, obtained without reconstructing any dataset.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">brimmest</span><span class="op">(</span></span>
-<span>  <span class="va">l</span>,</span>
-<span>  <span class="va">u</span>,</span>
+<span>  <span class="va">scale_min</span>,</span>
+<span>  <span class="va">scale_max</span>,</span>
 <span>  <span class="va">n</span>,</span>
 <span>  <span class="va">mean</span>,</span>
 <span>  <span class="va">sd</span>,</span>
@@ -66,8 +66,8 @@ bounded integer scale, obtained without reconstructing any dataset.</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-l-u">l, u<a class="anchor" aria-label="anchor" href="#arg-l-u"></a></dt>
-<dd><p>Numeric scalars, the scale limits. Integer-valued (in mean-score
+<dl><dt id="arg-scale-min-scale-max">scale_min, scale_max<a class="anchor" aria-label="anchor" href="#arg-scale-min-scale-max"></a></dt>
+<dd><p>(\(l\), \(u\) in the article) Numeric scalars, the scale limits. Integer-valued (in mean-score
 units when <code>n_items &gt; 1</code> and <code>scoring</code> is <code>"meanscored"</code>).</p></dd>
 
 
@@ -217,7 +217,7 @@ first, and <code><a href="sd_region_data.html">sd_region_data()</a></code> for t
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># a report a real 1-5 scale sample can produce</span></span></span>
-<span class="r-in"><span><span class="fu">brimmest</span><span class="op">(</span>l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">9</span>, mean <span class="op">=</span> <span class="fl">3.0</span>, sd <span class="op">=</span> <span class="fl">1.0</span>, digits_mean <span class="op">=</span> <span class="fl">1</span>,</span></span>
+<span class="r-in"><span><span class="fu">brimmest</span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">9</span>, mean <span class="op">=</span> <span class="fl">3.0</span>, sd <span class="op">=</span> <span class="fl">1.0</span>, digits_mean <span class="op">=</span> <span class="fl">1</span>,</span></span>
 <span class="r-in"><span>         digits_sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    mean    sd possible rules  </span>
@@ -226,7 +226,7 @@ first, and <code><a href="sd_region_data.html">sd_region_data()</a></code> for t
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># inside the SD bounds and passing GRIM and GRIMMER, yet no integer</span></span></span>
 <span class="r-in"><span><span class="co"># sample produces it: the residual blind spot of the closed-form screen</span></span></span>
-<span class="r-in"><span><span class="fu">brimmest</span><span class="op">(</span>l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">9</span>, mean <span class="op">=</span> <span class="fl">1.3</span>, sd <span class="op">=</span> <span class="fl">0.9</span>, digits_mean <span class="op">=</span> <span class="fl">1</span>,</span></span>
+<span class="r-in"><span><span class="fu">brimmest</span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">9</span>, mean <span class="op">=</span> <span class="fl">1.3</span>, sd <span class="op">=</span> <span class="fl">0.9</span>, digits_mean <span class="op">=</span> <span class="fl">1</span>,</span></span>
 <span class="r-in"><span>         digits_sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    mean    sd possible rules</span>
@@ -234,7 +234,7 @@ first, and <code><a href="sd_region_data.html">sd_region_data()</a></code> for t
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>   1.3   0.9 FALSE    <span style="color: #949494;">""</span>   </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># one lattice certifies many reports at once</span></span></span>
-<span class="r-in"><span><span class="fu">brimmest</span><span class="op">(</span>l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">9</span>, digits_mean <span class="op">=</span> <span class="fl">1</span>, digits_sd <span class="op">=</span> <span class="fl">1</span>,</span></span>
+<span class="r-in"><span><span class="fu">brimmest</span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">5</span>, n <span class="op">=</span> <span class="fl">9</span>, digits_mean <span class="op">=</span> <span class="fl">1</span>, digits_sd <span class="op">=</span> <span class="fl">1</span>,</span></span>
 <span class="r-in"><span>         mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3.0</span>, <span class="fl">1.3</span>, <span class="fl">2.5</span><span class="op">)</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">0.9</span>, <span class="fl">1.2</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    mean    sd possible rules    </span>

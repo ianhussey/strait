@@ -13,14 +13,21 @@ this function does not check it.
 ## Usage
 
 ``` r
-sd_min_two_pin(a, b, n, mean = NULL, granularity = "continuous")
+sd_min_two_pin(
+  observed_min,
+  observed_max,
+  n,
+  mean = NULL,
+  granularity = "continuous"
+)
 ```
 
 ## Arguments
 
-- a, b:
+- observed_min, observed_max:
 
-  Numeric scalars, observed minimum and maximum (attained).
+  (\\a\\, \\b\\ in the article) Numeric scalars, observed minimum and
+  maximum (attained).
 
 - n:
 
@@ -42,12 +49,12 @@ Numeric scalar, the minimum sample SD.
 
 ``` r
 # mean-agnostic floor: one observation pinned at each observed extreme
-sd_min_two_pin(a = 1, b = 7, n = 30)
+sd_min_two_pin(observed_min = 1, observed_max = 7, n = 30)
 #> [1] 0.7878386
 
 # knowing the mean sharpens it, and granularity sharpens it again
-sd_min_two_pin(a = 1, b = 7, n = 30, mean = 3)
+sd_min_two_pin(observed_min = 1, observed_max = 7, n = 30, mean = 3)
 #> [1] 0.8334154
-sd_min_two_pin(a = 1, b = 7, n = 30, mean = 3, granularity = "integer")
+sd_min_two_pin(observed_min = 1, observed_max = 7, n = 30, mean = 3, granularity = "integer")
 #> [1] 0.8709883
 ```

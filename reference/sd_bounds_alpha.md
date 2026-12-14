@@ -17,14 +17,15 @@ clipped.
 ## Usage
 
 ``` r
-sd_bounds_alpha(l, u, n, mean, granularity, alpha, k_items)
+sd_bounds_alpha(scale_min, scale_max, n, mean, granularity, alpha, n_items)
 ```
 
 ## Arguments
 
-- l, u:
+- scale_min, scale_max:
 
-  Numeric scalars, limits of the SUM score (composite units).
+  (\\l\\, \\u\\ in the article) Numeric scalars, limits of the SUM score
+  (composite units).
 
 - n:
 
@@ -42,9 +43,10 @@ sd_bounds_alpha(l, u, n, mean, granularity, alpha, k_items)
 
   Numeric scalar, reported Cronbach's alpha, `alpha < 1`.
 
-- k_items:
+- n_items:
 
-  Integer scalar, number of items, `k_items >= 1`.
+  Integer scalar, number of items (\\k\\ in the article),
+  `n_items >= 1`.
 
 ## Value
 
@@ -54,8 +56,8 @@ List with `min_sd`, `max_sd`, `feasible`, `min_rule`, `note`.
 
 ``` r
 # a 3-item 1-5 battery, so the sum score runs 3-15
-sd_bounds_alpha(l = 3, u = 15, n = 50, mean = 9.4, granularity = "continuous",
-                alpha = 0.8, k_items = 3)
+sd_bounds_alpha(scale_min = 3, scale_max = 15, n = 50, mean = 9.4, granularity = "continuous",
+                alpha = 0.8, n_items = 3)
 #> $min_sd
 #> [1] 0
 #> 
@@ -73,8 +75,8 @@ sd_bounds_alpha(l = 3, u = 15, n = 50, mean = 9.4, granularity = "continuous",
 #> 
 
 # integer items lift the floor off zero and tighten the ceiling
-sd_bounds_alpha(l = 3, u = 15, n = 50, mean = 9.4, granularity = "integer",
-                alpha = 0.8, k_items = 3)
+sd_bounds_alpha(scale_min = 3, scale_max = 15, n = 50, mean = 9.4, granularity = "integer",
+                alpha = 0.8, n_items = 3)
 #> $min_sd
 #> [1] 0.7244179
 #> 

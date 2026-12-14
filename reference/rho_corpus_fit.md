@@ -17,8 +17,8 @@ rho_corpus_fit(corpus, df = 3, iterate = TRUE, ...)
 
 - corpus:
 
-  A data frame with columns `l`, `u`, `n`, `mean` and `sd`, one row per
-  study. Scales may differ between rows.
+  A data frame with columns `scale_min`, `scale_max`, `n`, `mean` and
+  `sd`, one row per study. Scales may differ between rows.
 
 - df:
 
@@ -52,7 +52,7 @@ the spline `basis`, the per-study `data` (a tibble with `mu_hat`,
 if (requireNamespace("metafor", quietly = TRUE)) {
   set.seed(1)
   corpus <- data.frame(
-    l = 1, u = 7, n = 40,
+    scale_min = 1, scale_max = 7, n = 40,
     mean = round(runif(20, 2, 6), 2),
     sd = round(runif(20, 1, 1.8), 2)
   )

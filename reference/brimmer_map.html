@@ -17,7 +17,7 @@ an error."><meta property="og:image" content="https://ianhussey.github.io/strait
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,7 +83,8 @@ a missing verdict, as in <code><a href="brimmer.html">brimmer()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Recognised names (column or constant): <code>l</code>, <code>u</code>, <code>a</code>, <code>b</code>, <code>n</code>, <code>mean</code>,
+    <p>Recognised names (column or constant): <code>scale_min</code>, <code>scale_max</code>,
+<code>observed_min</code>, <code>observed_max</code>, <code>n</code>, <code>mean</code>,
 <code>digits_mean</code>, <code>sd</code>, <code>digits_sd</code>, <code>rounding</code>, <code>granularity</code>, <code>scoring</code>, <code>n_items</code>,
 <code>alpha</code>.</p>
     </div>
@@ -96,7 +97,7 @@ a missing verdict, as in <code><a href="brimmer.html">brimmer()</a></code>.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># the scale limits and reported precision are constant across rows;</span></span></span>
 <span class="r-in"><span><span class="co"># row 2 reports an SD above the ceiling for a 1-7 scale at n = 30</span></span></span>
-<span class="r-in"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">brimmer_map</span><span class="op">(</span><span class="va">reports</span>, l <span class="op">=</span> <span class="fl">1</span>, u <span class="op">=</span> <span class="fl">7</span>,</span></span>
+<span class="r-in"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">brimmer_map</span><span class="op">(</span><span class="va">reports</span>, scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span>,</span></span>
 <span class="r-in"><span>                                digits_mean <span class="op">=</span> <span class="fl">2</span>, digits_sd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">out</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"sd"</span>, <span class="st">"n"</span>, <span class="st">"consistent"</span>, <span class="st">"failed_tests"</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 5</span></span>
