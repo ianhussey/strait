@@ -37,7 +37,7 @@ sd_region_data(
 
 - n:
 
-  Integer scalar, sample size.
+  Integer scalar or NULL, sample size (`n >= 2` when given).
 
 - rule:
 
@@ -186,6 +186,12 @@ against.
 Note also that `"integer"` returns pairs already rounded to `digits`, so
 testing membership means rounding the candidate first: an exact sample
 SD of 0.5270463 matches nothing until it becomes 0.53.
+
+## See also
+
+Other plot data:
+[`sd_bounds_curve()`](https://ianhussey.github.io/strait/reference/sd_bounds_curve.md),
+[`umbrella_data()`](https://ianhussey.github.io/strait/reference/umbrella_data.md)
 
 ## Examples
 

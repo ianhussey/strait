@@ -1,18 +1,6 @@
 # SD bounds for a k-item composite with reported Cronbach's alpha
 
-Bounds of the sum score's sample SD given the composite limits, n,
-sum-score mean, granularity, and a reported alpha (the STRAIT article,
-Appendix H). Ceiling: the mean-conditional ceiling divided by
-`sqrt(k - (k - 1) alpha)`; under granularity, additionally the sharper
-quasi-integer `V_max` form, intersected with the alpha-free ceiling
-(alpha can only tighten). Floor under granularity: the alpha-amplified
-quasi-integer floor `s_min / sqrt(1 - c alpha)`, sharpened for strictly
-integer composites to the exact Gini envelope of
-[`sd_min_alpha_gini()`](https://ianhussey.github.io/strait/reference/sd_min_alpha_gini.md)
-(positive even at whole-number means; Theorem H5) when that enumeration
-is affordable, else 0. The floor can exceed the ceiling for small k (a
-genuinely infeasible constraint set); this is reported rather than
-clipped.
+**\[experimental\]**
 
 ## Usage
 
@@ -51,6 +39,29 @@ sd_bounds_alpha(scale_min, scale_max, n, mean, granularity, alpha, n_items)
 ## Value
 
 List with `min_sd`, `max_sd`, `feasible`, `min_rule`, `note`.
+
+## Details
+
+Bounds of the sum score's sample SD given the composite limits, n,
+sum-score mean, granularity, and a reported alpha (the STRAIT article,
+Appendix H). Ceiling: the mean-conditional ceiling divided by
+`sqrt(k - (k - 1) alpha)`; under granularity, additionally the sharper
+quasi-integer `V_max` form, intersected with the alpha-free ceiling
+(alpha can only tighten). Floor under granularity: the alpha-amplified
+quasi-integer floor `s_min / sqrt(1 - c alpha)`, sharpened for strictly
+integer composites to the exact Gini envelope of
+[`sd_min_alpha_gini()`](https://ianhussey.github.io/strait/reference/sd_min_alpha_gini.md)
+(positive even at whole-number means; Theorem H5) when that enumeration
+is affordable, else 0. The floor can exceed the ceiling for small k (a
+genuinely infeasible constraint set); this is reported rather than
+clipped.
+
+## See also
+
+Other bounds:
+[`feasible_mean_band()`](https://ianhussey.github.io/strait/reference/feasible_mean_band.md),
+[`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md),
+[`sd_bounds_sample()`](https://ianhussey.github.io/strait/reference/sd_bounds_sample.md)
 
 ## Examples
 

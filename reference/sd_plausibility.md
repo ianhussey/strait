@@ -1,10 +1,6 @@
 # Plausibility bounds for a reported SD on a bounded integer scale
 
-Quantiles of the sampling distribution of the sample SD under a
-beta-binomial data-generating process: the range of SDs that samples of
-size `n` would produce at mean `mean` if scores were BetaBinomial\\(u -
-l, \mu, \rho)\\ with \\\mu = (mean - l)/(u - l)\\. Returned next to the
-hard (arithmetic) bounds for integer data.
+**\[experimental\]**
 
 ## Usage
 
@@ -98,6 +94,14 @@ length) and `p` value (crossed): the inputs, `mu`, `rho`, `sigma`
 bounds), `clipped` (which side, if any, was clipped) and `note`. A
 missing input or a mean outside the scale gives `NA` bounds with a note.
 
+## Details
+
+Quantiles of the sampling distribution of the sample SD under a
+beta-binomial data-generating process: the range of SDs that samples of
+size `n` would produce at mean `mean` if scores were BetaBinomial\\(u -
+l, \mu, \rho)\\ with \\\mu = (mean - l)/(u - l)\\. Returned next to the
+hard (arithmetic) bounds for integer data.
+
 ## Model
 
 \\X = \text{score} - l \in \\0, \dots, m\\\\, \\m = u - l\\, with
@@ -166,6 +170,13 @@ for the hard bounds;
 [`rho_from_summary()`](https://ianhussey.github.io/strait/reference/rho_from_summary.md),
 [`rho_corpus_fit()`](https://ianhussey.github.io/strait/reference/rho_corpus_fit.md)
 for estimating `rho`.
+
+Other plausibility:
+[`bb_cumulants()`](https://ianhussey.github.io/strait/reference/bb_cumulants.md),
+[`predict.rho_corpus()`](https://ianhussey.github.io/strait/reference/predict.rho_corpus.md),
+[`rho_corpus_fit()`](https://ianhussey.github.io/strait/reference/rho_corpus_fit.md),
+[`rho_from_summary()`](https://ianhussey.github.io/strait/reference/rho_from_summary.md),
+[`s2_exact()`](https://ianhussey.github.io/strait/reference/s2_exact.md)
 
 ## Examples
 

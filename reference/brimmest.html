@@ -11,7 +11,7 @@ bounded integer scale, obtained without reconstructing any dataset."><meta prope
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -98,7 +98,8 @@ tuple is possible if it is reachable under any of them.</p></dd>
 
 
 <dt id="arg-n-items">n_items<a class="anchor" aria-label="anchor" href="#arg-n-items"></a></dt>
-<dd><p>Positive whole number of response items (default 1).</p></dd>
+<dd><p>Positive whole number of response items (default 1). Must be
+1 for <code>scoring = "singleitem"</code>.</p></dd>
 
 
 <dt id="arg-max-cells">max_cells<a class="anchor" aria-label="anchor" href="#arg-max-cells"></a></dt>
@@ -214,7 +215,13 @@ ties to even.</p>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="brim.html">brim()</a></code> and <code><a href="brimmer.html">brimmer()</a></code> for the closed-form screens to run
-first, and <code><a href="sd_region_data.html">sd_region_data()</a></code> for the lattice itself.</p></div>
+first, and <code><a href="sd_region_data.html">sd_region_data()</a></code> for the lattice itself.</p>
+<p>Other report checks:
+<code><a href="brim.html">brim()</a></code>,
+<code><a href="brimmer.html">brimmer()</a></code>,
+<code><a href="brimmer_batch.html">brimmer_batch()</a></code>,
+<code><a href="brimmest_batch.html">brimmest_batch()</a></code>,
+<code><a href="implied_range.html">implied_range()</a></code></p></div>
     </div>
 
     <div class="section level2">

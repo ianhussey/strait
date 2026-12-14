@@ -60,7 +60,8 @@ brimmest(
 
 - n_items:
 
-  Positive whole number of response items (default 1).
+  Positive whole number of response items (default 1). Must be 1 for
+  `scoring = "singleitem"`.
 
 - max_cells:
 
@@ -195,6 +196,13 @@ does, since software does not reliably round decimal ties to even.
 for the closed-form screens to run first, and
 [`sd_region_data()`](https://ianhussey.github.io/strait/reference/sd_region_data.md)
 for the lattice itself.
+
+Other report checks:
+[`brim()`](https://ianhussey.github.io/strait/reference/brim.md),
+[`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md),
+[`brimmer_batch()`](https://ianhussey.github.io/strait/reference/brimmer_batch.md),
+[`brimmest_batch()`](https://ianhussey.github.io/strait/reference/brimmest_batch.md),
+[`implied_range()`](https://ianhussey.github.io/strait/reference/implied_range.md)
 
 ## Examples
 

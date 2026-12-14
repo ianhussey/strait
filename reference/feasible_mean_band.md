@@ -38,6 +38,13 @@ feasible_mean_band(
 
 Numeric length-2 vector, the closed feasible mean interval.
 
+## See also
+
+Other bounds:
+[`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md),
+[`sd_bounds_alpha()`](https://ianhussey.github.io/strait/reference/sd_bounds_alpha.md),
+[`sd_bounds_sample()`](https://ianhussey.github.io/strait/reference/sd_bounds_sample.md)
+
 ## Examples
 
 ``` r

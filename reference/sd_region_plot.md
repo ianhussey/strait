@@ -72,6 +72,13 @@ sd_region_plot(
 
 A ggplot object.
 
+## See also
+
+Other plots:
+[`sd_bounds_plot()`](https://ianhussey.github.io/strait/reference/sd_bounds_plot.md),
+[`sd_bounds_pomp_plot()`](https://ianhussey.github.io/strait/reference/sd_bounds_pomp_plot.md),
+[`umbrella_plot()`](https://ianhussey.github.io/strait/reference/umbrella_plot.md)
+
 ## Examples
 
 ``` r

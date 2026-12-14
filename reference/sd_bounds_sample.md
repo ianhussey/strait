@@ -27,7 +27,7 @@ sd_bounds_sample(
 
 - scale_min, scale_max:
 
-  (\\l\\, \\u\\ in the article) Numeric scalars, the scale limits.
+  (\\l\\, \\u\\ in the article) Numeric scalars or NULL, logical limits.
 
 - n:
 
@@ -60,6 +60,13 @@ free remainder. Under the quasi-integer default the single remainder may
 be non-integer (the `Z_{n-1}` relaxation used throughout the package);
 pass `granularity = "integer"` to require a GRIM-consistent mean, so the
 whole sample is integer.
+
+## See also
+
+Other bounds:
+[`feasible_mean_band()`](https://ianhussey.github.io/strait/reference/feasible_mean_band.md),
+[`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md),
+[`sd_bounds_alpha()`](https://ianhussey.github.io/strait/reference/sd_bounds_alpha.md)
 
 ## Examples
 

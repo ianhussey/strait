@@ -1,8 +1,6 @@
 # Allocation maximum of the item-variance sum (Theorem H3)
 
-The quasi-integer maximum of the summed item variances of a k-item
-integer battery at a given sum-score mean (the STRAIT article, Appendix
-H).
+**\[experimental\]**
 
 ## Usage
 
@@ -31,6 +29,25 @@ v_max_alpha(mean_sum, n_items, n, item_min, item_max)
 ## Value
 
 Numeric vector, the maximum of the population item-variance sum.
+
+## Details
+
+The quasi-integer maximum of the summed item variances of a k-item
+integer battery at a given sum-score mean (the STRAIT article, Appendix
+H).
+
+## See also
+
+Other bound primitives:
+[`sd_delta()`](https://ianhussey.github.io/strait/reference/sd_delta.md),
+[`sd_max_muilwijk()`](https://ianhussey.github.io/strait/reference/sd_max_muilwijk.md),
+[`sd_max_span()`](https://ianhussey.github.io/strait/reference/sd_max_span.md),
+[`sd_max_span_n()`](https://ianhussey.github.io/strait/reference/sd_max_span_n.md),
+[`sd_max_structure_s()`](https://ianhussey.github.io/strait/reference/sd_max_structure_s.md),
+[`sd_min_integer()`](https://ianhussey.github.io/strait/reference/sd_min_integer.md),
+[`sd_min_one_pin()`](https://ianhussey.github.io/strait/reference/sd_min_one_pin.md),
+[`sd_min_quasi_integer()`](https://ianhussey.github.io/strait/reference/sd_min_quasi_integer.md),
+[`sd_min_two_pin()`](https://ianhussey.github.io/strait/reference/sd_min_two_pin.md)
 
 ## Examples
 

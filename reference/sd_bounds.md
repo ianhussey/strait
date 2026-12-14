@@ -163,6 +163,13 @@ computed from this package's own enumeration of GRIM-consistent means;
 should scrutiny's GRIM result ever disagree with that enumeration,
 `note` says so.
 
+## See also
+
+Other bounds:
+[`feasible_mean_band()`](https://ianhussey.github.io/strait/reference/feasible_mean_band.md),
+[`sd_bounds_alpha()`](https://ianhussey.github.io/strait/reference/sd_bounds_alpha.md),
+[`sd_bounds_sample()`](https://ianhussey.github.io/strait/reference/sd_bounds_sample.md)
+
 ## Examples
 
 ``` r

@@ -24,6 +24,52 @@ and visualise both on the native and POMP scales
 [`sd_bounds_pomp_plot()`](https://ianhussey.github.io/strait/reference/sd_bounds_pomp_plot.md),
 [`umbrella_plot()`](https://ianhussey.github.io/strait/reference/umbrella_plot.md)).
 
+## Conventions
+
+**Arguments.** Scale limits are `scale_min` and `scale_max`, and
+observed (attained) extremes `observed_min` and `observed_max`; the help
+pages and the accompanying article write them \\l\\, \\u\\, \\a\\ and
+\\b\\. Reported values are `mean`, `sd` and `n`, each reported value has
+its decimal places in `digits_<argument>` (`digits_mean`, `digits_sd`),
+as in scrutiny, and the number of items in a composite is `n_items`
+(\\k\\ in the article). `granularity` is `"continuous"`, `"integer"` or
+`"quasiinteger"`, and `scoring` is `"singleitem"`, `"sumscored"` or
+`"meanscored"`. `rounding` takes roundwork's method names,
+`"up_or_down"` by default when values are reported. Functions that warn
+take `quiet = TRUE` to stay silent.
+
+**Results.** The report checks
+([`brim()`](https://ianhussey.github.io/strait/reference/brim.md),
+[`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md),
+[`brimmest()`](https://ianhussey.github.io/strait/reference/brimmest.md)
+and their batch forms) return a tibble of class `strait_check` that
+leads with `check` (the test's name), `consistent` and `failed_tests`,
+has the check's own columns after them, and ends with `note`. Every test
+is exact (GRIM and GRIMMER come from scrutiny 1.0.0 or later), so
+`consistent` is `FALSE` only when no dataset has the reported
+statistics, and `NA` when an input is missing. Printing a result counts
+consistent and inconsistent reports.
+
+**Batches.** Each check takes one report;
+[`brimmer_batch()`](https://ianhussey.github.io/strait/reference/brimmer_batch.md)
+and
+[`brimmest_batch()`](https://ianhussey.github.io/strait/reference/brimmest_batch.md)
+run it on every row of a data frame, taking per-row values from columns
+named like the arguments and constants from `...`.
+
+**Lifecycle.** Functions whose method is still being validated carry an
+*Experimental* badge on their help page and may change without a
+deprecation period: the SD plausibility model
+([`sd_plausibility()`](https://ianhussey.github.io/strait/reference/sd_plausibility.md)
+and its helpers), GRIM aggregation
+([`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md)
+and its helpers) and the alpha-conditional bounds
+([`sd_bounds_alpha()`](https://ianhussey.github.io/strait/reference/sd_bounds_alpha.md),
+[`v_max_alpha()`](https://ianhussey.github.io/strait/reference/v_max_alpha.md)).
+The GRIM aggregation functions keep scrutiny's argument names
+(`digits_x`, `items_averaged`) because they are expected to move to
+scrutiny.
+
 ## See also
 
 The package README and vignette

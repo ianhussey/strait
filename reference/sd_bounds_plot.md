@@ -71,6 +71,13 @@ with `reference = "sharp"`, so the two scales read the same way: shaded
 means unreachable. `shade = "inside"` fills the feasible band instead,
 which was the behaviour before this argument existed.
 
+## See also
+
+Other plots:
+[`sd_bounds_pomp_plot()`](https://ianhussey.github.io/strait/reference/sd_bounds_pomp_plot.md),
+[`sd_region_plot()`](https://ianhussey.github.io/strait/reference/sd_region_plot.md),
+[`umbrella_plot()`](https://ianhussey.github.io/strait/reference/umbrella_plot.md)
+
 ## Examples
 
 ``` r

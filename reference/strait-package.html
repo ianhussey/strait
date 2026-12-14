@@ -35,7 +35,7 @@ sd_bounds_pomp_plot(), umbrella_plot())."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,6 +80,41 @@ and visualise both on the native and POMP scales (<code><a href="sd_bounds_plot.
     </div>
 
 
+    <div class="section level2">
+    <h2 id="conventions">Conventions<a class="anchor" aria-label="anchor" href="#conventions"></a></h2>
+
+
+<p><strong>Arguments.</strong> Scale limits are <code>scale_min</code> and <code>scale_max</code>, and observed
+(attained) extremes <code>observed_min</code> and <code>observed_max</code>; the help pages and
+the accompanying article write them \(l\), \(u\), \(a\) and
+\(b\). Reported values are <code>mean</code>, <code>sd</code> and <code>n</code>, each reported value has
+its decimal places in <code>digits_&lt;argument&gt;</code> (<code>digits_mean</code>, <code>digits_sd</code>),
+as in scrutiny, and the number of items in a composite is <code>n_items</code>
+(\(k\) in the article). <code>granularity</code> is <code>"continuous"</code>, <code>"integer"</code> or
+<code>"quasiinteger"</code>, and <code>scoring</code> is <code>"singleitem"</code>, <code>"sumscored"</code> or
+<code>"meanscored"</code>. <code>rounding</code> takes roundwork's method names, <code>"up_or_down"</code>
+by default when values are reported. Functions that warn take
+<code>quiet = TRUE</code> to stay silent.</p>
+<p><strong>Results.</strong> The report checks (<code><a href="brim.html">brim()</a></code>, <code><a href="brimmer.html">brimmer()</a></code>, <code><a href="brimmest.html">brimmest()</a></code> and
+their batch forms) return a tibble of class <code>strait_check</code> that leads with
+<code>check</code> (the test's name), <code>consistent</code> and <code>failed_tests</code>, has the
+check's own columns after them, and ends with <code>note</code>. Every test is exact
+(GRIM and GRIMMER come from scrutiny 1.0.0 or later), so <code>consistent</code> is
+<code>FALSE</code> only when no dataset has the reported statistics, and <code>NA</code> when
+an input is missing. Printing a result counts consistent and inconsistent
+reports.</p>
+<p><strong>Batches.</strong> Each check takes one report; <code><a href="brimmer_batch.html">brimmer_batch()</a></code> and
+<code><a href="brimmest_batch.html">brimmest_batch()</a></code> run it on every row of a data frame, taking per-row
+values from columns named like the arguments and constants from <code>...</code>.</p>
+<p><strong>Lifecycle.</strong> Functions whose method is still being validated carry an
+<em>Experimental</em> badge on their help page and may change without a
+deprecation period: the SD plausibility model (<code><a href="sd_plausibility.html">sd_plausibility()</a></code> and
+its helpers), GRIM aggregation (<code><a href="grim_aggregate.html">grim_aggregate()</a></code> and its helpers) and
+the alpha-conditional bounds (<code><a href="sd_bounds_alpha.html">sd_bounds_alpha()</a></code>, <code><a href="v_max_alpha.html">v_max_alpha()</a></code>).
+The GRIM aggregation functions keep scrutiny's argument names
+(<code>digits_x</code>, <code>items_averaged</code>) because they are expected to move to
+scrutiny.</p>
+    </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>The package README and vignette (<code><a href="../articles/strait.html">vignette("strait")</a></code>) for a

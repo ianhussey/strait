@@ -86,35 +86,40 @@ dispatches to.
 Bounds conditioned on a reported Cronbach’s alpha.
 
 - [`sd_bounds_alpha()`](https://ianhussey.github.io/strait/reference/sd_bounds_alpha.md)
-  : SD bounds for a k-item composite with reported Cronbach's alpha
+  **\[experimental\]** : SD bounds for a k-item composite with reported
+  Cronbach's alpha
 - [`v_max_alpha()`](https://ianhussey.github.io/strait/reference/v_max_alpha.md)
-  : Allocation maximum of the item-variance sum (Theorem H3)
+  **\[experimental\]** : Allocation maximum of the item-variance sum
+  (Theorem H3)
 
 ## Plausibility
 
 How likely a reported SD is under a beta-binomial model of the data.
 
 - [`sd_plausibility()`](https://ianhussey.github.io/strait/reference/sd_plausibility.md)
-  : Plausibility bounds for a reported SD on a bounded integer scale
+  **\[experimental\]** : Plausibility bounds for a reported SD on a
+  bounded integer scale
 - [`rho_from_summary()`](https://ianhussey.github.io/strait/reference/rho_from_summary.md)
-  : Method-of-moments rho from summary statistics
+  **\[experimental\]** : Method-of-moments rho from summary statistics
 - [`rho_corpus_fit()`](https://ianhussey.github.io/strait/reference/rho_corpus_fit.md)
-  : Corpus meta-regression of rho on mu
+  **\[experimental\]** : Corpus meta-regression of rho on mu
 - [`predict(`*`<rho_corpus>`*`)`](https://ianhussey.github.io/strait/reference/predict.rho_corpus.md)
-  : Predict rho and tau from a corpus fit
+  **\[experimental\]** : Predict rho and tau from a corpus fit
 - [`s2_exact()`](https://ianhussey.github.io/strait/reference/s2_exact.md)
-  : Exact sampling distribution of the sample variance of beta-binomial
-  scores
+  **\[experimental\]** : Exact sampling distribution of the sample
+  variance of beta-binomial scores
 - [`bb_cumulants()`](https://ianhussey.github.io/strait/reference/bb_cumulants.md)
-  : Beta-binomial cumulants
+  **\[experimental\]** : Beta-binomial cumulants
 
 ## Pooling GRIM results
 
 What many GRIM tests from one paper say together.
 
 - [`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md)
-  : Pool many GRIM tests into quantities tagged with their assumptions
+  **\[experimental\]** : Pool many GRIM tests into quantities tagged
+  with their assumptions
 - [`grim_aggregate_by()`](https://ianhussey.github.io/strait/reference/grim_aggregate_by.md)
-  : GRIM aggregation by group
+  **\[experimental\]** : GRIM aggregation by group
 - [`grim_sensitivity()`](https://ianhussey.github.io/strait/reference/grim_sensitivity.md)
-  : GRIM aggregation across counterfactual digit distributions
+  **\[experimental\]** : GRIM aggregation across counterfactual digit
+  distributions

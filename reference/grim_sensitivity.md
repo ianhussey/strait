@@ -1,10 +1,6 @@
 # GRIM aggregation across counterfactual digit distributions
 
-Runs
-[`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md)
-under each digit distribution in `g_list` (plus the uniform one) so you
-can see whether conclusions hold across counterfactuals, e.g. avoidance
-of, or heaping on, final digits 0 and 5.
+**\[experimental\]**
 
 ## Usage
 
@@ -37,9 +33,21 @@ grim_sensitivity(data, g_list, ...)
 A tibble with one row per counterfactual and columns `counterfactual`,
 `k`, `F`, `E`, `O_E`, `p_fewer_than_random` and `p_more_than_random`.
 
+## Details
+
+Runs
+[`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md)
+under each digit distribution in `g_list` (plus the uniform one) so you
+can see whether conclusions hold across counterfactuals, e.g. avoidance
+of, or heaping on, final digits 0 and 5.
+
 ## See also
 
 [`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md)
+
+Other GRIM aggregation:
+[`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md),
+[`grim_aggregate_by()`](https://ianhussey.github.io/strait/reference/grim_aggregate_by.md)
 
 ## Examples
 

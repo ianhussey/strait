@@ -15,7 +15,7 @@ needs no SD."><meta property="og:image" content="https://ianhussey.github.io/str
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,7 +82,7 @@ needs no SD.</p>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
-<dd><p>Integer scalar, sample size.</p></dd>
+<dd><p>Integer scalar or NULL, sample size (<code>n &gt;= 2</code> when given).</p></dd>
 
 
 <dt id="arg-mean">mean<a class="anchor" aria-label="anchor" href="#arg-mean"></a></dt>
@@ -120,11 +120,13 @@ as in scrutiny (default <code>"up_or_down"</code>); NULL treats inputs as exact.
 
 
 <dt id="arg-n-items">n_items<a class="anchor" aria-label="anchor" href="#arg-n-items"></a></dt>
-<dd><p>Positive whole number of response items (default 1).</p></dd>
+<dd><p>Positive whole number of response items (default 1). Must be
+1 for <code>scoring = "singleitem"</code>.</p></dd>
 
 
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
-<dd><p>Numeric scalar or NULL, reported Cronbach's alpha.</p></dd>
+<dd><p>Numeric scalar or NULL, reported Cronbach's alpha (requires
+<code>scoring = "sumscored"</code> or <code>"meanscored"</code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -182,7 +184,13 @@ unused).</p>
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="brim.html">brim()</a></code> for the mean-side test, <code><a href="brimmest.html">brimmest()</a></code> for the exact
 certificate that settles what this test can only screen, and
-<code><a href="brimmer_batch.html">brimmer_batch()</a></code> to apply this across a data frame.</p></div>
+<code><a href="brimmer_batch.html">brimmer_batch()</a></code> to apply this across a data frame.</p>
+<p>Other report checks:
+<code><a href="brim.html">brim()</a></code>,
+<code><a href="brimmer_batch.html">brimmer_batch()</a></code>,
+<code><a href="brimmest.html">brimmest()</a></code>,
+<code><a href="brimmest_batch.html">brimmest_batch()</a></code>,
+<code><a href="implied_range.html">implied_range()</a></code></p></div>
     </div>
 
     <div class="section level2">

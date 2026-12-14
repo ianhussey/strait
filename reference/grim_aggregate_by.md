@@ -1,9 +1,6 @@
 # GRIM aggregation by group
 
-Runs
-[`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md)
-separately within each group of `data` (e.g. one group per paper) and
-returns one row per group. A missing `by` value forms its own group.
+**\[experimental\]**
 
 ## Usage
 
@@ -35,9 +32,20 @@ A wide tibble with the grouping columns followed by one column per point
 quantity and `_lower` / `_upper` columns per interval. Groups with no
 informative values have `NA` for everything past `F`.
 
+## Details
+
+Runs
+[`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md)
+separately within each group of `data` (e.g. one group per paper) and
+returns one row per group. A missing `by` value forms its own group.
+
 ## See also
 
 [`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md)
+
+Other GRIM aggregation:
+[`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md),
+[`grim_sensitivity()`](https://ianhussey.github.io/strait/reference/grim_sensitivity.md)
 
 ## Examples
 

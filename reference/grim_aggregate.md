@@ -1,11 +1,6 @@
 # Pool many GRIM tests into quantities tagged with their assumptions
 
-`grim_aggregate()` GRIM-tests every reported mean in `data` and pools
-the results into an *assumption ladder*: a short list of quantities,
-each reported next to the assumptions it rests on, so that you can stop
-at whichever rung you are willing to defend. The deterministic and
-assumption-light quantities are the headline; the model-based ones are
-secondary.
+**\[experimental\]**
 
 ## Usage
 
@@ -38,7 +33,9 @@ grim_aggregate(
 
   Decimal places of the reported means, as reported (`5.10` has 2).
   Required: give it here or as a column of `data`, not both. A single
-  value or one per row.
+  value or one per row. This function keeps scrutiny's argument names
+  (`digits_x`, `items_averaged`) rather than strait's, since it is
+  expected to move to scrutiny.
 
 - ...:
 
@@ -107,6 +104,15 @@ An object of class `grim_aggregate`: a list with
   `flag_impossible` and, with `eps`, `eps`;
 
 - `settings`: the rounding settings and counterfactual used.
+
+## Details
+
+`grim_aggregate()` GRIM-tests every reported mean in `data` and pools
+the results into an *assumption ladder*: a short list of quantities,
+each reported next to the assumptions it rests on, so that you can stop
+at whichever rung you are willing to defend. The deterministic and
+assumption-light quantities are the headline; the model-based ones are
+secondary.
 
 ## Assumptions
 
@@ -198,6 +204,10 @@ An object of class `grim_aggregate`: a list with
 for one summary per group,
 [`grim_sensitivity()`](https://ianhussey.github.io/strait/reference/grim_sensitivity.md)
 for a sweep over counterfactuals.
+
+Other GRIM aggregation:
+[`grim_aggregate_by()`](https://ianhussey.github.io/strait/reference/grim_aggregate_by.md),
+[`grim_sensitivity()`](https://ianhussey.github.io/strait/reference/grim_sensitivity.md)
 
 ## Examples
 

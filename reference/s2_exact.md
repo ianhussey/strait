@@ -1,10 +1,6 @@
 # Exact sampling distribution of the sample variance of beta-binomial scores
 
-The exact distribution of the unbiased sample variance \\S^2\\ of \\n\\
-iid BetaBinomial\\(m, \mu, \rho)\\ scores, by dynamic programming over
-the joint state \\(\sum X, \sum X^2)\\. Feasible because \\X\\ is a
-bounded integer; cost grows roughly as \\n^2 m^3\\, so this is for small
-\\n\\ (about \\n \le 25\\ on a 0-63 scale).
+**\[experimental\]**
 
 ## Usage
 
@@ -43,6 +39,23 @@ s2_exact(m, mu, rho, n, sums = NULL)
 A named list (by `n`) of tibbles with columns `s2` and `prob`, sorted by
 `s2`. The attribute `lost` is the probability mass discarded by pruning
 (values and sums below \\10^{-17}\\).
+
+## Details
+
+The exact distribution of the unbiased sample variance \\S^2\\ of \\n\\
+iid BetaBinomial\\(m, \mu, \rho)\\ scores, by dynamic programming over
+the joint state \\(\sum X, \sum X^2)\\. Feasible because \\X\\ is a
+bounded integer; cost grows roughly as \\n^2 m^3\\, so this is for small
+\\n\\ (about \\n \le 25\\ on a 0-63 scale).
+
+## See also
+
+Other plausibility:
+[`bb_cumulants()`](https://ianhussey.github.io/strait/reference/bb_cumulants.md),
+[`predict.rho_corpus()`](https://ianhussey.github.io/strait/reference/predict.rho_corpus.md),
+[`rho_corpus_fit()`](https://ianhussey.github.io/strait/reference/rho_corpus_fit.md),
+[`rho_from_summary()`](https://ianhussey.github.io/strait/reference/rho_from_summary.md),
+[`sd_plausibility()`](https://ianhussey.github.io/strait/reference/sd_plausibility.md)
 
 ## Examples
 

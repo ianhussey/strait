@@ -28,20 +28,29 @@ sd_bounds_curve(
 
 - scale_min, scale_max:
 
-  (\\l\\, \\u\\ in the article) Numeric scalars, limits.
+  (\\l\\, \\u\\ in the article) Numeric scalars or NULL, logical limits.
 
 - n:
 
-  Integer scalar, sample size.
+  Integer scalar or NULL, sample size (`n >= 2` when given).
 
 - granularity:
 
   `"quasiinteger"` (default) gives a hole-free floor.
 
-- scoring, n_items, alpha:
+- scoring:
 
-  As in
-  [`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md).
+  "singleitem" (default), "sumscored", or "meanscored".
+
+- n_items:
+
+  Positive whole number of response items (default 1). Must be 1 for
+  `scoring = "singleitem"`.
+
+- alpha:
+
+  Numeric scalar or NULL, reported Cronbach's alpha (requires
+  `scoring = "sumscored"` or `"meanscored"`).
 
 - by:
 
@@ -60,6 +69,12 @@ to tell a sampling gap from a genuine gap in the band (as
 [`sd_bounds_plot()`](https://ianhussey.github.io/strait/reference/sd_bounds_plot.md)
 must) has to be told. See
 [`sd_bounds_plot()`](https://ianhussey.github.io/strait/reference/sd_bounds_plot.md).
+
+## See also
+
+Other plot data:
+[`sd_region_data()`](https://ianhussey.github.io/strait/reference/sd_region_data.md),
+[`umbrella_data()`](https://ianhussey.github.io/strait/reference/umbrella_data.md)
 
 ## Examples
 

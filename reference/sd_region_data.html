@@ -11,7 +11,7 @@ it, and umbrella_plot() draws the bands of the umbrella-shaped rules."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,7 @@ it, and <code><a href="umbrella_plot.html">umbrella_plot()</a></code> draws the 
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
-<dd><p>Integer scalar, sample size.</p></dd>
+<dd><p>Integer scalar or NULL, sample size (<code>n &gt;= 2</code> when given).</p></dd>
 
 
 <dt id="arg-rule">rule<a class="anchor" aria-label="anchor" href="#arg-rule"></a></dt>
@@ -208,6 +208,12 @@ compare against.</p>
 <p>Note also that <code>"integer"</code> returns pairs already rounded to <code>digits</code>, so
 testing membership means rounding the candidate first: an exact sample SD of
 0.5270463 matches nothing until it becomes 0.53.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other plot data:
+<code><a href="sd_bounds_curve.html">sd_bounds_curve()</a></code>,
+<code><a href="umbrella_data.html">umbrella_data()</a></code></p></div>
     </div>
 
     <div class="section level2">

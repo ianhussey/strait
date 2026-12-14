@@ -150,6 +150,13 @@ umbrella plot shows what the test admits rather than what exists; use
 to certify a tuple. The gap is not always small — 9\\ factor of three at
 `l = 0, u = 6, n = 23` with two items.
 
+## See also
+
+Other plots:
+[`sd_bounds_plot()`](https://ianhussey.github.io/strait/reference/sd_bounds_plot.md),
+[`sd_bounds_pomp_plot()`](https://ianhussey.github.io/strait/reference/sd_bounds_pomp_plot.md),
+[`sd_region_plot()`](https://ianhussey.github.io/strait/reference/sd_region_plot.md)
+
 ## Examples
 
 ``` r

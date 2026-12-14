@@ -41,7 +41,7 @@ brimmer(
 
 - n:
 
-  Integer scalar, sample size.
+  Integer scalar or NULL, sample size (`n >= 2` when given).
 
 - mean:
 
@@ -82,11 +82,13 @@ brimmer(
 
 - n_items:
 
-  Positive whole number of response items (default 1).
+  Positive whole number of response items (default 1). Must be 1 for
+  `scoring = "singleitem"`.
 
 - alpha:
 
-  Numeric scalar or NULL, reported Cronbach's alpha.
+  Numeric scalar or NULL, reported Cronbach's alpha (requires
+  `scoring = "sumscored"` or `"meanscored"`).
 
 ## Value
 
@@ -166,6 +168,13 @@ for the exact certificate that settles what this test can only screen,
 and
 [`brimmer_batch()`](https://ianhussey.github.io/strait/reference/brimmer_batch.md)
 to apply this across a data frame.
+
+Other report checks:
+[`brim()`](https://ianhussey.github.io/strait/reference/brim.md),
+[`brimmer_batch()`](https://ianhussey.github.io/strait/reference/brimmer_batch.md),
+[`brimmest()`](https://ianhussey.github.io/strait/reference/brimmest.md),
+[`brimmest_batch()`](https://ianhussey.github.io/strait/reference/brimmest_batch.md),
+[`implied_range()`](https://ianhussey.github.io/strait/reference/implied_range.md)
 
 ## Examples
 

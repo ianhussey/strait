@@ -31,8 +31,8 @@ brimmest_batch(data, ..., include_inputs = TRUE)
   If TRUE (default), returns `data` column-bound to the results; if
   FALSE, only the result columns (same row order), for drop-in use
   inside a
-  [`dplyr::mutate()`](https://dplyr.tidyverse.org/reference/mutate.html)
-  / `purrr` pipeline.
+  [`dplyr::mutate()`](https://dplyr.tidyverse.org/reference/mutate.html)/`purrr`
+  pipeline.
 
 ## Value
 
@@ -67,6 +67,13 @@ reading.
 for one design at a time,
 [`brimmer_batch()`](https://ianhussey.github.io/strait/reference/brimmer_batch.md)
 for the closed-form screen to run first.
+
+Other report checks:
+[`brim()`](https://ianhussey.github.io/strait/reference/brim.md),
+[`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md),
+[`brimmer_batch()`](https://ianhussey.github.io/strait/reference/brimmer_batch.md),
+[`brimmest()`](https://ianhussey.github.io/strait/reference/brimmest.md),
+[`implied_range()`](https://ianhussey.github.io/strait/reference/implied_range.md)
 
 ## Examples
 

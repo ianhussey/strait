@@ -19,7 +19,7 @@ observed minimum or maximum is reported."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,7 +85,7 @@ observed minimum or maximum is reported.</p>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
-<dd><p>Integer scalar, sample size.</p></dd>
+<dd><p>Integer scalar or NULL, sample size (<code>n &gt;= 2</code> when given).</p></dd>
 
 
 <dt id="arg-mean">mean<a class="anchor" aria-label="anchor" href="#arg-mean"></a></dt>
@@ -112,7 +112,8 @@ as in scrutiny (default <code>"up_or_down"</code>); NULL treats inputs as exact.
 
 
 <dt id="arg-n-items">n_items<a class="anchor" aria-label="anchor" href="#arg-n-items"></a></dt>
-<dd><p>Positive whole number of response items (default 1).</p></dd>
+<dd><p>Positive whole number of response items (default 1). Must be
+1 for <code>scoring = "singleitem"</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -136,7 +137,13 @@ the range but GRIM-impossible (3.51 at <code>n = 30</code>), or both (7.51).</p>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="brimmer.html">brimmer()</a></code> for the SD-side test, <code><a href="brimmest.html">brimmest()</a></code> for the exact
-certificate.</p></div>
+certificate.</p>
+<p>Other report checks:
+<code><a href="brimmer.html">brimmer()</a></code>,
+<code><a href="brimmer_batch.html">brimmer_batch()</a></code>,
+<code><a href="brimmest.html">brimmest()</a></code>,
+<code><a href="brimmest_batch.html">brimmest_batch()</a></code>,
+<code><a href="implied_range.html">implied_range()</a></code></p></div>
     </div>
 
     <div class="section level2">

@@ -47,6 +47,15 @@ Recognised names (column or constant): `scale_min`, `scale_max`,
 `observed_min`, `observed_max`, `n`, `mean`, `digits_mean`, `sd`,
 `digits_sd`, `rounding`, `granularity`, `scoring`, `n_items`, `alpha`.
 
+## See also
+
+Other report checks:
+[`brim()`](https://ianhussey.github.io/strait/reference/brim.md),
+[`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md),
+[`brimmest()`](https://ianhussey.github.io/strait/reference/brimmest.md),
+[`brimmest_batch()`](https://ianhussey.github.io/strait/reference/brimmest_batch.md),
+[`implied_range()`](https://ianhussey.github.io/strait/reference/implied_range.md)
+
 ## Examples
 
 ``` r

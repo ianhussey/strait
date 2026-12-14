@@ -1,11 +1,6 @@
 # Corpus meta-regression of rho on mu
 
-Fits a random-effects meta-regression of per-study method-of-moments
-\\\hat\rho_i\\ on \\\hat\mu_i\\, with a natural spline in \\\hat\mu\\,
-from summary statistics alone (no raw data). The sampling variance of
-\\\hat\rho_i\\ depends on the kurtosis at \\(\mu_i, \rho_i)\\; it is
-first evaluated at \\\max(0, \hat\rho_i)\\, then (with `iterate = TRUE`)
-once more at the fitted corpus prediction, and the model is refitted.
+**\[experimental\]**
 
 ## Usage
 
@@ -41,9 +36,25 @@ the spline `basis`, the per-study `data` (a tibble with `mu_hat`,
 `rho_hat`, `var_rho`) and `tau` (\\\hat\tau\\). Use
 [`predict()`](https://rdrr.io/r/stats/predict.html) on it.
 
+## Details
+
+Fits a random-effects meta-regression of per-study method-of-moments
+\\\hat\rho_i\\ on \\\hat\mu_i\\, with a natural spline in \\\hat\mu\\,
+from summary statistics alone (no raw data). The sampling variance of
+\\\hat\rho_i\\ depends on the kurtosis at \\(\mu_i, \rho_i)\\; it is
+first evaluated at \\\max(0, \hat\rho_i)\\, then (with `iterate = TRUE`)
+once more at the fitted corpus prediction, and the model is refitted.
+
 ## See also
 
 [`predict.rho_corpus()`](https://ianhussey.github.io/strait/reference/predict.rho_corpus.md),
+[`sd_plausibility()`](https://ianhussey.github.io/strait/reference/sd_plausibility.md)
+
+Other plausibility:
+[`bb_cumulants()`](https://ianhussey.github.io/strait/reference/bb_cumulants.md),
+[`predict.rho_corpus()`](https://ianhussey.github.io/strait/reference/predict.rho_corpus.md),
+[`rho_from_summary()`](https://ianhussey.github.io/strait/reference/rho_from_summary.md),
+[`s2_exact()`](https://ianhussey.github.io/strait/reference/s2_exact.md),
 [`sd_plausibility()`](https://ianhussey.github.io/strait/reference/sd_plausibility.md)
 
 ## Examples

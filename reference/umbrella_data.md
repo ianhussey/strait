@@ -29,11 +29,11 @@ umbrella_data(
 
 - scale_min, scale_max:
 
-  (\\l\\, \\u\\ in the article) Numeric scalars, limits.
+  (\\l\\, \\u\\ in the article) Numeric scalars or NULL, logical limits.
 
 - n:
 
-  Integer scalar, sample size.
+  Integer scalar or NULL, sample size (`n >= 2` when given).
 
 - digits:
 
@@ -43,10 +43,14 @@ umbrella_data(
 
   Response granularity (default `"integer"`).
 
-- scoring, n_items:
+- scoring:
 
-  As in
-  [`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md).
+  "singleitem" (default), "sumscored", or "meanscored".
+
+- n_items:
+
+  Positive whole number of response items (default 1). Must be 1 for
+  `scoring = "singleitem"`.
 
 - alpha:
 
@@ -66,6 +70,12 @@ A tibble: `mean`, `sd`, `min_sd`, `max_sd`, `in_bounds`, `grimmer`,
 bounds (elsewhere the tuple is already inconsistent and `grimmer` is
 `NA`); GRIM-inconsistent means are pruned before any SD is tested, which
 is why they are absent from the grid.
+
+## See also
+
+Other plot data:
+[`sd_bounds_curve()`](https://ianhussey.github.io/strait/reference/sd_bounds_curve.md),
+[`sd_region_data()`](https://ianhussey.github.io/strait/reference/sd_region_data.md)
 
 ## Examples
 

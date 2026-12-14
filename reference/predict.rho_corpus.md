@@ -1,6 +1,6 @@
 # Predict rho and tau from a corpus fit
 
-Predict rho and tau from a corpus fit
+**\[experimental\]**
 
 ## Usage
 
@@ -35,6 +35,13 @@ when the prediction's own uncertainty should count.
 ## See also
 
 [`rho_corpus_fit()`](https://ianhussey.github.io/strait/reference/rho_corpus_fit.md)
+
+Other plausibility:
+[`bb_cumulants()`](https://ianhussey.github.io/strait/reference/bb_cumulants.md),
+[`rho_corpus_fit()`](https://ianhussey.github.io/strait/reference/rho_corpus_fit.md),
+[`rho_from_summary()`](https://ianhussey.github.io/strait/reference/rho_from_summary.md),
+[`s2_exact()`](https://ianhussey.github.io/strait/reference/s2_exact.md),
+[`sd_plausibility()`](https://ianhussey.github.io/strait/reference/sd_plausibility.md)
 
 ## Examples
 

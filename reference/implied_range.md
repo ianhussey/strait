@@ -43,7 +43,7 @@ implied_range(
 
 - n:
 
-  Integer scalar, sample size.
+  Integer scalar or NULL, sample size (`n >= 2` when given).
 
 - mean:
 
@@ -81,7 +81,8 @@ implied_range(
 
 - n_items:
 
-  Positive whole number of response items (default 1).
+  Positive whole number of response items (default 1). Must be 1 for
+  `scoring = "singleitem"`.
 
 ## Value
 
@@ -127,6 +128,13 @@ item limits, which narrowing the composite's range would misstate.
 [`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md),
 whose question this extends from "is the report possible?" to "what must
 the data look like?".
+
+Other report checks:
+[`brim()`](https://ianhussey.github.io/strait/reference/brim.md),
+[`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md),
+[`brimmer_batch()`](https://ianhussey.github.io/strait/reference/brimmer_batch.md),
+[`brimmest()`](https://ianhussey.github.io/strait/reference/brimmest.md),
+[`brimmest_batch()`](https://ianhussey.github.io/strait/reference/brimmest_batch.md)
 
 ## Examples
 
