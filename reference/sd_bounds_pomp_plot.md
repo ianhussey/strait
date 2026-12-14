@@ -31,7 +31,7 @@ sd_bounds_pomp_plot(
 
   Optional data frame of reported values, with `pomp_mean` and
   `pomp_sd_parity` / `pomp_sd_sharp` and `consistent` (e.g. from
-  [`brimmer_map()`](https://ianhussey.github.io/strait/reference/brimmer_map.md)).
+  [`brimmer_batch()`](https://ianhussey.github.io/strait/reference/brimmer_batch.md)).
 
 - reference:
 

@@ -56,8 +56,7 @@ used. The mean grid is deliberately NOT uniform - the kinks and their
 neighbourhoods are sampled far more densely than `by` - so the spacing
 cannot be recovered from the returned means, and a consumer that needs
 to tell a sampling gap from a genuine gap in the band (as
-[`band_polygon()`](https://ianhussey.github.io/strait/reference/band_polygon.md)
-and hence
+`band_polygon()` and hence
 [`sd_bounds_plot()`](https://ianhussey.github.io/strait/reference/sd_bounds_plot.md)
 must) has to be told. See
 [`sd_bounds_plot()`](https://ianhussey.github.io/strait/reference/sd_bounds_plot.md).

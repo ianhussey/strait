@@ -34,7 +34,7 @@ sd_bounds_plot(
 
   Optional data frame of reported values, with `mean`, `sd`, and
   (optionally) `consistent`; e.g. the output of
-  [`brimmer_map()`](https://ianhussey.github.io/strait/reference/brimmer_map.md).
+  [`brimmer_batch()`](https://ianhussey.github.io/strait/reference/brimmer_batch.md).
 
 - title:
 
@@ -81,7 +81,7 @@ sd_bounds_plot(curve, title = "Feasible SDs, 1-7 scale, n = 30")
 # overlay reported values, coloured by consistency (the second is
 # above the ceiling, so it plots as inconsistent)
 reports <- data.frame(mean = c(2.97, 3.51), sd = c(2.83, 3.50))
-checked <- brimmer_map(reports, scale_min = 1, scale_max = 7, n = 30,
+checked <- brimmer_batch(reports, scale_min = 1, scale_max = 7, n = 30,
                             digits_mean = 2, digits_sd = 2)
 sd_bounds_plot(curve, reports = checked)
 

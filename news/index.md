@@ -1,5 +1,18 @@
 # Changelog
 
+## strait 0.6.2
+
+### Breaking changes
+
+- `brimmer_map()` and `brimmest_map()` are now
+  [`brimmer_batch()`](https://ianhussey.github.io/strait/reference/brimmer_batch.md)
+  and
+  [`brimmest_batch()`](https://ianhussey.github.io/strait/reference/brimmest_batch.md).
+- `band_polygon()` and `umbrella_contour()` are internal. They build the
+  shapes that
+  [`sd_region_plot()`](https://ianhussey.github.io/strait/reference/sd_region_plot.md)
+  and `umbrella_plot(style = "contour")` draw.
+
 ## strait 0.6.1
 
 ### Breaking changes
@@ -42,8 +55,8 @@ error; where R would otherwise match an old name to a new one (`a` to
 
 | Old | New | Functions |
 |----|----|----|
-| `l`, `u` | `scale_min`, `scale_max` | all checks, builders and [`sd_bounds_alpha()`](https://ianhussey.github.io/strait/reference/sd_bounds_alpha.md); columns of [`brimmer_map()`](https://ianhussey.github.io/strait/reference/brimmer_map.md), [`brimmest_map()`](https://ianhussey.github.io/strait/reference/brimmest_map.md) and the [`rho_corpus_fit()`](https://ianhussey.github.io/strait/reference/rho_corpus_fit.md) corpus; output columns of [`sd_plausibility()`](https://ianhussey.github.io/strait/reference/sd_plausibility.md) |
-| `a`, `b` | `observed_min`, `observed_max` | [`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md), [`brim()`](https://ianhussey.github.io/strait/reference/brim.md), [`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md), [`implied_range()`](https://ianhussey.github.io/strait/reference/implied_range.md), [`sd_min_two_pin()`](https://ianhussey.github.io/strait/reference/sd_min_two_pin.md), [`brimmer_map()`](https://ianhussey.github.io/strait/reference/brimmer_map.md) |
+| `l`, `u` | `scale_min`, `scale_max` | all checks, builders and [`sd_bounds_alpha()`](https://ianhussey.github.io/strait/reference/sd_bounds_alpha.md); columns of `brimmer_map()`, `brimmest_map()` and the [`rho_corpus_fit()`](https://ianhussey.github.io/strait/reference/rho_corpus_fit.md) corpus; output columns of [`sd_plausibility()`](https://ianhussey.github.io/strait/reference/sd_plausibility.md) |
+| `a`, `b` | `observed_min`, `observed_max` | [`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md), [`brim()`](https://ianhussey.github.io/strait/reference/brim.md), [`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md), [`implied_range()`](https://ianhussey.github.io/strait/reference/implied_range.md), [`sd_min_two_pin()`](https://ianhussey.github.io/strait/reference/sd_min_two_pin.md), `brimmer_map()` |
 | `lower`, `upper` | `scale_min`, `scale_max` | [`sd_max_span()`](https://ianhussey.github.io/strait/reference/sd_max_span.md), [`sd_max_span_n()`](https://ianhussey.github.io/strait/reference/sd_max_span_n.md), [`sd_max_muilwijk()`](https://ianhussey.github.io/strait/reference/sd_max_muilwijk.md), [`sd_max_structure_s()`](https://ianhussey.github.io/strait/reference/sd_max_structure_s.md), [`sd_delta()`](https://ianhussey.github.io/strait/reference/sd_delta.md), [`feasible_mean_band()`](https://ianhussey.github.io/strait/reference/feasible_mean_band.md) |
 | `lower_attained`, `upper_attained` | `min_attained`, `max_attained` | [`feasible_mean_band()`](https://ianhussey.github.io/strait/reference/feasible_mean_band.md) |
 | `pin` | `observed` | [`sd_min_one_pin()`](https://ianhussey.github.io/strait/reference/sd_min_one_pin.md) |
@@ -77,7 +90,7 @@ move to scrutiny.
   [`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md).
   The same holds for
   [`brim()`](https://ianhussey.github.io/strait/reference/brim.md),
-  [`brimmer_map()`](https://ianhussey.github.io/strait/reference/brimmer_map.md),
+  `brimmer_map()`,
   [`implied_range()`](https://ianhussey.github.io/strait/reference/implied_range.md),
   [`sd_bounds_curve()`](https://ianhussey.github.io/strait/reference/sd_bounds_curve.md),
   [`umbrella_data()`](https://ianhussey.github.io/strait/reference/umbrella_data.md)

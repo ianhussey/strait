@@ -15,9 +15,9 @@ is both.
   : BRIMMER: check a reported (mean, SD, n) against the SD bounds
 - [`brimmest()`](https://ianhussey.github.io/strait/reference/brimmest.md)
   : BRIMMEST: certify whether a reported (mean, SD) is attainable
-- [`brimmer_map()`](https://ianhussey.github.io/strait/reference/brimmer_map.md)
+- [`brimmer_batch()`](https://ianhussey.github.io/strait/reference/brimmer_batch.md)
   : Check many reported (mean, SD, n) rows against the SD bounds
-- [`brimmest_map()`](https://ianhussey.github.io/strait/reference/brimmest_map.md)
+- [`brimmest_batch()`](https://ianhussey.github.io/strait/reference/brimmest_batch.md)
   : Certify many reported (mean, SD) rows exactly
 - [`implied_range()`](https://ianhussey.github.io/strait/reference/implied_range.md)
   : The range a reported (mean, SD) forces the data to cover
@@ -55,10 +55,6 @@ The builders behind the plots, returned as data.
 - [`umbrella_data()`](https://ianhussey.github.io/strait/reference/umbrella_data.md)
   : Build the GRIM x GRIMMER x bounds umbrella grid (full, with
   verdicts)
-- [`umbrella_contour()`](https://ianhussey.github.io/strait/reference/umbrella_contour.md)
-  : The outline of an umbrella grid
-- [`band_polygon()`](https://ianhussey.github.io/strait/reference/band_polygon.md)
-  : A feasible region as closed rings
 
 ## Bound primitives
 

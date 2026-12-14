@@ -181,7 +181,7 @@ outside `[0, 1]` when impossible).
 
 ## Across a data frame
 
-[`brimmer_map()`](https://ianhussey.github.io/strait/reference/brimmer_map.md)
+[`brimmer_batch()`](https://ianhussey.github.io/strait/reference/brimmer_batch.md)
 applies the check to each row of a data frame. Columns named like the
 arguments are read per row; anything passed as a constant is broadcast.
 Repeated constraint tuples are computed once and reused.
@@ -192,7 +192,7 @@ reports <- data.frame(
   mean = c(2.97, 4.50, 3.10),
   sd   = c(2.83, 0.10, 1.90)
 )
-brimmer_map(reports, scale_min = 1, scale_max = 7, n = 30,
+brimmer_batch(reports, scale_min = 1, scale_max = 7, n = 30,
                  digits_mean = 2, digits_sd = 2, granularity = "integer")[
   , c("mean", "sd", "consistent", "failed_tests")]
 ```
@@ -215,7 +215,7 @@ draws the band and, optionally, reported points coloured by consistency.
 ``` r
 
 curve  <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, granularity = "quasiinteger")
-points <- brimmer_map(
+points <- brimmer_batch(
   data.frame(mean = c(3.0, 4.0, 2.5), sd = c(2.5, 0.2, 3.6)),
   scale_min = 1, scale_max = 7, n = 30, digits_mean = 1, digits_sd = 1, granularity = "quasiinteger")
 
@@ -306,20 +306,19 @@ sd_max_muilwijk(3, 7, 1, 5)^2 * sd_delta(3, 7, 1, 5)
 
 Some rules leave stretches with no feasible SD at all — with a reported
 alpha there are means near each limit at which no composite exists.
-[`band_polygon()`](https://ianhussey.github.io/strait/reference/band_polygon.md)
-turns a band into closed rings so those stretches stay shaded rather
+[`sd_region_plot()`](https://ianhussey.github.io/strait/reference/sd_region_plot.md)
+draws such a band as closed rings, so those stretches stay shaded rather
 than becoming blank, which would wrongly suggest any SD were possible
 there.
 
 ``` r
 
 d <- sd_region_data(0, 3, 7, rule = "alpha", n_items = 2, alpha = 0.70)
-c(means = nrow(d), undefined = sum(is.na(d$min_sd)),
-  rings = length(unique(band_polygon(d, by = 3 / 1000)$ring)))
+c(means = nrow(d), undefined = sum(is.na(d$min_sd)))
 ```
 
-    ##     means undefined     rings 
-    ##      1001        58         3
+    ##     means undefined 
+    ##      1001        58
 
 ``` r
 
@@ -494,9 +493,9 @@ brimmest(scale_min = 1, scale_max = 5, n = 9, digits_mean = 1, digits_sd = 1,
     ## 3 brimmest FALSE      "brimmest"     2.5   1.2 ""        NA   
     ## 4 brimmest TRUE       ""             2     1.1 "up,down" NA
 
-[`brimmest_map()`](https://ianhussey.github.io/strait/reference/brimmest_map.md)
+[`brimmest_batch()`](https://ianhussey.github.io/strait/reference/brimmest_batch.md)
 is the data frame form, mirroring
-[`brimmer_map()`](https://ianhussey.github.io/strait/reference/brimmer_map.md):
+[`brimmer_batch()`](https://ianhussey.github.io/strait/reference/brimmer_batch.md):
 columns named like the arguments are read per row, constants are
 broadcast. Rows are grouped by design and each group certified in one
 call, so the reuse above still applies when the design itself varies
@@ -507,7 +506,7 @@ down the table.
 mixed <- data.frame(mean = c(3.0, 1.3, 4.0, 3.0),
                     sd   = c(1.0, 0.9, 1.5, 1.0),
                     n    = c(9, 9, 12, 9))
-brimmest_map(mixed, scale_min = 1, scale_max = 5, digits_mean = 1, digits_sd = 1)
+brimmest_batch(mixed, scale_min = 1, scale_max = 5, digits_mean = 1, digits_sd = 1)
 ```
 
     ## # A tibble: 4 × 8

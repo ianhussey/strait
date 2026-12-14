@@ -13,7 +13,7 @@ granularity, and a reported Cronbach's alpha), in closed form.
 [`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md)
 turns those bounds into a report-level consistency verdict and its
 percent-of-maximum-possible (POMP) transforms;
-[`brimmer_map()`](https://ianhussey.github.io/strait/reference/brimmer_map.md)
+[`brimmer_batch()`](https://ianhussey.github.io/strait/reference/brimmer_batch.md)
 applies it across a data frame. Companion functions trace the feasible
 envelope
 ([`sd_bounds_curve()`](https://ianhussey.github.io/strait/reference/sd_bounds_curve.md)),

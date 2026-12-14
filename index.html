@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -126,7 +126,7 @@
 <span><span class="co">#&gt;   &lt;chr&gt; &lt;lgl&gt;      &lt;chr&gt;        &lt;lgl&gt;          &lt;lgl&gt;    &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;</span></span>
 <span><span class="co">#&gt; 1 brim  FALSE      grim         TRUE           FALSE        1        7     0.418</span></span>
 <span><span class="co">#&gt; # ℹ 1 more variable: note &lt;chr&gt;</span></span></code></pre></div>
-<p><code><a href="reference/brimmer.html">brimmer()</a></code> also adds Percent-Of-Maximum-Possible (POMP) transforms of the mean and SD so results from different scales can be compared on one axis. <code><a href="reference/brimmer_map.html">brimmer_map()</a></code> applies it across a data frame.</p>
+<p><code><a href="reference/brimmer.html">brimmer()</a></code> also adds Percent-Of-Maximum-Possible (POMP) transforms of the mean and SD so results from different scales can be compared on one axis. <code><a href="reference/brimmer_batch.html">brimmer_batch()</a></code> applies it across a data frame.</p>
 <p><code><a href="reference/umbrella_data.html">umbrella_data()</a></code> builds the full grid of reported means and SDs for a design, tagging each as consistent, GRIMMER-inconsistent or out of bounds, which <code><a href="reference/umbrella_plot.html">umbrella_plot()</a></code> renders as the characteristic “umbrella” of feasible values.</p>
 <div class="section level3">
 <h3 id="exact-certification">Exact certification<a class="anchor" aria-label="anchor" href="#exact-certification"></a>
@@ -203,7 +203,7 @@
 <div class="section level3">
 <h3 id="checking-a-table-of-reported-statistics">Checking a table of reported statistics<a class="anchor" aria-label="anchor" href="#checking-a-table-of-reported-statistics"></a>
 </h3>
-<p><code><a href="reference/brimmer_map.html">brimmer_map()</a></code> applies the check row-by-row over a data frame, taking per-row values from columns of the same name and broadcasting anything passed as a constant:</p>
+<p><code><a href="reference/brimmer_batch.html">brimmer_batch()</a></code> applies the check row-by-row over a data frame, taking per-row values from columns of the same name and broadcasting anything passed as a constant:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  mean      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4.2</span>, <span class="fl">4.2</span>, <span class="fl">1.2</span>, <span class="fl">1.4</span><span class="op">)</span>,</span>
@@ -212,7 +212,7 @@
 <span>  scale_max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7</span>, <span class="fl">7</span>, <span class="fl">5</span>, <span class="fl">7</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="reference/brimmer_map.html">brimmer_map</a></span><span class="op">(</span><span class="va">dat</span>, scale_min <span class="op">=</span> <span class="fl">1</span>, digits_mean <span class="op">=</span> <span class="fl">1</span>, digits_sd <span class="op">=</span> <span class="fl">1</span>, granularity <span class="op">=</span> <span class="st">"integer"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/brimmer_batch.html">brimmer_batch</a></span><span class="op">(</span><span class="va">dat</span>, scale_min <span class="op">=</span> <span class="fl">1</span>, digits_mean <span class="op">=</span> <span class="fl">1</span>, digits_sd <span class="op">=</span> <span class="fl">1</span>, granularity <span class="op">=</span> <span class="st">"integer"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="visualising-the-feasible-region">Visualising the feasible region<a class="anchor" aria-label="anchor" href="#visualising-the-feasible-region"></a>
@@ -220,7 +220,7 @@
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># The SD-bounds envelope for a single design, with reported points overlaid</span></span>
 <span><span class="va">curve</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/sd_bounds_curve.html">sd_bounds_curve</a></span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">15</span>, granularity <span class="op">=</span> <span class="st">"quasiinteger"</span><span class="op">)</span></span>
-<span><span class="va">points</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/brimmer_map.html">brimmer_map</a></span><span class="op">(</span></span>
+<span><span class="va">points</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/brimmer_batch.html">brimmer_batch</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fl">5.07</span>, sd <span class="op">=</span> <span class="fl">2.92</span><span class="op">)</span>,</span>
 <span>  scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">15</span>, digits_mean <span class="op">=</span> <span class="fl">2</span>, digits_sd <span class="op">=</span> <span class="fl">2</span>, granularity <span class="op">=</span> <span class="st">"quasiinteger"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/sd_bounds_plot.html">sd_bounds_plot</a></span><span class="op">(</span><span class="va">curve</span>, reports <span class="op">=</span> <span class="va">points</span><span class="op">)</span></span>
@@ -260,7 +260,7 @@
 </td>
 </tr>
 <tr>
-<td><code>brimmer_map(data, ...)</code></td>
+<td><code>brimmer_batch(data, ...)</code></td>
 <td>apply <code><a href="reference/brimmer.html">brimmer()</a></code> to each row of a data frame</td>
 </tr>
 <tr>
@@ -268,7 +268,7 @@
 <td>exact possible / impossible certificate for reported tuples, by analytic enumeration of the attainable lattice (no dataset reconstruction)</td>
 </tr>
 <tr>
-<td><code>brimmest_map(data, ...)</code></td>
+<td><code>brimmest_batch(data, ...)</code></td>
 <td>the same certificate across a data frame, grouping rows by design so one lattice serves them all</td>
 </tr>
 <tr>

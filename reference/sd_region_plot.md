@@ -53,9 +53,9 @@ sd_region_plot(
   leaves the feasible one clear, matching
   [`sd_bounds_plot()`](https://ianhussey.github.io/strait/reference/sd_bounds_plot.md);
   `"inside"` fills the band. The outside form is drawn with
-  [`band_polygon()`](https://ianhussey.github.io/strait/reference/band_polygon.md),
-  so a band that is undefined at some means — the alpha rules near each
-  limit — leaves those means shaded rather than blank.
+  `band_polygon()`, so a band that is undefined at some means — the
+  alpha rules near each limit — leaves those means shaded rather than
+  blank.
 
 - expand:
 

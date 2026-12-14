@@ -67,8 +67,7 @@ umbrella_plot(
 - contour_by:
 
   Mean spacing that separates a true gap in the umbrella from its
-  striping under `style = "contour"`; see
-  [`umbrella_contour()`](https://ianhussey.github.io/strait/reference/umbrella_contour.md).
+  striping under `style = "contour"`; see `umbrella_contour()`.
 
 - reference_colour:
 
@@ -116,10 +115,8 @@ SDs produces interference banding that obscures the striping.
 
 `style = "contour"` draws the outline of the consistent tuples instead
 of the tuples themselves: at each mean, the lowest and highest
-consistent SD, from
-[`umbrella_contour()`](https://ianhussey.github.io/strait/reference/umbrella_contour.md).
-Where the striping of the lattice would only add noise, this shows the
-shape of the umbrella.
+consistent SD, from `umbrella_contour()`. Where the striping of the
+lattice would only add noise, this shows the shape of the umbrella.
 
 A band, with `min_sd` and `max_sd` instead of `sd`, is the umbrella
 itself, filled in `fill`.

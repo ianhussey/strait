@@ -164,7 +164,7 @@ mean-side test,
 [`brimmest()`](https://ianhussey.github.io/strait/reference/brimmest.md)
 for the exact certificate that settles what this test can only screen,
 and
-[`brimmer_map()`](https://ianhussey.github.io/strait/reference/brimmer_map.md)
+[`brimmer_batch()`](https://ianhussey.github.io/strait/reference/brimmer_batch.md)
 to apply this across a data frame.
 
 ## Examples

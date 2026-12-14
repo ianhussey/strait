@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,16 @@
       <small>Source: <a href="https://github.com/ianhussey/strait/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.2" id="strait-062">strait 0.6.2<a class="anchor" aria-label="anchor" href="#strait-062"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-0-6-2">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-6-2"></a></h3>
+<ul><li>
+<code>brimmer_map()</code> and <code>brimmest_map()</code> are now <code><a href="../reference/brimmer_batch.html">brimmer_batch()</a></code> and <code><a href="../reference/brimmest_batch.html">brimmest_batch()</a></code>.</li>
+<li>
+<code>band_polygon()</code> and <code>umbrella_contour()</code> are internal. They build the shapes that <code><a href="../reference/sd_region_plot.html">sd_region_plot()</a></code> and <code>umbrella_plot(style = "contour")</code> draw.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.1" id="strait-061">strait 0.6.1<a class="anchor" aria-label="anchor" href="#strait-061"></a></h2>
 <div class="section level3">
@@ -64,7 +74,7 @@
 <td>
 <code>scale_min</code>, <code>scale_max</code>
 </td>
-<td>all checks, builders and <code><a href="../reference/sd_bounds_alpha.html">sd_bounds_alpha()</a></code>; columns of <code><a href="../reference/brimmer_map.html">brimmer_map()</a></code>, <code><a href="../reference/brimmest_map.html">brimmest_map()</a></code> and the <code><a href="../reference/rho_corpus_fit.html">rho_corpus_fit()</a></code> corpus; output columns of <code><a href="../reference/sd_plausibility.html">sd_plausibility()</a></code>
+<td>all checks, builders and <code><a href="../reference/sd_bounds_alpha.html">sd_bounds_alpha()</a></code>; columns of <code>brimmer_map()</code>, <code>brimmest_map()</code> and the <code><a href="../reference/rho_corpus_fit.html">rho_corpus_fit()</a></code> corpus; output columns of <code><a href="../reference/sd_plausibility.html">sd_plausibility()</a></code>
 </td>
 </tr><tr><td>
 <code>a</code>, <code>b</code>
@@ -73,7 +83,7 @@
 <code>observed_min</code>, <code>observed_max</code>
 </td>
 <td>
-<code><a href="../reference/sd_bounds.html">sd_bounds()</a></code>, <code><a href="../reference/brim.html">brim()</a></code>, <code><a href="../reference/brimmer.html">brimmer()</a></code>, <code><a href="../reference/implied_range.html">implied_range()</a></code>, <code><a href="../reference/sd_min_two_pin.html">sd_min_two_pin()</a></code>, <code><a href="../reference/brimmer_map.html">brimmer_map()</a></code>
+<code><a href="../reference/sd_bounds.html">sd_bounds()</a></code>, <code><a href="../reference/brim.html">brim()</a></code>, <code><a href="../reference/brimmer.html">brimmer()</a></code>, <code><a href="../reference/implied_range.html">implied_range()</a></code>, <code><a href="../reference/sd_min_two_pin.html">sd_min_two_pin()</a></code>, <code>brimmer_map()</code>
 </td>
 </tr><tr><td>
 <code>lower</code>, <code>upper</code>
@@ -129,7 +139,7 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.1" id="strait-051">strait 0.5.1<a class="anchor" aria-label="anchor" href="#strait-051"></a></h2>
 <ul><li>DESCRIPTION: Ian Hussey is also the copyright holder (<code>cph</code>); <code>URL</code> points to the GitHub repository and the documentation site; Description cites GRIMMER (Allard, 2018) beside GRIM.</li>
-<li>Errors raised while checking inputs now name the function you called. For example, <code>brimmer(l = 7, u = 1, ...)</code> reports an error in <code><a href="../reference/brimmer.html">brimmer()</a></code>, not in the internal call to <code><a href="../reference/sd_bounds.html">sd_bounds()</a></code>. The same holds for <code><a href="../reference/brim.html">brim()</a></code>, <code><a href="../reference/brimmer_map.html">brimmer_map()</a></code>, <code><a href="../reference/implied_range.html">implied_range()</a></code>, <code><a href="../reference/sd_bounds_curve.html">sd_bounds_curve()</a></code>, <code><a href="../reference/umbrella_data.html">umbrella_data()</a></code> and <code><a href="../reference/sd_region_data.html">sd_region_data()</a></code>.</li>
+<li>Errors raised while checking inputs now name the function you called. For example, <code>brimmer(l = 7, u = 1, ...)</code> reports an error in <code><a href="../reference/brimmer.html">brimmer()</a></code>, not in the internal call to <code><a href="../reference/sd_bounds.html">sd_bounds()</a></code>. The same holds for <code><a href="../reference/brim.html">brim()</a></code>, <code>brimmer_map()</code>, <code><a href="../reference/implied_range.html">implied_range()</a></code>, <code><a href="../reference/sd_bounds_curve.html">sd_bounds_curve()</a></code>, <code><a href="../reference/umbrella_data.html">umbrella_data()</a></code> and <code><a href="../reference/sd_region_data.html">sd_region_data()</a></code>.</li>
 <li>
 <code><a href="../reference/rho_corpus_fit.html">rho_corpus_fit()</a></code> and <code><a href="../reference/predict.rho_corpus.html">predict.rho_corpus()</a></code> have examples.</li>
 <li>A pkgdown site is configured for <a href="https://ianhussey.github.io/strait/" class="uri">https://ianhussey.github.io/strait/</a>, with workflows that build it and report test coverage.</li>

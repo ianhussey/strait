@@ -103,7 +103,7 @@ brim(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2, granula
 [`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md)
 also adds Percent-Of-Maximum-Possible (POMP) transforms of the mean and
 SD so results from different scales can be compared on one axis.
-[`brimmer_map()`](https://ianhussey.github.io/strait/reference/brimmer_map.md)
+[`brimmer_batch()`](https://ianhussey.github.io/strait/reference/brimmer_batch.md)
 applies it across a data frame.
 
 [`umbrella_data()`](https://ianhussey.github.io/strait/reference/umbrella_data.md)
@@ -211,7 +211,7 @@ brimmer(scale_min = 1, scale_max = 5, n = 30, mean = 3.20, digits_mean = 2,
 
 ### Checking a table of reported statistics
 
-[`brimmer_map()`](https://ianhussey.github.io/strait/reference/brimmer_map.md)
+[`brimmer_batch()`](https://ianhussey.github.io/strait/reference/brimmer_batch.md)
 applies the check row-by-row over a data frame, taking per-row values
 from columns of the same name and broadcasting anything passed as a
 constant:
@@ -225,7 +225,7 @@ dat <- data.frame(
   scale_max = c(7, 7, 5, 7)
 )
 
-brimmer_map(dat, scale_min = 1, digits_mean = 1, digits_sd = 1, granularity = "integer")
+brimmer_batch(dat, scale_min = 1, digits_mean = 1, digits_sd = 1, granularity = "integer")
 ```
 
 ### Visualising the feasible region
@@ -234,7 +234,7 @@ brimmer_map(dat, scale_min = 1, digits_mean = 1, digits_sd = 1, granularity = "i
 
 # The SD-bounds envelope for a single design, with reported points overlaid
 curve  <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 15, granularity = "quasiinteger")
-points <- brimmer_map(
+points <- brimmer_batch(
   data.frame(mean = 5.07, sd = 2.92),
   scale_min = 1, scale_max = 7, n = 15, digits_mean = 2, digits_sd = 2, granularity = "quasiinteger")
 sd_bounds_plot(curve, reports = points)
@@ -254,9 +254,9 @@ umbrella_data(scale_min = 1, scale_max = 7, n = 14, digits = 2) |>
 | `sd_bounds(scale_min, scale_max, observed_min, observed_max, n, mean, granularity, scoring, n_items, alpha, ...)` | the smallest and largest sample SD consistent with the constraints supplied, in closed form |
 | `brim(scale_min, scale_max, observed_min, observed_max, n, mean, digits_mean, granularity, ...)` | the mean-side test: is the reported mean attainable within the scale limits (and, under `granularity = "integer"`, GRIM)? |
 | `brimmer(...)` | the SD-side test, nested on [`brim()`](https://ianhussey.github.io/strait/reference/brim.md): turn the bounds into a consistent/inconsistent verdict with POMP transforms; defers GRIM/GRIMMER to `scrutiny` |
-| `brimmer_map(data, ...)` | apply [`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md) to each row of a data frame |
+| `brimmer_batch(data, ...)` | apply [`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md) to each row of a data frame |
 | `brimmest(scale_min, scale_max, n, mean, sd, digits_mean, digits_sd, ...)` | exact possible / impossible certificate for reported tuples, by analytic enumeration of the attainable lattice (no dataset reconstruction) |
-| `brimmest_map(data, ...)` | the same certificate across a data frame, grouping rows by design so one lattice serves them all |
+| `brimmest_batch(data, ...)` | the same certificate across a data frame, grouping rows by design so one lattice serves them all |
 | `sd_bounds_curve(scale_min, scale_max, n, ...)` | trace the floor and ceiling of the SD across the mean (hole-free under `"quasiinteger"`) |
 | `umbrella_data(scale_min, scale_max, n, ...)` | build the grid of reported (mean, SD) pairs with their consistency verdicts |
 | `sd_bounds_plot(data, ...)` | plot the SD-bounds envelope on the native scale, with reported values |

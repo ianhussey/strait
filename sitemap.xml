@@ -8,14 +8,13 @@
 <url><loc>https://ianhussey.github.io/strait/authors.html</loc></url>
 <url><loc>https://ianhussey.github.io/strait/index.html</loc></url>
 <url><loc>https://ianhussey.github.io/strait/news/index.html</loc></url>
-<url><loc>https://ianhussey.github.io/strait/reference/band_polygon.html</loc></url>
 <url><loc>https://ianhussey.github.io/strait/reference/bb_cumulants.html</loc></url>
 <url><loc>https://ianhussey.github.io/strait/reference/bessel_factor.html</loc></url>
 <url><loc>https://ianhussey.github.io/strait/reference/brim.html</loc></url>
 <url><loc>https://ianhussey.github.io/strait/reference/brimmer.html</loc></url>
-<url><loc>https://ianhussey.github.io/strait/reference/brimmer_map.html</loc></url>
+<url><loc>https://ianhussey.github.io/strait/reference/brimmer_batch.html</loc></url>
 <url><loc>https://ianhussey.github.io/strait/reference/brimmest.html</loc></url>
-<url><loc>https://ianhussey.github.io/strait/reference/brimmest_map.html</loc></url>
+<url><loc>https://ianhussey.github.io/strait/reference/brimmest_batch.html</loc></url>
 <url><loc>https://ianhussey.github.io/strait/reference/feasible_mean_band.html</loc></url>
 <url><loc>https://ianhussey.github.io/strait/reference/figures/logo.html</loc></url>
 <url><loc>https://ianhussey.github.io/strait/reference/frac.html</loc></url>
@@ -50,7 +49,6 @@
 <url><loc>https://ianhussey.github.io/strait/reference/sd_region_data.html</loc></url>
 <url><loc>https://ianhussey.github.io/strait/reference/sd_region_plot.html</loc></url>
 <url><loc>https://ianhussey.github.io/strait/reference/strait-package.html</loc></url>
-<url><loc>https://ianhussey.github.io/strait/reference/umbrella_contour.html</loc></url>
 <url><loc>https://ianhussey.github.io/strait/reference/umbrella_data.html</loc></url>
 <url><loc>https://ianhussey.github.io/strait/reference/umbrella_plot.html</loc></url>
 <url><loc>https://ianhussey.github.io/strait/reference/v_max_alpha.html</loc></url>
