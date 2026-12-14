@@ -92,7 +92,8 @@ A tibble of class `strait_check` with one row per reported tuple:
 `check` (`"brimmest"`), `consistent` (logical: is the tuple reachable by
 some integer sample?), `failed_tests` (`"brimmest"` or `""`), `mean`,
 `sd`, `rules` (the rounding methods under which the tuple is reachable,
-comma-separated and `""` when none) and `note`.
+comma-separated and `""` when none; `"up_or_down"` appears only when the
+mean's and the SD's ties went different ways) and `note`.
 
 ## Details
 
@@ -178,14 +179,16 @@ any sweep at all.
 A hit certifies possibility under whichever rounding rule produced it. A
 miss certifies impossibility only *relative to the rules in `rounding`*,
 because a report unreachable under one convention may be reachable under
-another. The default, `"up_or_down"`, takes the union of `"up"` and
-`"down"`, which spans the usual ambiguity about how a source rounded its
-halves. Narrow it only when the source's convention is actually known:
-certifying against one rule when the paper used another manufactures a
-false impossibility. Rounding the lattice forward needs a definite
-direction, so the compound methods `"up_or_down"` and
-`"ceiling_or_floor"` stand for their two parts, and `"even"` lets a tie
-round either way, as
+another. The default, `"up_or_down"`, lets each statistic's halves round
+either way, independently of the other's, which spans the usual
+ambiguity about how a source rounded its halves. `rules` then names
+`"up"` and/or `"down"` when one direction reaches the report for both
+statistics, and `"up_or_down"` only when the mean's and the SD's ties
+had to go different ways. Narrow it only when the source's convention is
+actually known: certifying against one rule when the paper used another
+manufactures a false impossibility. Rounding the lattice forward needs a
+definite direction, so `"ceiling_or_floor"` stands for its two parts,
+and `"even"` lets a tie round either way, as
 [`roundwork::unround()`](https://lhdjung.github.io/roundwork/reference/unround.html)
 does, since software does not reliably round decimal ties to even.
 

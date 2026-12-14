@@ -11,7 +11,7 @@ bounded integer scale, obtained without reconstructing any dataset."><meta prope
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.8</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -149,7 +149,9 @@ taken). All rounding rules are supported identically by every engine.</p></dd>
 tuple: <code>check</code> (<code>"brimmest"</code>), <code>consistent</code> (logical: is the tuple
 reachable by some integer sample?), <code>failed_tests</code>
 (<code>"brimmest"</code> or <code>""</code>), <code>mean</code>, <code>sd</code>, <code>rules</code> (the rounding methods
-under which the tuple is reachable, comma-separated and <code>""</code> when none)
+under which the tuple is reachable, comma-separated and <code>""</code> when none;
+<code>"up_or_down"</code> appears only when the mean's and the SD's ties went
+different ways)
 and <code>note</code>.</p>
     </div>
     <div class="section level2">
@@ -221,13 +223,16 @@ sweep at all.</p>
 <p>A hit certifies possibility under whichever rounding rule produced it. A
 miss certifies impossibility only <em>relative to the rules in <code>rounding</code></em>,
 because a report unreachable under one convention may be reachable under
-another. The default, <code>"up_or_down"</code>, takes the union of <code>"up"</code> and <code>"down"</code>,
-which spans the usual ambiguity about how a source rounded its halves.
+another. The default, <code>"up_or_down"</code>, lets each statistic's halves round
+either way, independently of the other's, which spans the usual ambiguity
+about how a source rounded its halves. <code>rules</code> then names <code>"up"</code> and/or
+<code>"down"</code> when one direction reaches the report for both statistics, and
+<code>"up_or_down"</code> only when the mean's and the SD's ties had to go different
+ways.
 Narrow it only when the source's convention is actually known: certifying
 against one rule when the paper used another manufactures a false
 impossibility. Rounding the lattice forward needs a definite direction, so
-the compound methods <code>"up_or_down"</code> and <code>"ceiling_or_floor"</code> stand for
-their two parts, and <code>"even"</code> lets a tie round either way, as
+<code>"ceiling_or_floor"</code> stands for its two parts, and <code>"even"</code> lets a tie round either way, as
 <code><a href="https://lhdjung.github.io/roundwork/reference/unround.html" class="external-link">roundwork::unround()</a></code> does, since software does not reliably round decimal
 ties to even.</p>
     </div>
