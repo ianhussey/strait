@@ -1,4 +1,4 @@
-# strait 0.6.7
+# strait 0.6.8
 
 ## Bug fixes
 
@@ -9,6 +9,18 @@
   1.38 and 0) was missed. Each statistic's tie may now go either way on its
   own. `rules` says `"up_or_down"` for reports reachable only that way
   (#14, reported by Lukas Jung).
+
+# strait 0.6.7
+
+## CRAN preparation
+
+* The `sd_region_plot()` examples are no longer wrapped in `\donttest{}`:
+  they run in under a second.
+* No example line in `?sd_bounds` is wider than 100 characters (an
+  `R CMD check` NOTE).
+* The "Get started" vignette restores the user's `options()` when it ends.
+* `inst/WORDLIST` is up to date, and a spelling test runs on non-CRAN checks.
+* `cran-comments.md` matches the current examples and CI.
 
 # strait 0.6.6
 

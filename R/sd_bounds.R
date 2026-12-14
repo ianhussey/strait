@@ -507,7 +507,9 @@ candidate_means <- function(m_lo, m_hi, n, grid_n = ENVELOPE_GRID_POINTS) {
 #' sd_bounds(scale_min = 1, scale_max = 5, n = 9)                  # parity ceiling
 #' sd_bounds(scale_min = 1, scale_max = 5, n = 9, mean = 2)        # sharp mean-conditional
 #' sd_bounds(scale_min = 1, scale_max = 5, n = 9, mean = 2.44, granularity = "quasiinteger")
-#' sd_bounds(observed_min = 2, observed_max = 4, n = 9, mean = 2.44, granularity = "integer")   # attained
+#' # attained
+#' sd_bounds(observed_min = 2, observed_max = 4, n = 9, mean = 2.44,
+#'           granularity = "integer")
 #' sd_bounds(scale_min = 1, observed_max = 4, n = 9, mean = 3.5, granularity = "integer")    # mixed
 #'
 #' # reported mean rounded to 2 dp: envelope over [2.965, 2.975];
