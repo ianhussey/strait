@@ -1,9 +1,9 @@
 test_that("brimmest() separates attainable reports from the blind spot", {
   ok  <- brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 3.0, sd = 1.0, digits_mean = 1, digits_sd = 1)
   bad <- brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 1.3, sd = 0.9, digits_mean = 1, digits_sd = 1)
-  expect_true(ok$possible)
+  expect_true(ok$consistent)
   expect_true(nzchar(ok$rules))
-  expect_false(bad$possible)
+  expect_false(bad$consistent)
   expect_identical(bad$rules, "")
 })
 
@@ -12,7 +12,7 @@ test_that("brimmest() is vectorised over tuples and keeps input order", {
                mean = c(3.0, 1.3, 3.0), sd = c(1.0, 0.9, 1.0))
   expect_equal(nrow(r), 3L)
   expect_equal(r$mean, c(3.0, 1.3, 3.0))
-  expect_identical(r$possible, c(TRUE, FALSE, TRUE))
+  expect_identical(r$consistent, c(TRUE, FALSE, TRUE))
   # recycling a scalar against a vector
   expect_equal(nrow(brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 3.0,
                             sd = c(1.0, 0.9, 1.2), digits_mean = 1, digits_sd = 1)), 3L)
@@ -27,8 +27,8 @@ test_that("brimmest() never contradicts the closed-form screen's rejections", {
     um <- suppressWarnings(umbrella_data(n = n, scale_min = 1, scale_max = u, digits = 1,
                                          granularity = "integer"))
     cr <- brimmest(scale_min = 1, scale_max = u, n = n, mean = um$mean, sd = um$sd, digits_mean = 1, digits_sd = 1)
-    expect_equal(sum(!um$consistent & cr$possible), 0L)
-    expect_true(sum(um$consistent & !cr$possible) >= 0L)
+    expect_equal(sum(!um$consistent & cr$consistent), 0L)
+    expect_true(sum(um$consistent & !cr$consistent) >= 0L)
   }
 })
 
@@ -40,7 +40,7 @@ test_that("brimmest() agrees with an independently constructed witness", {
   expect_true(all(x == round(x) & x >= 0 & x <= 6))
   r <- brimmest(scale_min = 0, scale_max = 6, n = 12,
                mean = round(mean(x), 1), sd = round(sd(x), 1), digits_mean = 1, digits_sd = 1)
-  expect_true(r$possible)
+  expect_true(r$consistent)
 })
 
 test_that("a miss is only impossibility relative to the admitted rules", {
@@ -51,8 +51,8 @@ test_that("a miss is only impossibility relative to the admitted rules", {
                   rounding = c("up", "down"))
   down <- brimmest(scale_min = 0, scale_max = 6, n = 12, mean = 0.2, sd = 0.5, digits_mean = 1, digits_sd = 1,
                   rounding = "down")
-  expect_true(both$possible)
-  expect_true(down$possible)
+  expect_true(both$consistent)
+  expect_true(down$consistent)
   expect_true(grepl("down", both$rules))
 })
 
@@ -81,7 +81,7 @@ test_that("brimmest() matches CLOSURE cell for cell", {
       silent = TRUE)
     if (inherits(r, "try-error")) FALSE else nrow(r$results) > 0
   }, logical(1))
-  expect_identical(cr$possible, cl)
+  expect_identical(cr$consistent, cl)
 })
 
 # ---- the targeted route (R/attainable-target.R) ------------------------------
@@ -113,11 +113,11 @@ test_that("a zero SD survives the unrounding sign trap", {
   # endpoint would put a positive floor under the sum of squares and wrongly
   # exclude the zero-variance sample of n scores all at the scale minimum
   expect_true(brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 1.0, sd = 0.0,
-                       digits_mean = 1, digits_sd = 1)$possible)
+                       digits_mean = 1, digits_sd = 1)$consistent)
   expect_true(brimmest(scale_min = 0, scale_max = 6, n = 12, mean = 0.0, sd = 0.0,
-                       digits_mean = 1, digits_sd = 1)$possible)
+                       digits_mean = 1, digits_sd = 1)$consistent)
   expect_true(brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 5.0, sd = 0.0,
-                       digits_mean = 1, digits_sd = 1)$possible)
+                       digits_mean = 1, digits_sd = 1)$consistent)
 })
 
 test_that("a mean admitting no integer sum is refused, not mis-enumerated", {
@@ -125,7 +125,7 @@ test_that("a mean admitting no integer sum is refused, not mis-enumerated", {
   # caught explicitly or it yields phantom sums and a false 'possible'
   expect_null(strait:::target_states(1, 4, 6, 1, 1.1, 0.0, 1, 1, "up"))
   expect_false(brimmest(scale_min = 1, scale_max = 4, n = 6, mean = 1.1, sd = 0.0,
-                        digits_mean = 1, digits_sd = 1)$possible)
+                        digits_mean = 1, digits_sd = 1)$consistent)
 })
 
 test_that("brimmest() certifies designs too large for the full lattice", {
@@ -134,7 +134,7 @@ test_that("brimmest() certifies designs too large for the full lattice", {
   # lattice guard refuses outright; the targeted corridor is ~9% of that
   expect_gt(strait:::lattice_cells(0, 63, 50, 1), 2e7)
   r <- brimmest(scale_min = 0, scale_max = 63, n = 50, mean = 20.5, sd = 12.3, digits_mean = 1, digits_sd = 1)
-  expect_true(r$possible)
+  expect_true(r$consistent)
 })
 
 test_that("the lattice cache returns an identical object", {

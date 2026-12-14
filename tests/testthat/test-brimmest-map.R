@@ -11,7 +11,7 @@ test_that("grouped certification equals row-by-row certification", {
   ref <- lapply(seq_len(nrow(d)), function(i)
     brimmest(scale_min = 1, scale_max = 5, n = d$n[i], mean = d$mean[i], sd = d$sd[i],
              digits_mean = 1, digits_sd = 1))
-  expect_identical(got$possible, vapply(ref, function(x) x$possible, logical(1)))
+  expect_identical(got$consistent, vapply(ref, function(x) x$consistent, logical(1)))
   expect_identical(got$rules, vapply(ref, function(x) x$rules, character(1)))
   expect_identical(nrow(got), nrow(d))
 })
@@ -21,9 +21,9 @@ test_that("repeated tuples and row order survive de-duplication", {
                   sd   = c(1.0, 0.9, 1.0, 1.2, 0.9))
   r <- brimmest_map(d, scale_min = 1, scale_max = 5, n = 9, digits_mean = 1, digits_sd = 1,
                          include_inputs = FALSE)
-  expect_identical(r$possible, c(TRUE, FALSE, TRUE, FALSE, FALSE))
+  expect_identical(r$consistent, c(TRUE, FALSE, TRUE, FALSE, FALSE))
   # identical inputs must give identical outputs wherever they appear
-  expect_identical(r$possible[1], r$possible[3])
+  expect_identical(r$consistent[1], r$consistent[3])
   expect_identical(r$rules[2], r$rules[5])
 })
 
@@ -32,9 +32,17 @@ test_that("include_inputs controls whether the inputs come back", {
   with_in <- brimmest_map(d, scale_min = 1, scale_max = 5, n = 9, digits_mean = 1, digits_sd = 1)
   without <- brimmest_map(d, scale_min = 1, scale_max = 5, n = 9, digits_mean = 1, digits_sd = 1,
                                include_inputs = FALSE)
-  expect_identical(names(with_in), c("mean", "sd", "possible", "rules"))
-  expect_identical(names(without), c("possible", "rules"))
-  expect_identical(with_in$possible, without$possible)
+  expect_identical(
+    names(with_in),
+    c("mean", "sd", "check", "consistent", "verdict", "failed_tests",
+      "rules", "note")
+  )
+  expect_identical(
+    names(without),
+    c("check", "consistent", "verdict", "failed_tests", "mean", "sd",
+      "rules", "note")
+  )
+  expect_identical(with_in$consistent, without$consistent)
 })
 
 test_that("rounding is a set for the call, not a value per row", {
@@ -47,8 +55,8 @@ test_that("rounding is a set for the call, not a value per row", {
   both <- brimmest_map(d, scale_min = 0, scale_max = 6, n = 12, digits_mean = 1, digits_sd = 1,
                             rounding = c("up", "down"),
                             include_inputs = FALSE)
-  expect_false(up$possible)
-  expect_true(both$possible)
+  expect_false(up$consistent)
+  expect_true(both$consistent)
   expect_identical(both$rules, "down")
   # supplying it per row is refused rather than silently read
   expect_error(brimmest_map(cbind(d, rounding = "up"),
@@ -78,7 +86,7 @@ test_that("the closed-form screen never rejects what brimmest_map() allows", {
                              include_inputs = FALSE)
   exact <- brimmest_map(d, scale_min = 1, scale_max = 5, n = 9, digits_mean = 1, digits_sd = 1,
                              include_inputs = FALSE)
-  expect_equal(sum(!screen$consistent & exact$possible), 0L)
+  expect_equal(sum(!screen$consistent & exact$consistent), 0L)
   # and it does admit cells the exact test rejects: the blind spot
-  expect_true(sum(screen$consistent & !exact$possible) > 0L)
+  expect_true(sum(screen$consistent & !exact$consistent) > 0L)
 })

@@ -79,11 +79,11 @@ verdict_of <- function(r) {
     character(0)
   }
   gloss <- c(
-    in_scale_range = paste(
+    brim = paste(
       "the reported mean lies outside the range attainable on this scale at",
       "this sample size, so no data set has it, at any SD"
     ),
-    bounds = paste(
+    brimmer = paste(
       "the reported SD lies outside the feasible band the reported mean",
       "implies, so no data set on this scale has both"
     ),
@@ -1069,7 +1069,7 @@ server <- function(input, output, session) {
         "CERTIFICATION FAILED"
       ), div(class = "strait-gloss", cert$error)))
     }
-    possible <- isTRUE(cert$possible[1])
+    possible <- isTRUE(cert$consistent[1])
     tagList(
       alpha_note,
       div(

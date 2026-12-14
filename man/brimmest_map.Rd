@@ -16,11 +16,10 @@ results; if FALSE, only the result columns (same row order), for drop-in
 use inside a \code{dplyr::mutate()} / \code{purrr} pipeline.}
 }
 \value{
-A tibble with \code{possible} (logical) and \code{rules} (the rounding
-rules under which the row is reachable, comma-separated and \code{""} when
-none), optionally with \code{data} prepended. Unlike \code{\link[=brimmest]{brimmest()}}, the reported
-\code{mean} and \code{sd} are not echoed back: they are already columns of \code{data}
-when supplied that way, and repeating them would collide.
+A tibble of class \code{strait_check} with the \code{\link[=brimmest]{brimmest()}} columns,
+one row per input row. With \code{include_inputs = TRUE}, \code{data} comes first
+and the result's \code{mean} and \code{sd} are left out, since \code{data} already has
+them.
 }
 \description{
 Applies \code{\link[=brimmest]{brimmest()}} to each row of a data frame. Columns of \code{data} whose

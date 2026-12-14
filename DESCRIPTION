@@ -1,6 +1,6 @@
 Package: strait
 Title: Bounds Checks for Reported Summary Statistics
-Version: 0.6.0
+Version: 0.6.1
 Authors@R: c(
     person("Ian", "Hussey", , "ian.hussey@unibe.ch", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-8906-7559")),
@@ -20,6 +20,7 @@ Imports:
     cli (>= 3.0.0),
     dplyr (>= 1.1.0),
     ggplot2 (>= 3.4.0),
+    pillar,
     purrr (>= 1.0.0),
     rlang (>= 1.1.0),
     roundwork (>= 0.2.0),

@@ -41,12 +41,12 @@ test_that("analytic_window agrees with witness_search run to exhaustion", {
 
 test_that("the analytic engine settles the canonical blind-spot tuples", {
   # passes bounds, GRIM and GRIMMER, yet no integer sample produces it
-  expect_false(brimmest(1, 5, 9, mean = 1.3, sd = 0.9, digits_mean = 1, digits_sd = 1)$possible)
-  expect_true(brimmest(1, 5, 9, mean = 3.0, sd = 1.0, digits_mean = 1, digits_sd = 1)$possible)
+  expect_false(brimmest(1, 5, 9, mean = 1.3, sd = 0.9, digits_mean = 1, digits_sd = 1)$consistent)
+  expect_true(brimmest(1, 5, 9, mean = 3.0, sd = 1.0, digits_mean = 1, digits_sd = 1)$consistent)
   # top-centre phantoms at two decimals (impossible despite passing GRIMMER)
   r <- brimmest(1, 7, 25, mean = c(4.00, 4.00, 4.00), digits_mean = 2, digits_sd = 2,
                 sd = c(2.93, 2.94, 3.00))
-  expect_identical(r$possible, c(TRUE, FALSE, TRUE))
+  expect_identical(r$consistent, c(TRUE, FALSE, TRUE))
 })
 
 test_that("engine = 'both' finds no disagreement across rounding rules (lattice route)", {
@@ -61,7 +61,7 @@ test_that("engine = 'both' finds no disagreement across rounding rules (lattice 
   # and the verdicts equal the default engine's
   a <- brimmest(1, 7, 9, mean = means, sd = sds, digits_mean = 1, digits_sd = 1,
                 rounding = rules, engine = "analytic")
-  expect_identical(r$possible, a$possible)
+  expect_identical(r$consistent, a$consistent)
   expect_identical(r$rules, a$rules)
 })
 
@@ -81,7 +81,7 @@ test_that("engine = 'both' finds no disagreement on a wide design (targeted rout
   )
   s <- brimmest(0, 63, 50, mean = means, sd = sds, digits_mean = 2, digits_sd = 2,
                 rounding = c("up", "even", "trunc"), engine = "search")
-  expect_identical(r$possible, s$possible)
+  expect_identical(r$consistent, s$consistent)
   expect_identical(r$rules, s$rules)
 })
 
@@ -89,7 +89,7 @@ test_that("brimmest_map passes engine through as a call constant", {
   reports <- data.frame(mean = c(3.0, 1.3), sd = c(1.0, 0.9))
   r <- brimmest_map(reports, scale_min = 1, scale_max = 5, n = 9, digits_mean = 1, digits_sd = 1,
                          engine = "both")
-  expect_identical(r$possible, c(TRUE, FALSE))
+  expect_identical(r$consistent, c(TRUE, FALSE))
   expect_error(
     brimmest_map(cbind(reports, engine = "analytic"),
                       scale_min = 1, scale_max = 5, n = 9, digits_mean = 1, digits_sd = 1),
@@ -106,7 +106,7 @@ test_that("lattice boundary bug is fixed: trunc-rounded reports on exact rationa
   expect_identical(round(mean(x), 10), 4.52)
   r <- brimmest(1, 7, 25, mean = 4.52, sd = 2.95, digits_mean = 2, digits_sd = 2,
                 rounding = "trunc", engine = "both")
-  expect_true(r$possible)
+  expect_true(r$consistent)
 })
 
 test_that("round_exact matches roundwork's forward rounding away from boundaries", {
@@ -158,23 +158,23 @@ test_that("an SD a hair off a rounding tie is not snapped onto it", {
 test_that("both routes agree under 'even' ties and at a truncated 0", {
   # a mean of exactly 0.25 rounds to 0.3 under one tie direction
   expect_true(brimmest(0, 1, 4, mean = 0.3, sd = 0.5, digits_mean = 1,
-                       digits_sd = 1, rounding = "even", engine = "both")$possible)
+                       digits_sd = 1, rounding = "even", engine = "both")$consistent)
   expect_identical(
     brimmest(0, 1, 4, mean = 0.3, sd = 0.5, digits_mean = 1, digits_sd = 1,
-             rounding = "even")$possible,
+             rounding = "even")$consistent,
     brimmest(0, 1, 4, mean = 0.3, sd = 0.5, digits_mean = 1, digits_sd = 1,
-             rounding = "even", max_cells = 1)$possible
+             rounding = "even", max_cells = 1)$consistent
   )
   # c(-3, 1, 1): mean -0.33, sd 2.31, which truncate to 0 and 2
   for (mc in c(2e7, 1)) {
     expect_true(brimmest(-3, 1, 3, mean = 0, sd = 2, digits_mean = 0,
                          digits_sd = 0, rounding = "trunc",
-                         max_cells = mc)$possible)
+                         max_cells = mc)$consistent)
     # under anti_trunc only an exact 0 reports as 0, and no pair on -2..2
     # has mean 0 with an SD that rounds away from zero to 1
     expect_false(brimmest(-2, 2, 2, mean = 0, sd = 1, digits_mean = 0,
                           digits_sd = 0, rounding = "anti_trunc",
-                          max_cells = mc)$possible)
+                          max_cells = mc)$consistent)
   }
 })
 
@@ -191,5 +191,5 @@ test_that("brimmest() validates its inputs on every route", {
                         digits_sd = 1, rounding = "half_up"), '"up"')
   r <- brimmest(1, 5, 9, mean = c(3, NA), sd = c(1, 1), digits_mean = 1,
                 digits_sd = 1)
-  expect_identical(r$possible, c(TRUE, NA))
+  expect_identical(r$consistent, c(TRUE, NA))
 })

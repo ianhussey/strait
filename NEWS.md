@@ -1,3 +1,27 @@
+# strait 0.6.1
+
+## Breaking changes
+
+* The checks `brim()`, `brimmer()` and `brimmest()`, and their data-frame
+  forms, return one layout: `check` (the test's name), `consistent`,
+  `verdict`, `failed_tests`, then the check's own columns, then `note`.
+  Results have class `strait_check`, whose printed header counts the
+  verdicts.
+* `verdict` separates proof from flag: `"impossible"` when `brim`,
+  `brimmer`, `brimmest` or `feasibility` fails, since no dataset has the
+  reported statistics; `"flagged"` when only scrutiny's `grim` or `grimmer`
+  fails, since those have known false flags; `"consistent"` otherwise.
+* `failed_tests` names tests rather than columns: `"in_scale_range"` is now
+  `"brim"` and `"bounds"` is now `"brimmer"`.
+* `brimmest()` reports `consistent` instead of `possible`.
+* `brim()` reports the feasible mean band as `min_mean` and `max_mean`
+  (formerly `band_lo` and `band_hi`).
+
+## Bug fixes
+
+* GRIMMER is no longer counted as a second failure when GRIM fails: it is
+  nested on GRIM, so `grimmer` is now `NA` (not tested) in that case.
+
 # strait 0.6.0
 
 ## Breaking changes

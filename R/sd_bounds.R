@@ -552,7 +552,9 @@ sd_bounds <- function(
       as.logical() |>
       dplyr::first() |>
       isTRUE()
-    if (!is.null(sd)) {
+    # GRIMMER is nested on GRIM: when the mean already fails GRIM, GRIMMER
+    # has nothing to add, so it is not tested (NA) rather than failed again
+    if (!is.null(sd) && isTRUE(grim_verdict)) {
       grimmer_verdict <- scrutiny::grimmer(
         x = mean,
         sd = sd,

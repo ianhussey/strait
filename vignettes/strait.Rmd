@@ -77,14 +77,16 @@ brim(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2, granula
 brim(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2, granularity = "integer")
 ```
 
-The failures are named separately, so an out-of-range mean (`in_scale_range`)
-is never confused with a granularity-impossible one (`grim`). `band_lo` and
-`band_hi` report the feasible band the mean was tested against; reporting an
-attained minimum and maximum narrows it.
+The failures are named separately, so an out-of-range mean (`brim`) is never
+confused with a granularity-impossible one (`grim`), and `verdict` says how
+strong the failure is: `"impossible"` when the bounds rule the report out,
+`"flagged"` when only GRIM or GRIMMER does. `min_mean` and `max_mean` report
+the feasible band the mean was tested against; reporting an attained minimum
+and maximum narrows it.
 
 ```{r}
 brim(observed_min = 1, observed_max = 7, n = 30, mean = 1.10, digits_mean = 2)[
-  , c("consistent", "failed_tests", "band_lo", "band_hi")]
+  , c("consistent", "failed_tests", "min_mean", "max_mean")]
 ```
 
 `brimmer()` adds the SD. Give it the reported values as they appear in a paper —
@@ -289,7 +291,8 @@ brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 3.0, sd = 1.0, digits_mean 
 brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 1.3, sd = 0.9, digits_mean = 1, digits_sd = 1)
 ```
 
-`possible` is the verdict and `rules` names the rounding conventions under which
+`consistent` is the verdict (a failure here is always `"impossible"`, since
+the certificate is exact) and `rules` names the rounding conventions under which
 the report is reachable. One lattice is built per design and reused, so
 certifying a whole table costs barely more than certifying one report.
 
