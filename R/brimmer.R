@@ -145,7 +145,7 @@ brimmer <- function(
 
   # a mean-free check is legitimate (e.g. sd vs the parity ceiling), but
   # rounding then applies to the sd only
-  bounds <- sd_bounds(
+  bounds <- with_error_call(sd_bounds(
     l = l,
     u = u,
     a = a,
@@ -160,7 +160,7 @@ brimmer <- function(
     scoring = scoring,
     n_items = n_items,
     alpha = alpha
-  )
+  ))
 
   # mean-free path: sd_bounds() skipped unrounding; redo the sd overlap with
   # the sd's own interval if rounding is in force
@@ -348,7 +348,7 @@ brim <- function(
   # sd = NULL, not NA: NULL is this package's "not supplied", whereas an NA
   # would propagate through the bounds arithmetic instead of switching the
   # SD-side tests off
-  checked <- brimmer(
+  checked <- with_error_call(brimmer(
     l = l,
     u = u,
     a = a,
@@ -362,7 +362,7 @@ brim <- function(
     granularity = granularity,
     scoring = scoring,
     n_items = n_items
-  )
+  ))
   # same resolution of sides and attainment that sd_bounds() applies, so the
   # reported band is the one feasibility was actually tested against
   band <- feasible_mean_band(
@@ -487,7 +487,7 @@ brimmer_map <- function(data, ..., include_inputs = TRUE) {
     purrr::map(\(i) {
       args <- purrr::map(cols[present], \(column) column[i])
       args[null_consts] <- list(NULL)
-      do.call(brimmer, args)
+      with_error_call(do.call(brimmer, args), error_call)
     }) |>
     dplyr::bind_rows()
   out <- results_unique[back, , drop = FALSE]
@@ -545,6 +545,8 @@ sd_bounds_curve <- function(
   alpha = NULL,
   by = NULL
 ) {
+  # errors from the per-mean sd_bounds() calls name this function
+  call <- rlang::current_env()
   m <- if (scoring == "meanscored") n_items else 1L
   if (is.null(by)) {
     by <- (u - l) / MEAN_GRID_DIVISIONS
@@ -563,7 +565,7 @@ sd_bounds_curve <- function(
   # tables took longer than computing the bounds
   rows <- means |>
     purrr::map(\(mean_current) {
-      sd_bounds(
+      with_error_call(sd_bounds(
         l = l,
         u = u,
         n = n,
@@ -572,7 +574,7 @@ sd_bounds_curve <- function(
         scoring = scoring,
         n_items = n_items,
         alpha = alpha
-      )
+      ), call)
     })
   min_sd <- purrr::map_dbl(rows, "min_sd")
   max_sd <- purrr::map_dbl(rows, "max_sd")
@@ -636,6 +638,8 @@ umbrella_data <- function(
   alpha = NULL,
   rounding = "up_or_down"
 ) {
+  # errors from the per-mean sd_bounds() calls name this function
+  call <- rlang::current_env()
   check_rounding(rounding)
   step <- 10^(-digits)
   # round() the grids back onto the nearest double to each decimal. seq() by a
@@ -650,7 +654,7 @@ umbrella_data <- function(
     # sd_bounds() embeds the rounding-aware GRIM prefilter: a mean whose
     # rounding interval admits no integer sum is infeasible under strict granularity,
     # so none of its SDs need testing.
-    bounds <- sd_bounds(
+    bounds <- with_error_call(sd_bounds(
       l = l,
       u = u,
       n = n,
@@ -661,7 +665,7 @@ umbrella_data <- function(
       scoring = scoring,
       n_items = n_items,
       alpha = alpha
-    )
+    ), call)
     if (!isTRUE(bounds$feasible) || is.na(bounds$max_sd)) {
       return(NULL)
     }

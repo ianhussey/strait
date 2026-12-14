@@ -880,6 +880,18 @@ rho_corpus_rows <- function(corpus, rho_var = rep(NA_real_, nrow(corpus))) {
 #'   the spline `basis`, the per-study `data` (a tibble with `mu_hat`,
 #'   `rho_hat`, `var_rho`) and `tau` (\eqn{\hat\tau}). Use [predict()] on it.
 #' @seealso [predict.rho_corpus()], [sd_plausibility()]
+#' @examples
+#' if (requireNamespace("metafor", quietly = TRUE)) {
+#'   set.seed(1)
+#'   corpus <- data.frame(
+#'     l = 1, u = 7, n = 40,
+#'     mean = round(runif(20, 2, 6), 2),
+#'     sd = round(runif(20, 1, 1.8), 2)
+#'   )
+#'   fit <- rho_corpus_fit(corpus)
+#'   fit
+#'   predict(fit, mu = c(0.25, 0.5, 0.75))
+#' }
 #' @export
 rho_corpus_fit <- function(corpus, df = 3, iterate = TRUE, ...) {
   rlang::check_installed("metafor", reason = "to fit the corpus model.")
@@ -934,6 +946,18 @@ rho_corpus_fit <- function(corpus, df = 3, iterate = TRUE, ...) {
 #'   error), `tau` (between-study SD) and `tau_total` \eqn{=\sqrt{\tau^2 +
 #'   se^2}}, the spread to pass as `tau` to [sd_plausibility()] when the
 #'   prediction's own uncertainty should count.
+#' @seealso [rho_corpus_fit()]
+#' @examples
+#' if (requireNamespace("metafor", quietly = TRUE)) {
+#'   set.seed(1)
+#'   corpus <- data.frame(
+#'     l = 1, u = 7, n = 40,
+#'     mean = round(runif(20, 2, 6), 2),
+#'     sd = round(runif(20, 1, 1.8), 2)
+#'   )
+#'   fit <- rho_corpus_fit(corpus)
+#'   predict(fit, mu = c(0.25, 0.5, 0.75))
+#' }
 #' @export
 predict.rho_corpus <- function(object, mu, ...) {
   mods <- stats::predict(object$basis, mu)
