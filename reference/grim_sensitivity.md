@@ -1,0 +1,61 @@
+# GRIM aggregation across counterfactual digit distributions
+
+Runs
+[`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md)
+under each digit distribution in `g_list` (plus the uniform one) so you
+can see whether conclusions hold across counterfactuals, e.g. avoidance
+of, or heaping on, final digits 0 and 5.
+
+## Usage
+
+``` r
+grim_sensitivity(data, g_list, ...)
+```
+
+## Arguments
+
+- data:
+
+  A data frame as for
+  [`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md).
+
+- g_list:
+
+  A named list of counterfactuals, each in any form accepted by the `g`
+  argument of
+  [`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md).
+  A `uniform` entry (`NULL`) is added first unless one is already
+  present.
+
+- ...:
+
+  Further arguments passed to
+  [`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md).
+
+## Value
+
+A tibble with one row per counterfactual and columns `counterfactual`,
+`k`, `F`, `E`, `O_E`, `p_fewer_than_random` and `p_more_than_random`.
+
+## See also
+
+[`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md)
+
+## Examples
+
+``` r
+dat <- data.frame(
+  x = c(3.41, 2.87, 4.12, 3.05, 2.66, 3.90),
+  n = c(28, 31, 45, 22, 37, 19)
+)
+grim_sensitivity(dat, list(
+  avoid_0_5 = function(d) ifelse(d %in% c(0, 5), 0.5, 1),
+  heap_0_5  = function(d) ifelse(d %in% c(0, 5), 3, 1)
+), digits_x = 2, items_averaged = 1)
+#> # A tibble: 3 × 7
+#>   counterfactual     k     F     E   O_E p_fewer_than_random p_more_than_random
+#>   <chr>          <dbl> <dbl> <dbl> <dbl>               <dbl>              <dbl>
+#> 1 uniform            6     4  4.18 0.957               0.591              0.742
+#> 2 avoid_0_5          6     4  4.16 0.963               0.600              0.734
+#> 3 heap_0_5           6     4  4.24 0.943               0.567              0.760
+```

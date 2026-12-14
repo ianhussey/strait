@@ -1,0 +1,86 @@
+# SD-bound curves across the mean (hole-free under granularity)
+
+Traces the minimum and maximum sample SD as the mean sweeps `[l, u]`, on
+a grid dense enough to resolve the piecewise floors and the Structure S
+ceiling (their kinks fall on the `1/(n * m)` lattice, `m = n_items` for
+mean-scored data else 1). Under a granularity constraint the
+quasi-integer floor is defined at every mean, so the curves have no gaps
+— unlike a strict-integer floor, which exists only at GRIM means.
+Returns raw bounds and their parity-normalised counterparts for the POMP
+plot.
+
+## Usage
+
+``` r
+sd_bounds_curve(
+  l,
+  u,
+  n,
+  granularity = "quasiinteger",
+  scoring = "singleitem",
+  n_items = 1,
+  alpha = NULL,
+  by = NULL
+)
+```
+
+## Arguments
+
+- l, u:
+
+  Numeric scalars, limits.
+
+- n:
+
+  Integer scalar, sample size.
+
+- granularity:
+
+  `"quasiinteger"` (default) gives a hole-free floor.
+
+- scoring, n_items, alpha:
+
+  As in
+  [`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md).
+
+- by:
+
+  Numeric or NULL; mean-grid spacing (default ~ `(u - l) / 1000`).
+
+## Value
+
+A tibble: `mean`, `min_sd`, `max_sd`, `feasible`, `pomp_mean`,
+`parity_max`, `ceil_parity` (= `max_sd / parity_max`), `floor_parity`.
+The `"step"` attribute records the uniform grid spacing `by` actually
+used. The mean grid is deliberately NOT uniform - the kinks and their
+neighbourhoods are sampled far more densely than `by` - so the spacing
+cannot be recovered from the returned means, and a consumer that needs
+to tell a sampling gap from a genuine gap in the band (as
+[`band_polygon()`](https://ianhussey.github.io/strait/reference/band_polygon.md)
+and hence
+[`sd_bounds_plot()`](https://ianhussey.github.io/strait/reference/sd_bounds_plot.md)
+must) has to be told. See
+[`sd_bounds_plot()`](https://ianhussey.github.io/strait/reference/sd_bounds_plot.md).
+
+## Examples
+
+``` r
+curve <- sd_bounds_curve(l = 1, u = 7, n = 30, by = 0.1)
+head(curve[, c("mean", "min_sd", "max_sd")])
+#> # A tibble: 6 × 3
+#>    mean        min_sd        max_sd
+#>   <dbl>         <dbl>         <dbl>
+#> 1  1    0             0            
+#> 2  1.00 0.00000000548 0.00000000548
+#> 3  1.03 0.183         0.183        
+#> 4  1.03 0.183         0.183        
+#> 5  1.03 0.183         0.183        
+#> 6  1.07 0.254         0.365        
+
+# the ceiling peaks near the scale midpoint
+curve[which.max(curve$max_sd), c("mean", "min_sd", "max_sd")]
+#> # A tibble: 1 × 3
+#>    mean min_sd max_sd
+#>   <dbl>  <dbl>  <dbl>
+#> 1     4      0   3.05
+```

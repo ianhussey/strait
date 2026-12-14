@@ -1,0 +1,197 @@
+# BRIMMER: check a reported (mean, SD, n) against the SD bounds
+
+Bounds-Related Inconsistency of Means and Errors Reported. The SD-side
+bounds test, and the package's main entry point: it asks whether a
+reported standard deviation is arithmetically attainable given the scale
+limits, the sample size and the reported mean.
+[`brim()`](https://ianhussey.github.io/strait/reference/brim.md) is the
+mean-side test, which needs no SD.
+
+## Usage
+
+``` r
+brimmer(
+  l = NULL,
+  u = NULL,
+  a = NULL,
+  b = NULL,
+  n = NULL,
+  mean = NULL,
+  digits_mean = NULL,
+  sd = NULL,
+  digits_sd = NULL,
+  rounding = "up_or_down",
+  granularity = c("continuous", "integer", "quasiinteger"),
+  scoring = c("singleitem", "sumscored", "meanscored"),
+  n_items = 1,
+  alpha = NULL
+)
+```
+
+## Arguments
+
+- l, u:
+
+  Numeric scalars or NULL, logical limits.
+
+- a, b:
+
+  Numeric scalars or NULL, observed (attained) extremes.
+
+- n:
+
+  Integer scalar, sample size.
+
+- mean:
+
+  Numeric scalar or NULL, the reported mean.
+
+- digits_mean:
+
+  Integer scalar or NULL, its reported decimal places (required when
+  `mean` and `rounding` are both given).
+
+- sd:
+
+  Numeric scalar or NULL, the reported SD — the thing being checked.
+  NULL runs the mean-side tests only, which is what
+  [`brim()`](https://ianhussey.github.io/strait/reference/brim.md) does;
+  the SD columns are then `NA`.
+
+- digits_sd:
+
+  Integer scalar or NULL, its reported decimal places (required when
+  `rounding` is given).
+
+- rounding:
+
+  Rounding method for unrounding the reported values, named as in
+  scrutiny (default `"up_or_down"`); NULL treats inputs as exact. See
+  [`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md)
+  and
+  [`roundwork::unround()`](https://lhdjung.github.io/roundwork/reference/unround.html).
+
+- granularity:
+
+  "continuous" (default), "integer", or "quasiinteger".
+
+- scoring:
+
+  "singleitem" (default), "sumscored", or "meanscored".
+
+- n_items:
+
+  Positive whole number of response items (default 1).
+
+- alpha:
+
+  Numeric scalar or NULL, reported Cronbach's alpha.
+
+## Value
+
+A one-row tibble: `consistent` (logical), `failed_tests`
+(comma-separated names, "" if none), then the
+[`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md)
+columns `min_sd`, `max_sd`, `feasible`, the BRIM predicate
+`in_scale_range`, then `grim`, `grimmer`, `sd_in_bounds`, the
+percent-of-maximum-possible transforms `pomp_mean`, `pomp_sd_parity`
+(linear, against the mean-agnostic parity ceiling) and `pomp_sd_sharp`
+(position within the sharp mean-conditional band), and `note`.
+
+## Details
+
+The report-checking wrapper above
+[`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md):
+give it the reported summary statistics as they appear in a paper
+(numeric values plus their reported decimal places), and it unrounds
+them, computes the bounds envelope, runs the applicable consistency
+tests, and returns a single consistent/inconsistent verdict with the
+reasons.
+
+BRIMMER is nested on top of BRIM, exactly as GRIMMER is nested on top of
+GRIM: it applies the mean-side test and then adds the SD-side one. A
+report is consistent only if every applicable test passes, and each
+names a distinct defect.
+
+Tests applied (each only when its inputs are present):
+
+- `in_scale_range` — the BRIM predicate: can the reported mean's
+  rounding interval meet the feasible mean band at all? Bounds only,
+  independent of granularity; with attained extremes the band narrows
+  (see
+  [`feasible_mean_band()`](https://ianhussey.github.io/strait/reference/feasible_mean_band.md)).
+  Run by
+  [`brim()`](https://ianhussey.github.io/strait/reference/brim.md) on
+  its own.
+
+- `bounds` — does the reported SD's own rounding interval overlap
+  `[min_sd, max_sd]`? (The package's validated mathematics.)
+
+- `feasibility` — a residual: the constraint set admits no sample for a
+  reason none of the other tests already accounts for, such as an alpha
+  floor exceeding the alpha ceiling. An out-of-range mean reports as
+  `in_scale_range` and a granular-impossible one as `grim`, so neither
+  double-counts here.
+
+- `grim`, `grimmer` — scrutiny's verdicts, deferred verbatim (only under
+  `granularity = "integer"` with `rounding`). NOTE scrutiny's GRIMMER
+  (and, under `rounding = "up"`, GRIM) have documented floating-point
+  boundary bugs, including false flags under the default rounding. When
+  GRIMMER is the ONLY failing test, the note says so explicitly, since
+  that pattern matches the documented false-flag family.
+
+`consistent` is TRUE iff every applicable test passes. `failed_tests`
+names the failures (empty string if none). As in scrutiny, a missing
+value among the inputs gives a missing verdict: `consistent` and
+`failed_tests` are `NA`, and `note` names the missing input.
+
+Unlike
+[`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md),
+`rounding` here defaults to `"up_or_down"` — a report-checking context
+virtually always deals with rounded values. Pass `rounding = NULL` to
+treat the inputs as exact instead (digits then unused).
+
+## See also
+
+[`brim()`](https://ianhussey.github.io/strait/reference/brim.md) for the
+mean-side test,
+[`brimmest()`](https://ianhussey.github.io/strait/reference/brimmest.md)
+for the exact certificate that settles what this test can only screen,
+and
+[`brimmer_map()`](https://ianhussey.github.io/strait/reference/brimmer_map.md)
+to apply this across a data frame.
+
+## Examples
+
+``` r
+# a perfectly ordinary report on a 1-7 scale
+# (witnessed by c(rep(1, 20), rep(7, 9), 6): mean 2.9667, sd 2.8343)
+brimmer(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+        sd = 2.83, digits_sd = 2, granularity = "integer")
+#> # A tibble: 1 × 13
+#>   consistent failed_tests min_sd max_sd feasible in_scale_range grim  grimmer
+#>   <lgl>      <chr>         <dbl>  <dbl> <lgl>    <lgl>          <lgl> <lgl>  
+#> 1 TRUE       ""            0.183   2.83 TRUE     TRUE           TRUE  TRUE   
+#> # ℹ 5 more variables: sd_in_bounds <lgl>, pomp_mean <dbl>,
+#> #   pomp_sd_parity <dbl>, pomp_sd_sharp <dbl>, note <chr>
+
+# SD below the quasi-integer floor: inconsistent via the bounds test
+brimmer(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2,
+        sd = 0.10, digits_sd = 2, granularity = "quasiinteger")
+#> # A tibble: 1 × 13
+#>   consistent failed_tests min_sd max_sd feasible in_scale_range grim  grimmer
+#>   <lgl>      <chr>         <dbl>  <dbl> <lgl>    <lgl>          <lgl> <lgl>  
+#> 1 FALSE      bounds        0.137   2.84 TRUE     TRUE           NA    NA     
+#> # ℹ 5 more variables: sd_in_bounds <lgl>, pomp_mean <dbl>,
+#> #   pomp_sd_parity <dbl>, pomp_sd_sharp <dbl>, note <chr>
+
+# GRIM-impossible mean: inconsistent via feasibility (and grim)
+brimmer(l = 1, u = 7, n = 30, mean = 3.51, digits_mean = 2,
+        sd = 1.00, digits_sd = 2, granularity = "integer")
+#> # A tibble: 1 × 13
+#>   consistent failed_tests min_sd max_sd feasible in_scale_range grim  grimmer
+#>   <lgl>      <chr>         <dbl>  <dbl> <lgl>    <lgl>          <lgl> <lgl>  
+#> 1 FALSE      grim,grimmer     NA     NA FALSE    TRUE           FALSE FALSE  
+#> # ℹ 5 more variables: sd_in_bounds <lgl>, pomp_mean <dbl>,
+#> #   pomp_sd_parity <dbl>, pomp_sd_sharp <dbl>, note <chr>
+```

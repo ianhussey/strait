@@ -1,0 +1,125 @@
+# BRIM: check a reported mean against the scale bounds
+
+Bounds-Related Inconsistency of Means. The mean-side test: is the
+reported mean attainable at all, given the scale limits, the sample size
+and, when supplied, the attained extremes? Where GRIM asks whether a
+mean is attainable by strictly integer data at a given `n`, BRIM asks
+whether it is attainable within the reporting range at all — a weaker
+condition that applies to continuous data too, and one that tightens
+sharply once an observed minimum or maximum is reported.
+
+## Usage
+
+``` r
+brim(
+  l = NULL,
+  u = NULL,
+  a = NULL,
+  b = NULL,
+  n = NULL,
+  mean = NULL,
+  digits_mean = NULL,
+  rounding = "up_or_down",
+  granularity = c("continuous", "integer", "quasiinteger"),
+  scoring = c("singleitem", "sumscored", "meanscored"),
+  n_items = 1
+)
+```
+
+## Arguments
+
+- l, u:
+
+  Numeric scalars or NULL, logical limits.
+
+- a, b:
+
+  Numeric scalars or NULL, observed (attained) extremes.
+
+- n:
+
+  Integer scalar, sample size.
+
+- mean:
+
+  Numeric scalar or NULL, the reported mean.
+
+- digits_mean:
+
+  Integer scalar or NULL, its reported decimal places (required when
+  `mean` and `rounding` are both given).
+
+- rounding:
+
+  Rounding method for unrounding the reported values, named as in
+  scrutiny (default `"up_or_down"`); NULL treats inputs as exact. See
+  [`sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.md)
+  and
+  [`roundwork::unround()`](https://lhdjung.github.io/roundwork/reference/unround.html).
+
+- granularity:
+
+  "continuous" (default), "integer", or "quasiinteger".
+
+- scoring:
+
+  "singleitem" (default), "sumscored", or "meanscored".
+
+- n_items:
+
+  Positive whole number of response items (default 1).
+
+## Value
+
+A one-row tibble: `consistent` (logical), `failed_tests`
+(comma-separated, "" if none), `in_scale_range`, `grim`, the feasible
+mean band `band_lo` and `band_hi`, `pomp_mean`, and `note`.
+
+## Details
+
+A thin wrapper on
+[`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md)
+with no reported SD, so only the mean-side tests apply: `in_scale_range`
+(the reported mean's rounding interval must meet the feasible mean band,
+see
+[`feasible_mean_band()`](https://ianhussey.github.io/strait/reference/feasible_mean_band.md))
+and, under `granularity = "integer"` with `rounding`, scrutiny's `grim`
+verdict. GRIMMER is never invoked, and the SD-side columns are omitted
+rather than returned as `NA`.
+
+The two tests are independent and name different defects: a mean can be
+out of range but granular-attainable (7.50 on a 1-7 scale at `n = 30`),
+inside the range but GRIM-impossible (3.51 at `n = 30`), or both (7.51).
+
+## See also
+
+[`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md)
+for the SD-side test,
+[`brimmest()`](https://ianhussey.github.io/strait/reference/brimmest.md)
+for the exact certificate.
+
+## Examples
+
+``` r
+# an ordinary mean on a 1-7 scale
+brim(l = 1, u = 7, n = 30, mean = 2.97, digits_mean = 2)
+#> # A tibble: 1 × 8
+#>   consistent failed_tests in_scale_range grim  band_lo band_hi pomp_mean note   
+#>   <lgl>      <chr>        <lgl>          <lgl>   <dbl>   <dbl>     <dbl> <chr>  
+#> 1 TRUE       ""           TRUE           NA          1       7     0.328 mean t…
+
+# a mean above the scale maximum cannot be attained
+brim(l = 1, u = 7, n = 30, mean = 7.5, digits_mean = 1)
+#> # A tibble: 1 × 8
+#>   consistent failed_tests   in_scale_range grim  band_lo band_hi pomp_mean note 
+#>   <lgl>      <chr>          <lgl>          <lgl>   <dbl>   <dbl>     <dbl> <chr>
+#> 1 FALSE      in_scale_range FALSE          NA          1       7      1.08 no m…
+
+# attained extremes narrow the band, and can exclude a mean the bare
+# scale limits would allow
+brim(a = 1, b = 7, n = 30, mean = 1.10, digits_mean = 2)
+#> # A tibble: 1 × 8
+#>   consistent failed_tests   in_scale_range grim  band_lo band_hi pomp_mean note 
+#>   <lgl>      <chr>          <lgl>          <lgl>   <dbl>   <dbl>     <dbl> <chr>
+#> 1 FALSE      in_scale_range FALSE          NA        1.2     6.8    0.0167 no m…
+```
