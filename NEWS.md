@@ -1,3 +1,15 @@
+# strait 0.6.7
+
+## Bug fixes
+
+* `brimmest()` no longer calls a possible report impossible when the mean's
+  and the SD's ties rounded different ways. Under the default
+  `rounding = "up_or_down"` it tested "both up" and "both down" only, so a
+  sample such as ten 1s and six 2s (mean 1.375, SD 0.5, printed by R as
+  1.38 and 0) was missed. Each statistic's tie may now go either way on its
+  own. `rules` says `"up_or_down"` for reports reachable only that way
+  (#14, reported by Lukas Jung).
+
 # strait 0.6.6
 
 ## Documentation

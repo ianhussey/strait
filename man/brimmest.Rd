@@ -64,7 +64,9 @@ A tibble of class \code{strait_check} with one row per reported
 tuple: \code{check} (\code{"brimmest"}), \code{consistent} (logical: is the tuple
 reachable by some integer sample?), \code{failed_tests}
 (\code{"brimmest"} or \code{""}), \code{mean}, \code{sd}, \code{rules} (the rounding methods
-under which the tuple is reachable, comma-separated and \code{""} when none)
+under which the tuple is reachable, comma-separated and \code{""} when none;
+\code{"up_or_down"} appears only when the mean's and the SD's ties went
+different ways)
 and \code{note}.
 }
 \description{
@@ -151,13 +153,16 @@ sweep at all.
 A hit certifies possibility under whichever rounding rule produced it. A
 miss certifies impossibility only \emph{relative to the rules in \code{rounding}},
 because a report unreachable under one convention may be reachable under
-another. The default, \code{"up_or_down"}, takes the union of \code{"up"} and \code{"down"},
-which spans the usual ambiguity about how a source rounded its halves.
+another. The default, \code{"up_or_down"}, lets each statistic's halves round
+either way, independently of the other's, which spans the usual ambiguity
+about how a source rounded its halves. \code{rules} then names \code{"up"} and/or
+\code{"down"} when one direction reaches the report for both statistics, and
+\code{"up_or_down"} only when the mean's and the SD's ties had to go different
+ways.
 Narrow it only when the source's convention is actually known: certifying
 against one rule when the paper used another manufactures a false
 impossibility. Rounding the lattice forward needs a definite direction, so
-the compound methods \code{"up_or_down"} and \code{"ceiling_or_floor"} stand for
-their two parts, and \code{"even"} lets a tie round either way, as
+\code{"ceiling_or_floor"} stands for its two parts, and \code{"even"} lets a tie round either way, as
 \code{\link[roundwork:unround]{roundwork::unround()}} does, since software does not reliably round decimal
 ties to even.
 }
