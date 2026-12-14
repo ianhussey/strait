@@ -1,0 +1,57 @@
+---
+title: "What the data must contain"
+---
+
+```{r include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 7,
+  fig.height = 4.5
+)
+options(scipen = 999)
+```
+
+```{r setup}
+library(strait)
+```
+
+
+A report whose SD rises above the arch over `[2, 7]` cannot come from data that
+avoid the value 1. `implied_range()` turns this around: it finds how far the
+smallest observation is forced down, and the largest up, by moving each scale
+limit inward until `brimmer()` no longer calls the report consistent.
+
+```{r}
+# near the ceiling: the data must include both a 1 and a 7
+implied_range(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
+              sd = 2.83, digits_sd = 2, granularity = "integer")
+
+# a small SD: at least one response of 3 or lower, and one of 5 or higher
+implied_range(scale_min = 1, scale_max = 7, n = 30, mean = 4.00, digits_mean = 2,
+              sd = 0.53, digits_sd = 2, granularity = "integer")
+```
+
+This never flags a report; it says what the data behind a consistent one must
+look like. A sample forced onto both scale limits is a sample split into
+opposing camps, which may be plausible for a polarising question and
+implausible for most others.
+
+## Why it works
+
+A sample confined to two values, `x` and `y`, has an SD that traces an arch from
+`x` to `y` as its mean moves between them. That arch is
+`sd_max_muilwijk(mean, n, scale_min = x, scale_max = y)`. The ceiling of the
+whole scale is the arch between its limits; the arches between narrower pairs
+sit inside it. An SD above the arch over `[2, 7]` therefore needs at least one
+value below 2.
+
+```{r}
+sd_max_muilwijk(mean = 2.97, n = 30, scale_min = 2, scale_max = 7)
+sd_max_muilwijk(mean = 2.97, n = 30, scale_min = 1, scale_max = 7)
+```
+
+The umbrella plot draws these arches; see [Plotting the feasible
+region](plotting.html).

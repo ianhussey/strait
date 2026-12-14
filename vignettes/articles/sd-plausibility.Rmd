@@ -1,0 +1,72 @@
+---
+title: "SD plausibility"
+---
+
+```{r include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 7,
+  fig.height = 4.5
+)
+options(scipen = 999)
+```
+
+```{r setup}
+library(strait)
+```
+
+These functions are **experimental**: their interface may change.
+
+The hard bounds say which SDs are *possible*. Most possible SDs are still
+unlikely: an SD near the ceiling needs a sample split between the two scale
+limits, which real responses rarely are. `sd_plausibility()` asks how unusual a
+reported SD is under a model of how scores are spread, and returns the range of
+SDs that samples would produce most of the time.
+
+## The model
+
+Scores on an integer scale from `l` to `u` are modelled as beta-binomial. The
+mean fixes one parameter; `rho`, the intra-class correlation, sets how
+over-dispersed the scores are. `rho = 0` is the binomial, the least dispersed
+member of the family; larger `rho` pushes responses toward the limits.
+
+## From a reported mean and SD
+
+With `sd` given, `rho` is estimated from the report itself by the method of
+moments, and the result says what range of SDs samples of each size would give.
+
+```{r}
+sd_plausibility(0, 63, n = c(20, 50, 100, 500), mean = 25, sd = 8,
+                tail_prob = 0.01)[, c("n", "rho", "hard_min", "hard_max",
+                                      "lower", "upper")]
+```
+
+`hard_min` and `hard_max` are the arithmetic bounds; `lower` and `upper` are the
+plausibility bounds at `tail_prob`. As `n` grows the sample SD settles near the
+population SD, so the band narrows.
+
+## From a corpus
+
+Used on its own report, the check is circular. The more useful question is
+whether a report is unusual for its literature. `rho_from_summary()` estimates
+`rho` from many reports of the same measure, and `rho_corpus_fit()` pools those
+estimates in a random-effects model (it needs the metafor package). The fitted
+`rho` and its heterogeneity `tau` then go into `sd_plausibility()`.
+
+```{r}
+rho_from_summary(0, 63, n = c(50, 120, 80), mean = c(25, 12, 18),
+                 sd = c(8, 7, 9))
+
+sd_plausibility(0, 63, n = 50, mean = 25, rho = 0.05, tau = 0.02,
+                tail_prob = 0.01)[, c("rho", "tau", "lower", "upper")]
+```
+
+## Which approximation
+
+The default `method = "chisq2"` approximates the distribution of the sample
+variance and conditions on the reported mean. For `n` of 20 or less, use
+`method = "exact"`, which computes the distribution by dynamic programming. The
+help page, `?sd_plausibility`, describes the accuracy of each method.

@@ -1,3 +1,17 @@
+# strait 0.6.6
+
+## Documentation
+
+* The pkgdown site has ten new articles: which check to use, checking a table
+  of reports, exact certification, what the data must contain, how the bounds
+  are built, plotting, validation, and (experimental) multi-item scales and
+  alpha, SD plausibility and pooling GRIM tests.
+* The "Get started" vignette is now a short tour; its longer material moved
+  into the articles.
+* `?strait` is listed in the help index and opens the reference.
+* `citation("strait")` gives the Zenodo DOI (new `inst/CITATION`).
+* The README links the articles instead of repeating the function table.
+
 # strait 0.6.5
 
 ## New features

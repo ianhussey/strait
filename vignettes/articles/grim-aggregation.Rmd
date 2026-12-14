@@ -1,0 +1,86 @@
+---
+title: "Pooling GRIM tests"
+---
+
+```{r include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 7,
+  fig.height = 4.5
+)
+options(scipen = 999)
+```
+
+```{r setup}
+library(strait)
+```
+
+These functions are **experimental**, and may move to the scrutiny package.
+Following scrutiny, they take `x` and `digits_x` rather than `mean` and
+`digits_mean`.
+
+One GRIM failure can be a typo. Many GRIM tests from one paper say more
+together, but how much more depends on how likely each test was to fail by
+chance, and that varies with `n` and the number of decimals.
+`grim_aggregate()` pools the results into an *assumption ladder*: a short list of
+quantities, each shown next to the assumptions it rests on, so that you can stop
+at the rung you are willing to defend.
+
+```{r}
+dat <- data.frame(
+  x = c(3.41, 2.87, 4.12, 3.05, 2.66, 3.90),
+  n = c(28, 31, 45, 22, 37, 19)
+)
+res <- grim_aggregate(dat, digits_x = 2, items_averaged = 1)
+res
+```
+
+## Reading the ladder
+
+The first rungs need no assumptions: how many values were tested, how many
+could fail at all, and how many did. A value whose design cannot fail GRIM
+carries no information and is set aside.
+
+The middle rungs assume that correct values never fail (A0) and that a
+non-genuine value is equally likely to be any value on the reporting grid (U).
+`E` is the number of failures expected if every value were random, and `O_E` the
+ratio of observed to expected failures. Read `O_E` next to `E`: with few
+informative values it moves in large steps.
+
+The last rungs add independence (I) and a mixture model (M), and estimate the
+share of non-genuine values, `lambda`. That is a property of a process, and suits
+pooled analyses across papers better than a verdict on one.
+
+The ladder is also available as a tibble:
+
+```{r}
+res$summary[, c("step", "quantity", "value", "lower", "upper", "assumptions")]
+```
+
+## One summary per paper
+
+`grim_aggregate_by()` runs the ladder within groups.
+
+```{r}
+dat2 <- data.frame(
+  paper = rep(c("A", "B"), each = 4),
+  x = c(3.41, 2.87, 4.12, 3.05, 2.60, 3.93, 1.14, 2.29),
+  n = c(28, 31, 45, 22, 37, 19, 26, 33)
+)
+grim_aggregate_by(dat2, by = "paper", digits_x = 2, items_averaged = 1)
+```
+
+## How much the counterfactual matters
+
+The uniform counterfactual is a choice. `grim_sensitivity()` reruns the ladder
+under alternatives, given as weights on the decimal endings.
+
+```{r}
+grim_sensitivity(dat, list(
+  avoid_0_5 = function(d) ifelse(d %in% c(0, 5), 0.5, 1),
+  heap_0_5  = function(d) ifelse(d %in% c(0, 5), 3, 1)
+), digits_x = 2, items_averaged = 1)
+```
