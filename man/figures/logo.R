@@ -92,7 +92,10 @@ half <- c(
     )
   },
   sprintf(
-    '<path d="%s" fill="none" stroke="%s" stroke-width="3.5" stroke-linejoin="round"/>',
+    paste(
+      '<path d="%s" fill="none" stroke="%s" stroke-width="3.5"',
+      'stroke-linejoin="round"/>'
+    ),
     canopy,
     paper
   )
@@ -126,14 +129,17 @@ letters <- sprintf(
 hex <- "260,10 511.1,155 511.1,445 260,590 8.9,445 8.9,155"
 
 svg <- c(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 600" width="520" height="600">',
+  paste(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 600"',
+    'width="520" height="600">'
+  ),
   sprintf('<polygon points="%s" fill="%s"/>', hex, navy),
   half,
   sprintf('<g transform="matrix(1 0 0 -1 0 %g)">', 2 * cy),
   half,
   "</g>",
   sprintf(
-    '<g font-family="%s" font-weight="500" font-size="%g" fill="%s">',
+    '<g font-family="\'%s\'" font-weight="500" font-size="%g" fill="%s">',
     family,
     size,
     paper
@@ -141,7 +147,10 @@ svg <- c(
   letters,
   "</g>",
   sprintf(
-    '<polygon points="%s" fill="none" stroke="%s" stroke-width="16" stroke-linejoin="round"/>',
+    paste(
+      '<polygon points="%s" fill="none" stroke="%s" stroke-width="16"',
+      'stroke-linejoin="round"/>'
+    ),
     hex,
     border
   ),
