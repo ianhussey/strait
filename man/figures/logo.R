@@ -7,11 +7,12 @@
 # strait's own functions. Drawn with one SD unit as long as one mean unit
 # divided by the Bessel factor, every arch is a semicircle.
 #
-# Being circles, they take their size from the hex: each ceiling is tangent to
-# the two edges that make the hex's point above (or below) it, less a small
-# margin. The two umbrellas stand apart across the hex's waist, so that each
-# floor arch faces its mirror image across a narrow channel, the strait, and
-# each such open pair holds one letter of the name.
+# The two umbrellas stand apart across a narrow channel, the strait, so that
+# each floor arch faces its mirror image, and each such open pair holds one
+# letter of the name. Everything is drawn upright and then turned by 30 degrees,
+# so that the strait runs from the hex's bottom left corner to its top right
+# one. Being circles, the ceilings take their size from the hex: each is tangent
+# to the edge it then faces, less a small margin.
 #
 # Heathers 2017:
 # https://jamesheathers.medium.com/sprite-interlude-the-umbrella-graph-connecting-grim-and-sprite-also-brunch-sucks-1266c629c974
@@ -36,14 +37,15 @@ inner_arches <- TRUE
 k <- 7
 
 cx <- 260
-cy <- 300 # the hex's centre, on the waist
+cy <- 300 # the hex's centre, in the middle of the strait
+angle <- 30 # from corner to corner
 gap <- 24 # half the width of the channel between the umbrellas
 base <- cy - gap # the upper umbrella's rib tips
 
-# Distance from the centre of the ceiling, (cx, base), to the upper edges
-# (which meet at (260, 0) at 30 degrees to the horizontal), less the border
-# and a margin.
-R <- base * cos(pi / 6) - 21 - 9
+# Turned, each umbrella faces an edge head-on. The edges are 260 from the hex's
+# centre, and the centre of the ceiling is already `gap` of the way there. Less
+# the border and a margin, the rest is the radius.
+R <- 260 - gap - 21 - 9
 x <- cx - R + (seq_len(k) - 1) * 2 * R / (k - 1)
 
 # From (mean, SD) to the drawing. The sample size only sets the Bessel factor,
@@ -102,8 +104,8 @@ half <- c(
 )
 
 # One letter between each pair of facing floor arches, on a common baseline
-# that puts the middle of the x-height on the waist. Each letter is centred on
-# its arches by its ink, not its advance.
+# that puts the middle of the x-height on the strait's midline. Each letter
+# is centred on its arches by its ink, not its advance.
 size <- 68
 font <- systemfonts::match_fonts(family, weight = "medium")
 chars <- strsplit("strait", "")[[1]]
@@ -136,6 +138,7 @@ svg <- c(
   sprintf('<clipPath id="hex"><polygon points="%s"/></clipPath>', hex),
   '<g clip-path="url(#hex)">',
   sprintf('<rect width="520" height="600" fill="%s"/>', navy),
+  sprintf('<g transform="rotate(%g %g %g)">', -angle, cx, cy),
   half,
   sprintf('<g transform="matrix(1 0 0 -1 0 %g)">', 2 * cy),
   half,
@@ -147,6 +150,7 @@ svg <- c(
     paper
   ),
   letters,
+  "</g>",
   "</g>",
   sprintf(
     '<polygon points="%s" fill="none" stroke="%s" stroke-width="42"/>',
