@@ -41,9 +41,9 @@ gap <- 24 # half the width of the channel between the umbrellas
 base <- cy - gap # the upper umbrella's rib tips
 
 # Distance from the centre of the ceiling, (cx, base), to the upper edges
-# (which meet at (260, 10) at 30 degrees to the horizontal), less the half
-# border and a margin.
-R <- (base - 10) * cos(pi / 6) - 8 - 9
+# (which meet at (260, 0) at 30 degrees to the horizontal), less the border
+# and a margin.
+R <- base * cos(pi / 6) - 21 - 9
 x <- cx - R + (seq_len(k) - 1) * 2 * R / (k - 1)
 
 # From (mean, SD) to the drawing. The sample size only sets the Bessel factor,
@@ -126,14 +126,16 @@ letters <- sprintf(
   chars
 )
 
-hex <- "260,10 511.1,155 511.1,445 260,590 8.9,445 8.9,155"
+hex <- "260,0 520,150 520,450 260,600 0,450 0,150"
 
 svg <- c(
   paste(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 600"',
     'width="520" height="600">'
   ),
-  sprintf('<polygon points="%s" fill="%s"/>', hex, navy),
+  sprintf('<clipPath id="hex"><polygon points="%s"/></clipPath>', hex),
+  '<g clip-path="url(#hex)">',
+  sprintf('<rect width="520" height="600" fill="%s"/>', navy),
   half,
   sprintf('<g transform="matrix(1 0 0 -1 0 %g)">', 2 * cy),
   half,
@@ -147,13 +149,11 @@ svg <- c(
   letters,
   "</g>",
   sprintf(
-    paste(
-      '<polygon points="%s" fill="none" stroke="%s" stroke-width="16"',
-      'stroke-linejoin="round"/>'
-    ),
+    '<polygon points="%s" fill="none" stroke="%s" stroke-width="42"/>',
     hex,
     border
   ),
+  "</g>",
   "</svg>"
 )
 
