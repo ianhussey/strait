@@ -7,7 +7,7 @@
 bb_cumulants(m, mu, rho)
 }
 \arguments{
-\item{m}{Whole number of scale steps, \code{U - L}.}
+\item{m}{Whole number of scale steps, \code{u - l}.}
 
 \item{mu}{Mean proportion in \eqn{(0, 1)}.}
 
@@ -18,6 +18,9 @@ the binomial; \eqn{\rho = 1} puts all mass on the two endpoints.}
 A one-row tibble with \code{mean}, \code{k2} to \code{k6}, \code{g1} and \code{g2}.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+}
+\details{
 Population mean, cumulants \eqn{\kappa_2, \dots, \kappa_6}, skewness
 \eqn{\gamma_1} and excess kurtosis \eqn{\gamma_2} of
 BetaBinomial\eqn{(m, \mu, \rho)}, computed exactly from the pmf
@@ -27,3 +30,12 @@ BetaBinomial\eqn{(m, \mu, \rho)}, computed exactly from the pmf
 \examples{
 bb_cumulants(63, 25 / 63, 0.052)
 }
+\seealso{
+Other plausibility: 
+\code{\link{predict.rho_corpus}()},
+\code{\link{rho_corpus_fit}()},
+\code{\link{rho_from_summary}()},
+\code{\link{s2_exact}()},
+\code{\link{sd_plausibility}()}
+}
+\concept{plausibility}

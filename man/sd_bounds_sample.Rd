@@ -5,16 +5,16 @@
 \title{Construct a sample attaining an SD bound}
 \usage{
 sd_bounds_sample(
-  l,
-  u,
+  scale_min,
+  scale_max,
   n,
   mean,
   which = c("max", "min"),
-  Z = c("quasiinteger", "integer")
+  granularity = c("quasiinteger", "integer")
 )
 }
 \arguments{
-\item{l, u}{Numeric scalars, the scale limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric or NULL, logical limits.}
 
 \item{n}{Integer scalar, sample size (\code{n >= 2}).}
 
@@ -22,7 +22,7 @@ sd_bounds_sample(
 
 \item{which}{\code{"max"} (default) or \code{"min"}.}
 
-\item{Z}{\code{"quasiinteger"} (default, one observation may be non-integer) or
+\item{granularity}{\code{"quasiinteger"} (default, one observation may be non-integer) or
 \code{"integer"} (requires a GRIM-consistent mean).}
 }
 \value{
@@ -42,11 +42,18 @@ The maximum places \code{n_l} observations at \code{l} and \code{n_u} at \code{u
 remainder observation on the Structure S curve; the minimum clusters \code{n - 1}
 observations on the two integers bracketing the mean with one free remainder.
 Under the quasi-integer default the single remainder may be non-integer (the
-\verb{Z_\{n-1\}} relaxation used throughout the package); pass \code{Z = "integer"} to
+\verb{Z_\{n-1\}} relaxation used throughout the package); pass \code{granularity = "integer"} to
 require a GRIM-consistent mean, so the whole sample is integer.
 }
 \examples{
-x <- sd_bounds_sample(l = 1, u = 7, n = 30, mean = 2.9667, which = "max")
+x <- sd_bounds_sample(scale_min = 1, scale_max = 7, n = 30, mean = 2.9667, which = "max")
 c(mean = mean(x), sd = sd(x))          # 2.9667 and the max-SD bound
-table(sd_bounds_sample(l = 1, u = 7, n = 30, mean = 89/30, which = "max"))
+table(sd_bounds_sample(scale_min = 1, scale_max = 7, n = 30, mean = 89/30, which = "max"))
 }
+\seealso{
+Other bounds: 
+\code{\link{feasible_mean_band}()},
+\code{\link{sd_bounds}()},
+\code{\link{sd_bounds_alpha}()}
+}
+\concept{bounds}

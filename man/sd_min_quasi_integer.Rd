@@ -28,3 +28,16 @@ sd_min_integer(mean = 3.5, n = 30)
 # between GRIM means it dips below, so it is defined at every mean
 sd_min_quasi_integer(mean = 3.51, n = 30)
 }
+\seealso{
+Other bound primitives: 
+\code{\link{sd_delta}()},
+\code{\link{sd_max_muilwijk}()},
+\code{\link{sd_max_span}()},
+\code{\link{sd_max_span_n}()},
+\code{\link{sd_max_structure_s}()},
+\code{\link{sd_min_integer}()},
+\code{\link{sd_min_one_pin}()},
+\code{\link{sd_min_two_pin}()},
+\code{\link{v_max_alpha}()}
+}
+\concept{bound primitives}

@@ -7,7 +7,8 @@
 rho_corpus_fit(corpus, df = 3, iterate = TRUE, ...)
 }
 \arguments{
-\item{corpus}{A data frame with columns \code{L}, \code{U}, \code{M}, \code{SD} and \code{N}.}
+\item{corpus}{A data frame with columns \code{scale_min}, \code{scale_max}, \code{n}, \code{mean} and \code{sd},
+one row per study. Scales may differ between rows.}
 
 \item{df}{Degrees of freedom of the natural spline. Default 3.}
 
@@ -17,10 +18,13 @@ rho_corpus_fit(corpus, df = 3, iterate = TRUE, ...)
 }
 \value{
 An object of class \code{rho_corpus}: the \code{fit} (\code{\link[metafor:rma.uni]{metafor::rma()}}),
-the spline \code{basis}, the per-study \code{data} (with \code{mu_hat}, \code{rho_hat},
-\code{var_rho}) and \code{tau} (\eqn{\hat\tau}). Use \code{\link[=predict]{predict()}} on it.
+the spline \code{basis}, the per-study \code{data} (a tibble with \code{mu_hat},
+\code{rho_hat}, \code{var_rho}) and \code{tau} (\eqn{\hat\tau}). Use \code{\link[=predict]{predict()}} on it.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+}
+\details{
 Fits a random-effects meta-regression of per-study method-of-moments
 \eqn{\hat\rho_i} on \eqn{\hat\mu_i}, with a natural spline in
 \eqn{\hat\mu}, from summary statistics alone (no raw data). The sampling
@@ -29,6 +33,27 @@ variance of \eqn{\hat\rho_i} depends on the kurtosis at \eqn{(\mu_i,
 \code{iterate = TRUE}) once more at the fitted corpus prediction, and the model
 is refitted.
 }
+\examples{
+if (requireNamespace("metafor", quietly = TRUE)) {
+  set.seed(1)
+  corpus <- data.frame(
+    scale_min = 1, scale_max = 7, n = 40,
+    mean = round(runif(20, 2, 6), 2),
+    sd = round(runif(20, 1, 1.8), 2)
+  )
+  fit <- rho_corpus_fit(corpus)
+  fit
+  predict(fit, mu = c(0.25, 0.5, 0.75))
+}
+}
 \seealso{
 \code{\link[=predict.rho_corpus]{predict.rho_corpus()}}, \code{\link[=sd_plausibility]{sd_plausibility()}}
+
+Other plausibility: 
+\code{\link{bb_cumulants}()},
+\code{\link{predict.rho_corpus}()},
+\code{\link{rho_from_summary}()},
+\code{\link{s2_exact}()},
+\code{\link{sd_plausibility}()}
 }
+\concept{plausibility}

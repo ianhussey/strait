@@ -5,123 +5,439 @@
 
 # Internal: bounds for one EXACT mean (or no mean), with sides already
 # resolved. Returns a list; feasibility gates for band/GRIM are applied here.
-.sd_bounds_core <- function(lower, upper, lower_att, upper_att,
-                            n, mean, Z, alpha, k_items) {
-  res <- list(min_sd = 0, max_sd = Inf, feasible = TRUE,
-              min_rule = "s >= 0", max_rule = "unbounded", note = NA_character_)
-  fail <- function(note) list(min_sd = NA_real_, max_sd = NA_real_, feasible = FALSE,
-                              min_rule = NA_character_, max_rule = NA_character_, note = note)
+sd_bounds_core <- function(
+  lower,
+  upper,
+  lower_att,
+  upper_att,
+  n,
+  mean,
+  granularity,
+  alpha,
+  k_items
+) {
+  out <- list(
+    min_sd = 0,
+    max_sd = Inf,
+    feasible = TRUE,
+    min_rule = "s >= 0",
+    max_rule = "unbounded",
+    note = NA_character_
+  )
+  fail <- function(note) {
+    list(
+      min_sd = NA_real_,
+      max_sd = NA_real_,
+      feasible = FALSE,
+      min_rule = NA_character_,
+      max_rule = NA_character_,
+      note = note
+    )
+  }
 
   # feasibility: mean inside the band implied by walls/pins
   if (!is.null(mean) && (!is.null(lower) || !is.null(upper))) {
     band <- feasible_mean_band(lower, upper, lower_att, upper_att, n)
-    if (mean < band[1] - 1e-9 || mean > band[2] + 1e-9)
-      return(fail(if (lower_att || upper_att)
-        sprintf("mean outside the feasible band [%.6g, %.6g] implied by the attained extreme(s)",
-                band[1], band[2])
-        else "mean outside [l, u]"))
+    if (mean < band[1] - TOLERANCE || mean > band[2] + TOLERANCE) {
+      return(fail(
+        if (lower_att || upper_att) {
+          sprintf(
+            "mean outside the feasible band [%.6g, %.6g] implied by the attained extreme(s)",
+            band[1],
+            band[2]
+          )
+        } else {
+          "mean outside [l, u]"
+        }
+      ))
+    }
   }
   # feasibility: GRIM under strict integer
-  if (identical(Z, "integer") && !is.null(mean) && !is_grim_consistent(mean, n))
-    return(fail("mean is GRIM-inconsistent: no strictly integer sample has this mean"))
+  if (
+    identical(granularity, "integer") &&
+      !is.null(mean) &&
+      !is_grim_consistent(mean, n)
+  ) {
+    return(fail(
+      "mean is GRIM-inconsistent: no strictly integer sample has this mean"
+    ))
+  }
 
   # alpha branch (walls only; enforced by the dispatcher)
   if (!is.null(alpha)) {
-    ab <- sd_bounds_alpha(lower, upper, n, mean, Z, alpha, k_items)
-    if (!ab$feasible)
-      return(fail("alpha floor exceeds alpha ceiling: no sample satisfies all constraints"))
-    res$min_sd <- ab$min_sd
-    res$max_sd <- ab$max_sd
-    res$min_rule <- if (ab$min_sd > 0) ab$min_rule else "s >= 0"
-    res$max_rule <- "alpha ceiling"
-    if (!is.na(ab$note)) res$note <- ab$note
-    return(res)
+    alpha_bounds <- sd_bounds_alpha(
+      lower,
+      upper,
+      n,
+      mean,
+      granularity,
+      alpha,
+      k_items
+    )
+    if (!alpha_bounds$feasible) {
+      return(fail(
+        "alpha floor exceeds alpha ceiling: no sample satisfies all constraints"
+      ))
+    }
+    out$min_sd <- alpha_bounds$min_sd
+    out$max_sd <- alpha_bounds$max_sd
+    out$min_rule <- if (alpha_bounds$min_sd > 0) {
+      alpha_bounds$min_rule
+    } else {
+      "s >= 0"
+    }
+    out$max_rule <- "alpha ceiling"
+    if (!is.na(alpha_bounds$note)) {
+      out$note <- alpha_bounds$note
+    }
+    return(out)
   }
 
   # ceiling: min over applicable ceilings
   if (!is.null(lower) && !is.null(upper)) {
     if (is.null(n)) {
-      res$max_sd <- sd_max_span(lower, upper); res$max_rule <- "span/sqrt(2) (n = 2 maximum)"
+      out$max_sd <- sd_max_span(lower, upper)
+      out$max_rule <- "span/sqrt(2) (n = 2 maximum)"
     } else if (is.null(mean)) {
-      res$max_sd <- sd_max_span_n(lower, upper, n); res$max_rule <- "parity ceiling"
+      out$max_sd <- sd_max_span_n(lower, upper, n)
+      out$max_rule <- "parity ceiling"
     } else {
-      res$max_sd <- sd_max_structure_s(mean, n, lower, upper)
-      res$max_rule <- "Structure S (sharp mean-conditional ceiling)"
+      out$max_sd <- sd_max_structure_s(mean, n, lower, upper)
+      out$max_rule <- "Structure S (sharp mean-conditional ceiling)"
     }
   }
 
   # floor: max over applicable floors
   bump <- function(candidate, rule) {
-    if (candidate > res$min_sd + 1e-12) { res$min_sd <<- candidate; res$min_rule <<- rule }
+    if (candidate > out$min_sd + TOLERANCE_TIGHT) {
+      out$min_sd <<- candidate
+      out$min_rule <<- rule
+    }
   }
-  if (Z %in% c("integer", "quasiinteger") && !is.null(mean)) {
-    fl <- if (Z == "integer") sd_min_integer(mean, n) else sd_min_quasi_integer(mean, n)
-    bump(fl, sprintf("%s floor (range-free)", Z))
+  if (granularity %in% c("integer", "quasiinteger") && !is.null(mean)) {
+    floor_sd <- if (granularity == "integer") {
+      sd_min_integer(mean, n)
+    } else {
+      sd_min_quasi_integer(mean, n)
+    }
+    bump(floor_sd, sprintf("%s floor (range-free)", granularity))
   }
   if (!is.null(n)) {
     if (lower_att && upper_att) {
-      bump(sd_min_two_pin(lower, upper, n, mean, Z),
-           if (is.null(mean)) "two-pin floor W/sqrt(2(n-1))" else "two-pin attained floor")
+      bump(
+        sd_min_two_pin(lower, upper, n, mean, granularity),
+        if (is.null(mean)) {
+          "two-pin floor W/sqrt(2(n-1))"
+        } else {
+          "two-pin attained floor"
+        }
+      )
     } else if (upper_att && !is.null(mean)) {
-      bump(sd_min_one_pin(upper, n, mean, Z, side = "max"), "one-pin attained floor (max)")
+      bump(
+        sd_min_one_pin(upper, n, mean, granularity, side = "max"),
+        "one-pin attained floor (max)"
+      )
     } else if (lower_att && !is.null(mean)) {
-      bump(sd_min_one_pin(lower, n, mean, Z, side = "min"), "one-pin attained floor (min)")
+      bump(
+        sd_min_one_pin(lower, n, mean, granularity, side = "min"),
+        "one-pin attained floor (min)"
+      )
     }
   }
 
-  if (res$min_sd > res$max_sd + 1e-9)
+  if (out$min_sd > out$max_sd + TOLERANCE) {
     return(fail("floor exceeds ceiling: no sample satisfies all constraints"))
-  res
+  }
+  out
+}
+
+# Internal: evaluate `expr` (a call to another exported function) so that its
+# errors name the function the user called rather than the inner one. For
+# example, brimmer() validates its inputs through sd_bounds(), and an
+# invalid `u` should be reported as an error in brimmer().
+with_error_call <- function(expr, call = rlang::caller_env()) {
+  rlang::try_fetch(expr, rlang_error = function(cnd) {
+    cnd$call <- rlang::frame_call(call)
+    rlang::cnd_signal(cnd)
+  })
+}
+
+# Internal: check an optional scalar argument. NULL means "not supplied";
+# anything else must be one finite number (whole and >= `min` if asked).
+check_scalar <- function(
+  x,
+  name,
+  whole = FALSE,
+  min = -Inf,
+  call = rlang::caller_env()
+) {
+  if (is.null(x)) {
+    return(invisible())
+  }
+  if (!is.numeric(x) || length(x) != 1L || is.na(x) || !is.finite(x)) {
+    actual <- if (length(x) == 1L) {
+      format(x)
+    } else {
+      paste("a vector of length", length(x))
+    }
+    cli::cli_abort(
+      "{.arg {name}} must be a single finite number, not {actual}",
+      call = call
+    )
+  }
+  if (whole && abs(x - round(x)) > TOLERANCE) {
+    cli::cli_abort(
+      "{.arg {name}} must be a whole number, not {format(x)}",
+      call = call
+    )
+  }
+  if (x < min) {
+    cli::cli_abort(
+      "{.arg {name}} must be at least {format(min)}, not {format(x)}",
+      call = call
+    )
+  }
+  invisible()
+}
+
+# Internal: validate the design and report arguments shared by sd_bounds()
+# and the builders that call it once per grid point (umbrella_data(),
+# sd_bounds_curve(), sd_region_data()), so that a bad design fails before
+# any grid is built, with the same message wherever it is given. Arguments
+# use the article's short names; messages use the exported ones.
+check_bounds_args <- function(
+  l = NULL,
+  u = NULL,
+  a = NULL,
+  b = NULL,
+  n = NULL,
+  mean = NULL,
+  digits_mean = NULL,
+  sd = NULL,
+  digits_sd = NULL,
+  rounding = NULL,
+  granularity = "continuous",
+  scoring = "singleitem",
+  n_items = 1,
+  alpha = NULL,
+  call = rlang::caller_env()
+) {
+  if (is.character(mean) || is.character(sd)) {
+    cli::cli_abort(
+      paste(
+        "{.arg mean} and {.arg sd} must be numeric, with their decimal places in",
+        "{.arg digits_mean} and {.arg digits_sd}, as in scrutiny; count them from",
+        "strings with {.fn scrutiny::decimal_places}"
+      ),
+      call = call
+    )
+  }
+  check_scalar(l, "scale_min", call = call)
+  check_scalar(u, "scale_max", call = call)
+  check_scalar(a, "observed_min", call = call)
+  check_scalar(b, "observed_max", call = call)
+  check_scalar(n, "n", whole = TRUE, min = 2, call = call)
+  check_scalar(mean, "mean", call = call)
+  check_scalar(sd, "sd", min = 0, call = call)
+  check_scalar(digits_mean, "digits_mean", whole = TRUE, min = 0, call = call)
+  check_scalar(digits_sd, "digits_sd", whole = TRUE, min = 0, call = call)
+  if (!is.null(rounding)) {
+    check_rounding(rounding, call = call)
+  }
+  if (
+    is.null(n_items) ||
+      !is.numeric(n_items) ||
+      length(n_items) != 1 ||
+      is.na(n_items) ||
+      n_items < 1 ||
+      abs(n_items - round(n_items)) > TOLERANCE
+  ) {
+    cli::cli_abort("{.arg n_items} must be a positive whole number", call = call)
+  }
+  if (scoring == "singleitem") {
+    if (n_items != 1) {
+      cli::cli_abort(
+        "{.code scoring = 'singleitem'} requires {.code n_items = 1}",
+        call = call
+      )
+    }
+    if (!is.null(alpha)) {
+      cli::cli_abort(
+        paste(
+          "{.code scoring = 'singleitem'} cannot take {.arg alpha} (a single",
+          "item has no internal consistency); use {.code scoring = 'sumscored'}",
+          "or {.code 'meanscored'}"
+        ),
+        call = call
+      )
+    }
+  }
+  if (!is.null(mean) && is.null(n)) {
+    cli::cli_abort("mean-conditional bounds require {.arg n}", call = call)
+  }
+  if (!is.null(rounding) && is.null(mean)) {
+    cli::cli_abort("{.arg rounding} requires a {.arg mean}", call = call)
+  }
+  if (!is.null(rounding) && is.null(digits_mean)) {
+    cli::cli_abort(
+      "{.arg rounding} requires {.arg digits_mean} (decimal places of the reported mean)",
+      call = call
+    )
+  }
+  if (!is.null(sd) && !is.null(rounding) && is.null(digits_sd)) {
+    cli::cli_abort(
+      "a reported {.arg sd} with {.arg rounding} requires {.arg digits_sd}",
+      call = call
+    )
+  }
+  if (!is.null(l) && !is.null(u) && u <= l) {
+    cli::cli_abort("need {.arg scale_max} > {.arg scale_min}", call = call)
+  }
+  if (!is.null(a) && !is.null(b) && b < a) {
+    cli::cli_abort("need {.arg observed_max} >= {.arg observed_min}", call = call)
+  }
+  if (!is.null(a) && !is.null(l) && a < l) {
+    cli::cli_abort(
+      "{.arg observed_min} cannot lie below {.arg scale_min}",
+      call = call
+    )
+  }
+  if (!is.null(b) && !is.null(u) && b > u) {
+    cli::cli_abort(
+      "{.arg observed_max} cannot lie above {.arg scale_max}",
+      call = call
+    )
+  }
+  # granular limits must lie on the response grid: the integers, or the
+  # 1/n_items lattice of a mean-scored composite (w = m * x maps it to them)
+  m <- if (scoring == "meanscored") n_items else 1
+  if (granularity %in% c("integer", "quasiinteger")) {
+    limits <- c(l, u, a, b) * m
+    if (length(limits) && any(abs(limits - round(limits)) > TOLERANCE)) {
+      cli::cli_abort(
+        paste(
+          "integer/quasiinteger constraints require limits on the response",
+          "grid (whole numbers, or multiples of 1/n_items for mean-scored",
+          "data)"
+        ),
+        call = call
+      )
+    }
+  }
+  if (!is.null(alpha)) {
+    check_scalar(alpha, "alpha", call = call)
+    if (alpha >= 1) {
+      cli::cli_abort("{.arg alpha} must be < 1", call = call)
+    }
+    if (n_items > 1) {
+      if (is.null(l) || is.null(u) || is.null(n) || is.null(mean)) {
+        cli::cli_abort(
+          "{.arg alpha} bounds require {.arg scale_min}, {.arg scale_max}, {.arg n}, and {.arg mean}",
+          call = call
+        )
+      }
+      if (!is.null(a) || !is.null(b)) {
+        cli::cli_abort(
+          "{.arg alpha} with attained extremes is not supported (open problem)",
+          call = call
+        )
+      }
+    }
+  }
+  invisible()
+}
+
+# Internal: check_bounds_args() for the grid builders, which take a design
+# (limits, n, scoring) but no single mean. `n` is required here; the lower
+# limit stands in for the grid's means, which only the alpha checks need.
+check_grid_args <- function(
+  l,
+  u,
+  n,
+  granularity = "continuous",
+  scoring = "singleitem",
+  n_items = 1,
+  alpha = NULL,
+  call = rlang::caller_env()
+) {
+  if (is.null(n)) {
+    cli::cli_abort("{.arg n} is required", call = call)
+  }
+  for (arg in list(list(l, "scale_min"), list(u, "scale_max"))) {
+    if (is.null(arg[[1]])) {
+      cli::cli_abort("{.arg {arg[[2]]}} is required", call = call)
+    }
+  }
+  check_bounds_args(
+    l = l,
+    u = u,
+    n = n,
+    mean = if (is.numeric(l) && length(l) == 1L) l,
+    granularity = granularity,
+    scoring = scoring,
+    n_items = n_items,
+    alpha = alpha,
+    call = call
+  )
 }
 
 # Internal: candidate exact means inside [m_lo, m_hi] for the envelope —
 # a dense grid plus every analytic breakpoint of the piecewise bounds
 # (multiples of 1/n, where both floors and Structure S can kink).
-.candidate_means <- function(m_lo, m_hi, n, grid_n = 401) {
-  cand <- seq(m_lo, m_hi, length.out = grid_n)
+candidate_means <- function(m_lo, m_hi, n, grid_n = ENVELOPE_GRID_POINTS) {
+  candidates <- seq(m_lo, m_hi, length.out = grid_n)
   if (!is.null(n)) {
-    t_range <- ceiling(n * m_lo - 1e-9):floor(n * m_hi + 1e-9)
-    if (length(t_range) && length(t_range) <= 5000)
-      cand <- c(cand, t_range / n,
-                pmax(m_lo, pmin(m_hi, t_range / n + 1e-12)),
-                pmax(m_lo, pmin(m_hi, t_range / n - 1e-12)))
+    t_range <- ceiling(n * m_lo - TOLERANCE):floor(n * m_hi + TOLERANCE)
+    if (length(t_range) && length(t_range) <= 5000) {
+      candidates <- c(
+        candidates,
+        t_range / n,
+        pmax(m_lo, pmin(m_hi, t_range / n + 1e-12)),
+        pmax(m_lo, pmin(m_hi, t_range / n - 1e-12))
+      )
+    }
   }
-  sort(unique(pmax(m_lo, pmin(m_hi, cand))))
+  candidates |>
+    pmin(m_hi) |>
+    pmax(m_lo) |>
+    unique() |>
+    sort()
 }
 
 #' Bounds of the sample SD under a chosen set of constraints
 #'
 #' Computes the smallest and largest sample standard deviations consistent with
 #' whichever constraints are supplied, following the nested framework and the
-#' attained-extremes extensions of the STRAIT article. All constraints default
+#' attained-extremes extensions of the accompanying article (in preparation).
+#' All constraints default
 #' to NULL; supplying more of them can only narrow the bounds. With none
 #' supplied the only bound is `0 <= s < Inf`.
 #'
 #' Constraint semantics:
-#' * `l`, `u` — logical scale limits (walls): observations lie in `[l, u]` but
-#'   need not touch either limit.
-#' * `a`, `b` — observed extremes (attained): at least one observation equals
-#'   each. `a` supersedes `l` and `b` supersedes `u` (a wall beyond an attained
+#' * `scale_min`, `scale_max` (\eqn{l}, \eqn{u} in the article and below) —
+#'   logical scale limits (walls): observations lie in `[l, u]` but need not
+#'   touch either limit.
+#' * `observed_min`, `observed_max` (\eqn{a}, \eqn{b}) — observed extremes
+#'   (attained): at least one observation equals each. `a` supersedes `l` and `b` supersedes `u` (a wall beyond an attained
 #'   extreme is vacuous). Attainment leaves ceilings unchanged but creates
 #'   nonzero floors.
 #' * `n` — sample size (required for any mean-conditional bound).
-#' * `mean`, `mean_digits` — the reported mean, numeric, with its number of
-#'   reported decimal places. This mirrors scrutiny's post-string API (numeric
-#'   `x` plus `digits_x`); a character-parsing wrapper can be layered above via
-#'   [infer_digits()], but is not required here. With `rounding = NULL` the
-#'   mean is treated as exact and `mean_digits` is ignored.
-#' * `rounding` — NULL (mean exact) or one of `"up_or_down"`, `"up"`,
-#'   `"down"`, `"even"`, `"ceiling"`, `"floor"`, `"trunc"`, `"anti_trunc"`
-#'   (see [unround_interval()]; requires `mean_digits`). The returned bounds
+#' * `mean`, `digits_mean` — the reported mean, numeric, with its number of
+#'   reported decimal places, as `x` and `digits_x` in scrutiny. With
+#'   `rounding = NULL` the mean is treated as exact and `digits_mean` is
+#'   ignored.
+#' * `rounding` — NULL (mean exact) or one of scrutiny's rounding methods,
+#'   such as `"up_or_down"`, `"up"`, `"even"` or `"trunc"` (see
+#'   [roundwork::unround()]; requires `digits_mean`). The returned bounds
 #'   are then the ENVELOPE over all exact means consistent with the report,
-#'   intersected with the feasible mean band. Under `Z = "integer"` the
+#'   intersected with the feasible mean band. Under `granularity = "integer"` the
 #'   envelope enumerates the GRIM-consistent means in the interval exactly.
-#' * `sd`, `sd_digits` — optionally, the reported SD and its decimal places.
+#' * `sd`, `digits_sd` — optionally, the reported SD and its decimal places.
 #'   The SD never changes the bounds; it enables the report-consistency
 #'   columns: `sd_in_bounds` (does the SD's own rounding interval overlap
-#'   `[min_sd, max_sd]`?) and, under `Z = "integer"` with `rounding` set, the
-#'   GRIMMER verdict.
-#' * `Z` — granularity: `"continuous"` (none; the default), `"integer"` (all
+#'   `[min_sd, max_sd]`?) and, under `granularity = "integer"` with `rounding` set, the
+#'   GRIMMER result.
+#' * `granularity` — granularity: `"continuous"` (none; the default), `"integer"` (all
 #'   observations on the grid), or `"quasiinteger"` (all but one on the grid;
 #'   defined at every mean, the GRIM-free relaxation). For mean-scored data the
 #'   grid is the 1/`n_items` mean-score lattice, not the integers.
@@ -134,134 +450,177 @@
 #'   granularity (and, with `alpha`, doubles as the composite item count).
 #' * `alpha` — reported Cronbach's alpha of the composite; requires
 #'   `scoring = "sumscored"` or `"meanscored"` (a single item has no internal
-#'   consistency) and `l`, `u`, `mean`, `n`. For `"sumscored"`, `l`, `u`, `mean`
-#'   are in SUM-score units; for `"meanscored"`, in mean-score units. Not
-#'   combinable with `a`/`b` (open problem).
+#'   consistency) and `scale_min`, `scale_max`, `mean`, `n`. For
+#'   `"sumscored"`, `scale_min`, `scale_max`, `mean` are in SUM-score units;
+#'   for `"meanscored"`, in mean-score units. Not combinable with
+#'   `observed_min`/`observed_max` (open problem).
 #'
-#' GRIM and GRIMMER verdicts are DEFERRED to the scrutiny package
-#' (`scrutiny::grim()`, `scrutiny::grimmer()`) rather than reimplemented:
-#' under `Z = "integer"` with `rounding` set, the `grim` column carries
-#' scrutiny's verdict on the mean and (when `sd` is supplied) the `grimmer`
-#' column scrutiny's verdict on the (mean, sd) pair. The bounds themselves are
-#' computed from this package's own enumeration of GRIM-consistent means; when
-#' scrutiny's verdict disagrees with that enumeration the disagreement is
-#' surfaced in `note`. Divergences are expected in known edge cases: scrutiny's
-#' GRIM/GRIMMER have documented floating-point boundary bugs (false passes
-#' under `rounding = "up"`; false flags, including under the default rounding,
-#' when a candidate sum sits exactly on an interval endpoint), so verify such a
-#' mismatch against a full enumeration before attributing it to the bounds.
+#' **Vectors.** `scale_min`, `scale_max`, `observed_min`, `observed_max`,
+#' `n`, `mean`, `digits_mean`, `sd`, `digits_sd`, `rounding`, `n_items` and
+#' `alpha` may be vectors of length 1 or one common length; length-1 values
+#' are recycled, and each element is one report, giving one row each, so
+#' data-frame columns can be passed directly. `granularity` and `scoring`
+#' take one value.
 #'
-#' @param l,u Numeric scalars or NULL, logical limits.
-#' @param a,b Numeric scalars or NULL, observed (attained) extremes.
-#' @param n Integer scalar or NULL, sample size (`n >= 2` when given).
-#' @param mean Numeric scalar or NULL, the reported sample mean.
-#' @param mean_digits Integer scalar or NULL, decimal places of the reported
+#' GRIM and GRIMMER come from the scrutiny package (`scrutiny::grim()`,
+#' `scrutiny::grimmer()`, version 1.0.0 or later, where both are exact):
+#' under `granularity = "integer"` with `rounding` set, the `grim` column
+#' carries scrutiny's result for the mean and (when `sd` is supplied) the
+#' `grimmer` column its result for the (mean, sd) pair. The bounds
+#' themselves are computed from this package's own enumeration of
+#' GRIM-consistent means; should scrutiny's GRIM result ever disagree with
+#' that enumeration, `note` says so.
+#'
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric or NULL, logical limits.
+#' @param observed_min,observed_max (\eqn{a}, \eqn{b} in the article) Numeric or NULL, observed (attained) extremes.
+#' @param n Whole number or NULL, sample size (`n >= 2` when given).
+#' @param mean Numeric or NULL, the reported sample mean.
+#' @param digits_mean Whole number or NULL, decimal places of the reported
 #'   mean (required with `rounding`).
-#' @param sd Numeric scalar or NULL, the reported sample SD (verdict columns
+#' @param sd Numeric or NULL, the reported sample SD (verdict columns
 #'   only; never affects the bounds).
-#' @param sd_digits Integer scalar or NULL, decimal places of the reported SD
+#' @param digits_sd Whole number or NULL, decimal places of the reported SD
 #'   (required for GRIMMER and for interval-based `sd_in_bounds` when
 #'   `rounding` is set).
-#' @param rounding NULL (mean is exact) or a rounding/truncation rule; see
-#'   [unround_interval()].
-#' @param Z "continuous" (default), "integer", or "quasiinteger".
+#' @param rounding NULL (mean is exact) or a rounding method, named as in
+#'   scrutiny: `"up_or_down"`, `"ceiling_or_floor"`, `"up"`, `"down"`,
+#'   `"even"`, `"ceiling"`, `"floor"`, `"trunc"`, `"anti_trunc"`, or one of
+#'   the `"ties_*"` methods. See [roundwork::unround()].
+#' @param granularity "continuous" (default), "integer", or "quasiinteger".
 #' @param scoring "singleitem" (default), "sumscored", or "meanscored".
 #' @param n_items Positive whole number of response items (default 1). Must be
 #'   1 for `scoring = "singleitem"`.
-#' @param alpha Numeric scalar or NULL, reported Cronbach's alpha (requires
+#' @param alpha Numeric or NULL, reported Cronbach's alpha (requires
 #'   `scoring = "sumscored"` or `"meanscored"`).
 #'
-#' @return A one-row data.frame: `min_sd`, `max_sd` (Inf if unbounded),
+#' @return A tibble with one row per report (one row for scalar inputs):
+#'   `min_sd`, `max_sd` (Inf if unbounded),
 #'   `feasible` (FALSE when the constraint set admits no sample, with
 #'   `min_sd`/`max_sd` NA), `min_rule`, `max_rule` (which bound binds),
 #'   `grim`, `grimmer` (scrutiny's verdicts; NA when not applicable),
 #'   `sd_in_bounds` (NA when no `sd` supplied), `note`.
 #'
+#' @family bounds
 #' @examples
 #' sd_bounds()                                     # 0 <= s < Inf
-#' sd_bounds(l = 1, u = 5)                         # range-only ceiling
-#' sd_bounds(l = 1, u = 5, n = 9)                  # parity ceiling
-#' sd_bounds(l = 1, u = 5, n = 9, mean = 2)        # sharp mean-conditional
-#' sd_bounds(l = 1, u = 5, n = 9, mean = 2.44, Z = "quasiinteger")
-#' sd_bounds(a = 2, b = 4, n = 9, mean = 2.44, Z = "integer")   # attained
-#' sd_bounds(l = 1, b = 4, n = 9, mean = 3.5, Z = "integer")    # mixed
+#' sd_bounds(scale_min = 1, scale_max = 5)                         # range-only ceiling
+#' sd_bounds(scale_min = 1, scale_max = 5, n = 9)                  # parity ceiling
+#' sd_bounds(scale_min = 1, scale_max = 5, n = 9, mean = 2)        # sharp mean-conditional
+#' sd_bounds(scale_min = 1, scale_max = 5, n = 9, mean = 2.44, granularity = "quasiinteger")
+#' # attained
+#' sd_bounds(observed_min = 2, observed_max = 4, n = 9, mean = 2.44,
+#'           granularity = "integer")
+#' sd_bounds(scale_min = 1, observed_max = 4, n = 9, mean = 3.5, granularity = "integer")    # mixed
 #'
 #' # reported mean rounded to 2 dp: envelope over [2.965, 2.975];
 #' # GRIM verdict deferred to scrutiny
-#' sd_bounds(l = 1, u = 7, n = 30, mean = 2.97, mean_digits = 2,
-#'           rounding = "up_or_down", Z = "integer")
+#' sd_bounds(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
+#'           rounding = "up_or_down", granularity = "integer")
 #' # with a reported SD: adds scrutiny's GRIMMER verdict and the bounds check
-#' sd_bounds(l = 1, u = 7, n = 30, mean = 2.97, mean_digits = 2,
-#'           sd = 2.83, sd_digits = 2, rounding = "up_or_down", Z = "integer")
+#' sd_bounds(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
+#'           sd = 2.83, digits_sd = 2, rounding = "up_or_down", granularity = "integer")
 #' # truncated reporting
-#' sd_bounds(l = 1, u = 7, n = 30, mean = 2.97, mean_digits = 2,
-#'           rounding = "trunc", Z = "quasiinteger")
+#' sd_bounds(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
+#'           rounding = "trunc", granularity = "quasiinteger")
 #'
 #' # sum-scored 3-item composite (l, u, mean in sum units) with alpha
-#' sd_bounds(l = 3, u = 15, n = 20, mean = 9, Z = "integer",
+#' sd_bounds(scale_min = 3, scale_max = 15, n = 20, mean = 9, granularity = "integer",
 #'           scoring = "sumscored", n_items = 3, alpha = 0.8)
 #' # the same composite reported as an item mean (l, u, mean in mean units)
-#' sd_bounds(l = 1, u = 5, n = 20, mean = 3, Z = "integer",
+#' sd_bounds(scale_min = 1, scale_max = 5, n = 20, mean = 3, granularity = "integer",
 #'           scoring = "meanscored", n_items = 3, alpha = 0.8)
+#'
+#' # several reports at once: one row each
+#' sd_bounds(scale_min = 1, scale_max = 7, n = c(20, 30, 40),
+#'           mean = c(2.5, 3.1, 4.8))
 #' @export
-sd_bounds <- function(l = NULL, u = NULL, a = NULL, b = NULL,
-                      n = NULL, mean = NULL, mean_digits = NULL,
-                      sd = NULL, sd_digits = NULL, rounding = NULL,
-                      Z = c("continuous", "integer", "quasiinteger"),
-                      scoring = c("singleitem", "sumscored", "meanscored"),
-                      n_items = 1, alpha = NULL) {
-
-  out <- function(r) data.frame(min_sd = r$min_sd, max_sd = r$max_sd,
-                                feasible = r$feasible, min_rule = r$min_rule,
-                                max_rule = r$max_rule,
-                                grim = r$grim, grimmer = r$grimmer,
-                                sd_in_bounds = r$sd_in_bounds, note = r$note,
-                                stringsAsFactors = FALSE)
-  base_res <- function(note = NA_character_)
-    list(grim = NA, grimmer = NA, sd_in_bounds = NA, note = note)
-  infeasible <- function(note, extra = base_res()) {
-    extra$min_sd <- NA_real_; extra$max_sd <- NA_real_; extra$feasible <- FALSE
-    extra$min_rule <- NA_character_; extra$max_rule <- NA_character_
-    extra$note <- if (is.na(extra$note)) note else paste(extra$note, note, sep = "; ")
-    if (is.na(extra$note)) extra$note <- note
-    extra$note <- note
-    out(extra)
+sd_bounds <- function(
+  scale_min = NULL,
+  scale_max = NULL,
+  observed_min = NULL,
+  observed_max = NULL,
+  n = NULL,
+  mean = NULL,
+  digits_mean = NULL,
+  sd = NULL,
+  digits_sd = NULL,
+  rounding = NULL,
+  granularity = c("continuous", "integer", "quasiinteger"),
+  scoring = c("singleitem", "sumscored", "meanscored"),
+  n_items = 1,
+  alpha = NULL
+) {
+  check_renamed_args(c("l", "u", "a", "b"))
+  # several reports: one call per element, one row each
+  vector_args <- list(
+    scale_min = scale_min,
+    scale_max = scale_max,
+    observed_min = observed_min,
+    observed_max = observed_max,
+    n = n,
+    mean = mean,
+    digits_mean = digits_mean,
+    sd = sd,
+    digits_sd = digits_sd,
+    rounding = rounding,
+    n_items = n_items,
+    alpha = alpha
+  )
+  if (is_vectorised(vector_args)) {
+    return(vectorise_over(
+      sd_bounds,
+      vector_args,
+      list(
+        granularity = match.arg(granularity),
+        scoring = match.arg(scoring)
+      )
+    ))
+  }
+  l <- scale_min
+  u <- scale_max
+  a <- observed_min
+  b <- observed_max
+  # new_tibble(), not tibble(): this runs once per mean in the curve and grid
+  # builders, and tibble()'s checks cost a hundred times the bounds themselves
+  as_row <- function(bounds) {
+    tibble::new_tibble(
+      list(
+        min_sd = bounds$min_sd,
+        max_sd = bounds$max_sd,
+        feasible = bounds$feasible,
+        min_rule = bounds$min_rule,
+        max_rule = bounds$max_rule,
+        grim = bounds$grim,
+        grimmer = bounds$grimmer,
+        sd_in_bounds = bounds$sd_in_bounds,
+        note = bounds$note
+      ),
+      nrow = 1L
+    )
   }
 
   # -- validate ----------------------------------------------------------------
-  Z <- match.arg(Z)
+  # match.arg(), not rlang::arg_match(): a hot path, run once per mean by the
+  # curve and grid builders, where arg_match() would double its cost
+  granularity <- match.arg(granularity)
   scoring <- match.arg(scoring)
-  if (is.character(mean) || is.character(sd))
-    stop("mean and sd must be numeric (mirroring scrutiny's post-string API); ",
-         "parse reported strings upstream, e.g. with infer_digits() + as.numeric()")
-  if (is.null(n_items) || length(n_items) != 1 || n_items < 1 ||
-      abs(n_items - round(n_items)) > 1e-9)
-    stop("n_items must be a positive whole number")
+  check_bounds_args(
+    l = l,
+    u = u,
+    a = a,
+    b = b,
+    n = n,
+    mean = mean,
+    digits_mean = digits_mean,
+    sd = sd,
+    digits_sd = digits_sd,
+    rounding = rounding,
+    granularity = granularity,
+    scoring = scoring,
+    n_items = n_items,
+    alpha = alpha
+  )
   n_items <- as.integer(round(n_items))
-  if (scoring == "singleitem") {
-    if (n_items != 1L) stop("scoring = 'singleitem' requires n_items = 1")
-    if (!is.null(alpha))
-      stop("scoring = 'singleitem' cannot take alpha (a single item has no ",
-           "internal consistency); use scoring = 'sumscored' or 'meanscored'")
-  }
-  if (!is.null(n) && n < 2) stop("n must be >= 2 for a sample SD")
-  if (!is.null(mean) && is.null(n)) stop("mean-conditional bounds require n")
-  if (!is.null(rounding) && is.null(mean)) stop("rounding requires a mean")
-  if (!is.null(rounding) && is.null(mean_digits))
-    stop("rounding requires mean_digits (decimal places of the reported mean)")
-  if (!is.null(sd) && !is.null(rounding) && is.null(sd_digits))
-    stop("a reported sd with rounding requires sd_digits")
-  if (!is.null(l) && !is.null(u) && u <= l) stop("need u > l")
-  if (!is.null(a) && !is.null(b) && b < a) stop("need b >= a")
-  if (!is.null(a) && !is.null(l) && a < l) stop("observed minimum a cannot lie below the wall l")
-  if (!is.null(b) && !is.null(u) && b > u) stop("observed maximum b cannot lie above the wall u")
-  # granularity limits live on the reported scale; the 1/n_items mean-score grid
-  # maps to integers under w = n_items * x, so reported limits must be integers.
-  if (Z %in% c("integer", "quasiinteger")) {
-    lims <- c(l, u, a, b)
-    if (length(lims) && any(abs(lims - round(lims)) > 1e-9))
-      stop("integer/quasiinteger constraints require integer-valued limits")
-  }
 
   # -- granularity multiplier (m) and alpha item count (k) ---------------------
   # m rescales the reported (mean-score) scale to the integer sum scale on which
@@ -273,13 +632,9 @@ sd_bounds <- function(l = NULL, u = NULL, a = NULL, b = NULL,
   # divisor and the composite item count (a mean-scored composite with alpha).
   m <- if (scoring == "meanscored") n_items else 1L
   k <- n_items
-  if (!is.null(alpha)) {
-    if (alpha >= 1) stop("alpha must be < 1")
-    if (k == 1L) alpha <- NULL              # alpha is inert at k = 1
-    else if (is.null(l) || is.null(u) || is.null(n) || is.null(mean))
-      stop("alpha bounds require l, u, n, and mean")
-    else if (!is.null(a) || !is.null(b))
-      stop("alpha with attained extremes is not supported (open problem)")
+  if (!is.null(alpha) && k == 1L) {
+    # alpha is inert at k = 1
+    alpha <- NULL
   }
 
   # -- resolve sides: attained supersedes wall ---------------------------------
@@ -289,116 +644,234 @@ sd_bounds <- function(l = NULL, u = NULL, a = NULL, b = NULL,
   upper_att <- !is.null(b)
 
   # scaled (w = m * x) copies for the integer-grid core; SD outputs divide by m.
-  scl <- function(x) if (is.null(x)) NULL else x * m
-  lower_w <- scl(lower); upper_w <- scl(upper)
-  core_w <- function(mm) {
-    r <- .sd_bounds_core(lower_w, upper_w, lower_att, upper_att, n,
-                         if (is.null(mm)) NULL else mm * m, Z, alpha, k)
-    if (!is.na(r$min_sd)) r$min_sd <- r$min_sd / m
-    if (!is.na(r$max_sd) && is.finite(r$max_sd)) r$max_sd <- r$max_sd / m
-    r
+  scale_to_grid <- function(x) if (is.null(x)) NULL else x * m
+  lower_w <- scale_to_grid(lower)
+  upper_w <- scale_to_grid(upper)
+  core_w <- function(exact_mean) {
+    bounds <- sd_bounds_core(
+      lower_w,
+      upper_w,
+      lower_att,
+      upper_att,
+      n,
+      scale_to_grid(exact_mean),
+      granularity,
+      alpha,
+      k
+    )
+    if (!is.na(bounds$min_sd)) {
+      bounds$min_sd <- bounds$min_sd / m
+    }
+    if (!is.na(bounds$max_sd) && is.finite(bounds$max_sd)) {
+      bounds$max_sd <- bounds$max_sd / m
+    }
+    bounds
   }
 
-  # -- scrutiny verdicts (deferred, never reimplemented) -----------------------
+  # -- GRIM and GRIMMER via scrutiny (exact since 1.0.0) -----------------------
   # GRIM and GRIMMER are report-level consistency tests: they apply when the
   # mean is a rounded report (rounding set) and the data are strictly integer.
-  # scrutiny has documented floating-point boundary bugs; verdicts are reported
-  # verbatim and any divergence from our own enumeration is surfaced in `note`.
-  grim_v <- NA
-  grimmer_v <- NA
-  if (Z == "integer" && !is.null(rounding) && !is.null(mean)) {
-    if (!requireNamespace("scrutiny", quietly = TRUE))
-      stop("the scrutiny package is required for GRIM/GRIMMER verdicts under Z = 'integer' with rounding")
-    grim_v <- isTRUE(as.logical(unname(
-      .grim_compat(x = mean, n = n, digits = mean_digits,
-                   items = n_items, rounding = rounding)))[1])
-    if (!is.null(sd))
-      grimmer_v <- isTRUE(as.logical(unname(
-        .grimmer_compat(x = mean, sd = sd, n = n, digits_x = mean_digits,
-                        digits_sd = sd_digits, items = n_items, rounding = rounding)))[1])
+  # Results are reported verbatim; any divergence from our own enumeration of
+  # GRIM-consistent means is surfaced in `note`.
+  grim_verdict <- NA
+  grimmer_verdict <- NA
+  if (granularity == "integer" && !is.null(rounding) && !is.null(mean)) {
+    # items_averaged is m, not n_items: a sum score is a whole number per
+    # person, so only mean-scored data are averages of several items.
+    grim_verdict <- scrutiny::grim(
+      x = mean,
+      n = n,
+      digits_x = digits_mean,
+      items_averaged = m,
+      data_type = "integer",
+      rounding = rounding
+    ) |>
+      as.logical() |>
+      dplyr::first() |>
+      isTRUE()
+    # GRIMMER is nested on GRIM: when the mean already fails GRIM, GRIMMER
+    # has nothing to add, so it is not tested (NA) rather than failed again
+    if (!is.null(sd) && isTRUE(grim_verdict)) {
+      grimmer_verdict <- scrutiny::grimmer(
+        x = mean,
+        sd = sd,
+        n = n,
+        digits_x = digits_mean,
+        digits_sd = digits_sd,
+        items_averaged = m,
+        data_type = "integer",
+        rounding = rounding
+      ) |>
+        as.logical() |>
+        dplyr::first() |>
+        isTRUE()
+    }
   }
 
   # helper: does the reported sd (as an interval if rounded) overlap the bounds
   sd_check <- function(min_sd, max_sd) {
-    if (is.null(sd) || is.na(min_sd)) return(NA)
-    if (!is.null(rounding) && !is.null(sd_digits)) {
-      iv <- unround_interval(sd, sd_digits, rounding)
-      iv$hi >= min_sd - 1e-9 && iv$lo <= max_sd + 1e-9
+    if (is.null(sd) || is.na(min_sd)) {
+      return(NA)
+    }
+    if (!is.null(rounding) && !is.null(digits_sd)) {
+      # the error belongs to sd_bounds(), this closure's parent
+      interval <- unround_reported(
+        sd,
+        digits_sd,
+        rounding,
+        "sd",
+        "digits_sd",
+        call = rlang::env_parent()
+      )
+      interval$hi >= min_sd - TOLERANCE && interval$lo <= max_sd + TOLERANCE
     } else {
-      sd >= min_sd - 1e-9 && sd <= max_sd + 1e-9
+      sd >= min_sd - TOLERANCE && sd <= max_sd + TOLERANCE
     }
   }
-  finish <- function(r, extra_note = NULL) {
-    r$grim <- grim_v; r$grimmer <- grimmer_v
-    r$sd_in_bounds <- sd_check(r$min_sd, r$max_sd)
-    if (!is.null(extra_note))
-      r$note <- if (is.na(r$note)) extra_note else paste(r$note, extra_note, sep = "; ")
-    out(r)
+  finish <- function(bounds, extra_note = NULL) {
+    bounds$grim <- grim_verdict
+    bounds$grimmer <- grimmer_verdict
+    bounds$sd_in_bounds <- sd_check(bounds$min_sd, bounds$max_sd)
+    if (!is.null(extra_note)) {
+      bounds$note <- if (is.na(bounds$note)) {
+        extra_note
+      } else {
+        paste(bounds$note, extra_note, sep = "; ")
+      }
+    }
+    as_row(bounds)
   }
 
   # -- exact-mean path ---------------------------------------------------------
   if (is.null(rounding) || is.null(mean)) {
-    r <- core_w(mean)
-    return(finish(r))
+    return(finish(core_w(mean)))
   }
 
   # -- rounded/truncated mean: envelope over the rounding interval -------------
-  iv <- unround_interval(mean, mean_digits, rounding)
-  m_lo <- iv$lo; m_hi <- iv$hi
+  interval <- unround_reported(
+    mean,
+    digits_mean,
+    rounding,
+    "mean",
+    "digits_mean"
+  )
+  m_lo <- interval$lo
+  m_hi <- interval$hi
   band <- feasible_mean_band(lower, upper, lower_att, upper_att, n)
-  m_lo2 <- max(m_lo, band[1]); m_hi2 <- min(m_hi, band[2])
-  if (m_lo2 > m_hi2 + 1e-12)
-    return(finish(list(min_sd = NA_real_, max_sd = NA_real_, feasible = FALSE,
-                       min_rule = NA_character_, max_rule = NA_character_,
-                       note = sprintf(
-                         "no mean in the rounding interval [%.6g, %.6g] lies in the feasible band [%.6g, %.6g]",
-                         m_lo, m_hi, band[1], band[2]))))
+  m_lo_band <- max(m_lo, band[1])
+  m_hi_band <- min(m_hi, band[2])
+  if (m_lo_band > m_hi_band + TOLERANCE_TIGHT) {
+    return(finish(list(
+      min_sd = NA_real_,
+      max_sd = NA_real_,
+      feasible = FALSE,
+      min_rule = NA_character_,
+      max_rule = NA_character_,
+      note = sprintf(
+        "no mean in the rounding interval [%.6g, %.6g] lies in the feasible band [%.6g, %.6g]",
+        m_lo,
+        m_hi,
+        band[1],
+        band[2]
+      )
+    )))
+  }
 
   divergence <- NULL
-  if (Z == "integer") {
+  if (granularity == "integer") {
     # exact: enumerate the GRIM-consistent means in the interval. Under the
     # 1/n_items mean grid a mean is GRIM-consistent when n * m * mean is an
     # integer, so enumerate over nm = n * m.
     nm <- n * m
-    t_range <- ceiling(nm * m_lo2 - 1e-9):floor(nm * m_hi2 + 1e-9)
-    cand <- t_range[t_range >= nm * m_lo2 - 1e-9 & t_range <= nm * m_hi2 + 1e-9] / nm
-    if (!iv$lo_incl) cand <- cand[abs(cand - m_lo) > 1e-9]
-    if (!iv$hi_incl) cand <- cand[abs(cand - m_hi) > 1e-9]
+    t_range <- ceiling(nm * m_lo_band - TOLERANCE):floor(
+      nm * m_hi_band + TOLERANCE
+    )
+    candidates <- t_range[
+      t_range >= nm * m_lo_band - TOLERANCE &
+        t_range <= nm * m_hi_band + TOLERANCE
+    ] /
+      nm
+    if (!interval$lo_incl) {
+      candidates <- candidates[abs(candidates - m_lo) > TOLERANCE]
+    }
+    if (!interval$hi_incl) {
+      candidates <- candidates[abs(candidates - m_hi) > TOLERANCE]
+    }
     # surface any disagreement with scrutiny's deferred GRIM verdict
-    if (!is.na(grim_v) && grim_v != (length(cand) > 0))
-      divergence <- "scrutiny::grim verdict disagrees with the package's GRIM-mean enumeration (a known scrutiny floating-point boundary case)"
-    if (!length(cand))
-      return(finish(list(min_sd = NA_real_, max_sd = NA_real_, feasible = FALSE,
-                         min_rule = NA_character_, max_rule = NA_character_,
-                         note = "no GRIM-consistent mean lies in the rounding interval: the reported mean is not attainable by integer data at this n"),
-                    extra_note = divergence))
+    if (!is.na(grim_verdict) && grim_verdict != (length(candidates) > 0)) {
+      divergence <- "scrutiny::grim() disagrees with the package's GRIM-mean enumeration; please report this"
+    }
+    if (!length(candidates)) {
+      return(finish(
+        list(
+          min_sd = NA_real_,
+          max_sd = NA_real_,
+          feasible = FALSE,
+          min_rule = NA_character_,
+          max_rule = NA_character_,
+          note = "no GRIM-consistent mean lies in the rounding interval: the reported mean is not attainable by integer data at this n"
+        ),
+        extra_note = divergence
+      ))
+    }
   } else {
-    cand <- .candidate_means(m_lo2, m_hi2, n * m)
+    candidates <- candidate_means(m_lo_band, m_hi_band, n * m)
   }
 
-  results <- lapply(cand, core_w)
-  ok <- vapply(results, function(r) r$feasible, logical(1))
-  if (!any(ok))
-    return(finish(list(min_sd = NA_real_, max_sd = NA_real_, feasible = FALSE,
-                       min_rule = NA_character_, max_rule = NA_character_,
-                       note = "no mean in the rounding interval yields a feasible constraint set"),
-                  extra_note = divergence))
+  results <- purrr::map(candidates, core_w)
+  ok <- purrr::map_lgl(results, "feasible")
+  if (!any(ok)) {
+    return(finish(
+      list(
+        min_sd = NA_real_,
+        max_sd = NA_real_,
+        feasible = FALSE,
+        min_rule = NA_character_,
+        max_rule = NA_character_,
+        note = "no mean in the rounding interval yields a feasible constraint set"
+      ),
+      extra_note = divergence
+    ))
+  }
   results <- results[ok]
 
-  mins <- vapply(results, function(r) r$min_sd, numeric(1))
-  maxs <- vapply(results, function(r) r$max_sd, numeric(1))
-  i_min <- which.min(mins); i_max <- which.max(maxs)
-  finish(list(
-    min_sd = mins[i_min], max_sd = maxs[i_max], feasible = TRUE,
-    min_rule = sprintf("%s (envelope over rounding interval)", results[[i_min]]$min_rule),
-    max_rule = sprintf("%s (envelope over rounding interval)", results[[i_max]]$max_rule),
-    note = sprintf("mean treated as %s-%s to %d dp: envelope over [%.6g, %.6g]%s",
-                   if (rounding %in% c("trunc", "anti_trunc", "ceiling", "floor"))
-                     "truncated" else "rounded",
-                   rounding, iv$digits, m_lo, m_hi,
-                   if (m_lo2 > m_lo || m_hi2 < m_hi)
-                     sprintf(", clipped to feasible [%.6g, %.6g]", m_lo2, m_hi2) else "")
-  ), extra_note = divergence)
+  mins <- purrr::map_dbl(results, "min_sd")
+  maxs <- purrr::map_dbl(results, "max_sd")
+  i_min <- which.min(mins)
+  i_max <- which.max(maxs)
+  finish(
+    list(
+      min_sd = mins[i_min],
+      max_sd = maxs[i_max],
+      feasible = TRUE,
+      min_rule = sprintf(
+        "%s (envelope over rounding interval)",
+        results[[i_min]]$min_rule
+      ),
+      max_rule = sprintf(
+        "%s (envelope over rounding interval)",
+        results[[i_max]]$max_rule
+      ),
+      note = sprintf(
+        "mean treated as %s-%s to %d dp: envelope over [%.6g, %.6g]%s",
+        if (rounding %in% c("trunc", "anti_trunc", "ceiling", "floor")) {
+          "truncated"
+        } else {
+          "rounded"
+        },
+        rounding,
+        as.integer(digits_mean),
+        m_lo,
+        m_hi,
+        if (m_lo_band > m_lo || m_hi_band < m_hi) {
+          sprintf(", clipped to feasible [%.6g, %.6g]", m_lo_band, m_hi_band)
+        } else {
+          ""
+        }
+      )
+    ),
+    extra_note = divergence
+  )
 }
 
 # ---- Layer 4b: percent-of-maximum-possible (POMP) transforms -----------------
@@ -419,16 +892,39 @@ sd_bounds <- function(l = NULL, u = NULL, a = NULL, b = NULL,
 #                   mean (the band is then not mean-conditional) or a degenerate
 #                   band.
 # lower/upper are the EFFECTIVE limits (a supersedes l, b supersedes u).
-.pomp_cols <- function(mean, sd, min_sd, max_sd, lower, upper, n, has_mean) {
-  pm <- if (!is.null(mean) && !is.null(lower) && !is.null(upper) && (upper - lower) > 0)
-    (mean - lower) / (upper - lower) else NA_real_
-  parity_max <- if (!is.null(lower) && !is.null(upper) && !is.null(n))
-    sd_max_span_n(lower, upper, n) else NA_real_
-  ps_parity <- if (!is.null(sd) && !is.na(parity_max) && parity_max > 0)
-    sd / parity_max else NA_real_
-  ps_sharp <- if (!is.null(sd) && has_mean && !is.na(min_sd) && !is.na(max_sd) &&
-                  is.finite(max_sd) && (max_sd - min_sd) > 1e-12)
-    (sd - min_sd) / (max_sd - min_sd) else NA_real_
-  list(pomp_mean = pm, pomp_sd_parity = ps_parity, pomp_sd_sharp = ps_sharp)
+pomp_cols <- function(mean, sd, min_sd, max_sd, lower, upper, n, has_mean) {
+  pomp_mean <- if (
+    !is.null(mean) && !is.null(lower) && !is.null(upper) && (upper - lower) > 0
+  ) {
+    (mean - lower) / (upper - lower)
+  } else {
+    NA_real_
+  }
+  parity_max <- if (!is.null(lower) && !is.null(upper) && !is.null(n)) {
+    sd_max_span_n(lower, upper, n)
+  } else {
+    NA_real_
+  }
+  pomp_sd_parity <- if (!is.null(sd) && !is.na(parity_max) && parity_max > 0) {
+    sd / parity_max
+  } else {
+    NA_real_
+  }
+  pomp_sd_sharp <- if (
+    !is.null(sd) &&
+      has_mean &&
+      !is.na(min_sd) &&
+      !is.na(max_sd) &&
+      is.finite(max_sd) &&
+      (max_sd - min_sd) > TOLERANCE_TIGHT
+  ) {
+    (sd - min_sd) / (max_sd - min_sd)
+  } else {
+    NA_real_
+  }
+  list(
+    pomp_mean = pomp_mean,
+    pomp_sd_parity = pomp_sd_parity,
+    pomp_sd_sharp = pomp_sd_sharp
+  )
 }
-

@@ -5,36 +5,42 @@
 \title{SD-bound curves across the mean (hole-free under granularity)}
 \usage{
 sd_bounds_curve(
-  l,
-  u,
+  scale_min,
+  scale_max,
   n,
-  Z = "quasiinteger",
-  scoring = "singleitem",
+  granularity = c("quasiinteger", "integer", "continuous"),
+  scoring = c("singleitem", "sumscored", "meanscored"),
   n_items = 1,
   alpha = NULL,
   by = NULL
 )
 }
 \arguments{
-\item{l, u}{Numeric scalars, limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric or NULL, logical limits.}
 
-\item{n}{Integer scalar, sample size.}
+\item{n}{Whole number or NULL, sample size (\code{n >= 2} when given).}
 
-\item{Z}{granularity; \code{"quasiinteger"} (default) gives a hole-free floor.}
+\item{granularity}{\code{"quasiinteger"} (default) gives a hole-free floor.}
 
-\item{scoring, n_items, alpha}{As in \code{\link[=sd_bounds]{sd_bounds()}}.}
+\item{scoring}{"singleitem" (default), "sumscored", or "meanscored".}
+
+\item{n_items}{Positive whole number of response items (default 1). Must be
+1 for \code{scoring = "singleitem"}.}
+
+\item{alpha}{Numeric or NULL, reported Cronbach's alpha (requires
+\code{scoring = "sumscored"} or \code{"meanscored"}).}
 
 \item{by}{Numeric or NULL; mean-grid spacing (default ~ \code{(u - l) / 1000}).}
 }
 \value{
-A data.frame: \code{mean}, \code{min_sd}, \code{max_sd}, \code{feasible}, \code{pomp_mean},
+A tibble: \code{mean}, \code{min_sd}, \code{max_sd}, \code{feasible}, \code{pomp_mean},
 \code{parity_max}, \code{ceil_parity} (= \code{max_sd / parity_max}), \code{floor_parity}.
 The \code{"step"} attribute records the uniform grid spacing \code{by} actually
 used. The mean grid is deliberately NOT uniform - the kinks and their
 neighbourhoods are sampled far more densely than \code{by} - so the spacing
 cannot be recovered from the returned means, and a consumer that needs to
-tell a sampling gap from a genuine gap in the band (as \code{\link[=band_polygon]{band_polygon()}}
-and hence \code{\link[=plot_sd_bounds]{plot_sd_bounds()}} must) has to be told. See \code{\link[=plot_sd_bounds]{plot_sd_bounds()}}.
+tell a sampling gap from a genuine gap in the band (as \code{band_polygon()}
+and hence \code{\link[=sd_bounds_plot]{sd_bounds_plot()}} must) has to be told. See \code{\link[=sd_bounds_plot]{sd_bounds_plot()}}.
 }
 \description{
 Traces the minimum and maximum sample SD as the mean sweeps \verb{[l, u]}, on a
@@ -46,9 +52,15 @@ floor, which exists only at GRIM means. Returns raw bounds and their
 parity-normalised counterparts for the POMP plot.
 }
 \examples{
-curve <- sd_bounds_curve(l = 1, u = 7, n = 30, by = 0.1)
+curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.1)
 head(curve[, c("mean", "min_sd", "max_sd")])
 
 # the ceiling peaks near the scale midpoint
 curve[which.max(curve$max_sd), c("mean", "min_sd", "max_sd")]
 }
+\seealso{
+Other plot data: 
+\code{\link{sd_region_data}()},
+\code{\link{umbrella_data}()}
+}
+\concept{plot data}

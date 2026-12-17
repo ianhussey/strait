@@ -4,27 +4,31 @@
 \alias{sd_bounds_alpha}
 \title{SD bounds for a k-item composite with reported Cronbach's alpha}
 \usage{
-sd_bounds_alpha(l, u, n, mean, Z, alpha, k_items)
+sd_bounds_alpha(scale_min, scale_max, n, mean, granularity, alpha, n_items)
 }
 \arguments{
-\item{l, u}{Numeric scalars, limits of the SUM score (composite units).}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars, limits of the SUM score (composite units).}
 
 \item{n}{Integer scalar, sample size.}
 
 \item{mean}{Numeric scalar, sum-score mean.}
 
-\item{Z}{One of "continuous", "integer", "quasiinteger" (item-level grid).}
+\item{granularity}{One of "continuous", "integer", "quasiinteger" (item-level grid).}
 
 \item{alpha}{Numeric scalar, reported Cronbach's alpha, \code{alpha < 1}.}
 
-\item{k_items}{Integer scalar, number of items, \code{k_items >= 1}.}
+\item{n_items}{Integer scalar, number of items (\eqn{k} in the article), \code{n_items >= 1}.}
 }
 \value{
 List with \code{min_sd}, \code{max_sd}, \code{feasible}, \code{min_rule}, \code{note}.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+}
+\details{
 Bounds of the sum score's sample SD given the composite limits, n, sum-score
-mean, granularity, and a reported alpha (the STRAIT article, Appendix H).
+mean, granularity, and a reported alpha (Appendix H of the accompanying
+article, in preparation).
 Ceiling: the mean-conditional ceiling divided by
 \verb{sqrt(k - (k - 1) alpha)}; under granularity, additionally the sharper
 quasi-integer \code{V_max} form, intersected with the alpha-free ceiling (alpha
@@ -37,10 +41,17 @@ constraint set); this is reported rather than clipped.
 }
 \examples{
 # a 3-item 1-5 battery, so the sum score runs 3-15
-sd_bounds_alpha(l = 3, u = 15, n = 50, mean = 9.4, Z = "continuous",
-                alpha = 0.8, k_items = 3)
+sd_bounds_alpha(scale_min = 3, scale_max = 15, n = 50, mean = 9.4, granularity = "continuous",
+                alpha = 0.8, n_items = 3)
 
 # integer items lift the floor off zero and tighten the ceiling
-sd_bounds_alpha(l = 3, u = 15, n = 50, mean = 9.4, Z = "integer",
-                alpha = 0.8, k_items = 3)
+sd_bounds_alpha(scale_min = 3, scale_max = 15, n = 50, mean = 9.4, granularity = "integer",
+                alpha = 0.8, n_items = 3)
 }
+\seealso{
+Other bounds: 
+\code{\link{feasible_mean_band}()},
+\code{\link{sd_bounds}()},
+\code{\link{sd_bounds_sample}()}
+}
+\concept{bounds}

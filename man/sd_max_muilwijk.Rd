@@ -4,14 +4,14 @@
 \alias{sd_max_muilwijk}
 \title{Smooth mean-conditional maximum SD (Muilwijk / Bhatia-Davis)}
 \usage{
-sd_max_muilwijk(mean, n, lower, upper)
+sd_max_muilwijk(mean, n, scale_min, scale_max)
 }
 \arguments{
 \item{mean}{Numeric vector, mean(s) in \verb{[lower, upper]}.}
 
 \item{n}{Integer scalar, sample size, \code{n >= 2}.}
 
-\item{lower, upper}{Numeric scalars, the limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars, the limits.}
 }
 \value{
 Numeric vector, the Muilwijk / Bhatia-Davis maximum sample SD.
@@ -24,10 +24,33 @@ smooth arch obtained by allowing fractional counts at the two limits, so it is
 \code{\link[=sd_max_structure_s]{sd_max_structure_s()}}, which never exceeds this. Retained because it is the
 form most often cited in the literature and is useful as a reference curve.
 }
+\details{
+For any two values \code{lower < upper}, not just the scale limits, it is the SD
+of a sample on those two values alone, as a function of its mean: an arch
+from \code{lower} to \code{upper} (a semicircle for the population SD, with mean and SD
+in the same units). The umbrella plot is made of these arches. Its ceiling is
+the arch between the scale limits; its integer floor, \code{\link[=sd_min_integer]{sd_min_integer()}}, is
+the arch between the two whole numbers either side of the mean; and the arch
+between any other two values is the ceiling for data confined to them, which
+\code{\link[=implied_range]{implied_range()}} uses to find the range a report forces the data to cover.
+}
 \examples{
 # the smooth arch, highest at the scale midpoint
-sd_max_muilwijk(mean = c(2, 4, 6), n = 30, lower = 1, upper = 7)
+sd_max_muilwijk(mean = c(2, 4, 6), n = 30, scale_min = 1, scale_max = 7)
 
 # it is not sharp: the parity-corrected ceiling never exceeds it
-sd_max_structure_s(mean = c(2, 4, 6), n = 30, lower = 1, upper = 7)
+sd_max_structure_s(mean = c(2, 4, 6), n = 30, scale_min = 1, scale_max = 7)
 }
+\seealso{
+Other bound primitives: 
+\code{\link{sd_delta}()},
+\code{\link{sd_max_span}()},
+\code{\link{sd_max_span_n}()},
+\code{\link{sd_max_structure_s}()},
+\code{\link{sd_min_integer}()},
+\code{\link{sd_min_one_pin}()},
+\code{\link{sd_min_quasi_integer}()},
+\code{\link{sd_min_two_pin}()},
+\code{\link{v_max_alpha}()}
+}
+\concept{bound primitives}

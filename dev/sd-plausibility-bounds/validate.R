@@ -43,7 +43,7 @@ exact_q <- function(d, pp) sqrt(d$s2[which(cumsum(d$prob) >= pp - 1e-12)[1]])
 rows <- list()
 for (g in seq_len(nrow(grid))) {
   mu <- grid$mu[g]; rho <- grid$rho[g]
-  pr <- strait:::.bb_pmf(m, mu, rho)
+  pr <- strait:::bb_pmf(m, mu, rho)
   sigma_binom <- sqrt(m * mu * (1 - mu))
   t0 <- Sys.time()
   ex <- s2_exact(m, mu, rho, c(10, 20))
@@ -57,11 +57,12 @@ for (g in seq_len(nrow(grid))) {
     s <- sort(mc_s(pr, N, reps))
     for (pp in probs) {
       approx <- vapply(c("chisq2", "chisq3", "cf"), function(meth) {
-        q <- strait:::.sd_plaus_row(0, m, m * mu, N, min(pp, 1 - pp), rho, 0,
+        # sd_plausibility_row(l, u, mean, n, p, ...) returns list(lower, upper)
+        q <- strait:::sd_plausibility_row(0, m, m * mu, N, min(pp, 1 - pp), rho, 0,
                                     meth, FALSE, NULL, 1)
-        if (pp < 0.5) q[1] else q[2]
+        if (pp < 0.5) q$lower else q$upper
       }, numeric(1))
-      cond <- strait:::.sd_plaus_row(0, m, m * mu, N, min(pp, 1 - pp), rho, 0,
+      cond <- strait:::sd_plausibility_row(0, m, m * mu, N, min(pp, 1 - pp), rho, 0,
                                      "chisq2", TRUE, NULL, 1)
       has_exact <- N <= 20
       rows[[length(rows) + 1]] <- data.frame(
@@ -73,7 +74,8 @@ for (g in seq_len(nrow(grid))) {
         exact = if (has_exact) exact_q(ex[[as.character(N)]], pp) else NA,
         exact_cond = if (has_exact) exact_q(exc[[as.character(N)]], pp) else NA,
         chisq2 = approx[["chisq2"]], chisq3 = approx[["chisq3"]],
-        cf = approx[["cf"]], chisq2_cond = cond[if (pp < 0.5) 1 else 2],
+        cf = approx[["cf"]],
+        chisq2_cond = if (pp < 0.5) cond$lower else cond$upper,
         sigma_binom = sigma_binom,
         p_below_binom_exact = if (has_exact) {
           d <- ex[[as.character(N)]]; sum(d$prob[sqrt(d$s2) < sigma_binom])

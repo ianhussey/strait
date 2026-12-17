@@ -4,7 +4,7 @@
 \alias{sd_min_alpha_gini}
 \title{Sharp alpha-conditional composite floor via the Gini mean difference}
 \usage{
-sd_min_alpha_gini(l, u, n, mean, m, max_profiles = 5e+05)
+sd_min_alpha_gini(l, u, n, mean, m, max_profiles = MAX_GINI_PROFILES)
 }
 \arguments{
 \item{l, u}{Integer scalars, sum-score limits.}
@@ -15,14 +15,15 @@ sd_min_alpha_gini(l, u, n, mean, m, max_profiles = 5e+05)
 
 \item{m}{Numeric scalar, the reported design factor \eqn{1/(1 - c\alpha)}, \eqn{\ge 1}.}
 
-\item{max_profiles}{Numeric, enumeration budget (default 5e5).}
+\item{max_profiles}{Numeric, enumeration budget (default \code{MAX_GINI_PROFILES}).}
 }
 \value{
 Numeric scalar, the exact floor in sum-score SD units, or \code{NULL}.
 }
 \description{
 The exact alpha-conditional minimum SD for a \emph{strictly integer} composite
-(STRAIT article, Theorem H5 and Corollaries H5a-H5b): the least sample SD
+(Theorem H5 and Corollaries H5a-H5b of the accompanying article, in
+preparation): the least sample SD
 among integer sum-score profiles \eqn{S} with the given mean, integer values
 in \eqn{[l, u]}, whose design-factor cap
 \eqn{m_{\max}(S) = 2 n\, SS_S / \sum_{s,t}|S_s - S_t|} is at least the reported

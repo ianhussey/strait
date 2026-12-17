@@ -53,7 +53,7 @@ x <- cx - R + (seq_len(k) - 1) * 2 * R / (k - 1)
 # peak R high, as the ceiling is 2R wide.
 n <- 30
 X <- function(mean) x[1] + (mean - 1) * 2 * R / (k - 1)
-px_per_sd <- R / sd_max_muilwijk((1 + k) / 2, n, lower = 1, upper = k)
+px_per_sd <- R / sd_max_muilwijk((1 + k) / 2, n, scale_min = 1, scale_max = k)
 Y <- function(sd) base - sd * px_per_sd
 polyline <- function(mean, sd) {
   paste0("M", paste(sprintf("%.2f,%.2f", X(mean), Y(sd)), collapse = "L"))
@@ -64,7 +64,10 @@ m <- means(1, k)
 canopy <- paste0(
   polyline(
     c(m, rev(m)),
-    c(sd_max_muilwijk(m, n, lower = 1, upper = k), rev(sd_min_integer(m, n)))
+    c(
+      sd_max_muilwijk(m, n, scale_min = 1, scale_max = k),
+      rev(sd_min_integer(m, n))
+    )
   ),
   "Z"
 )
@@ -76,7 +79,7 @@ arches <- apply(inner, 1, function(p) {
   m <- means(p[1], p[2])
   sprintf(
     '<path d="%s"/>',
-    polyline(m, sd_max_muilwijk(m, n, lower = p[1], upper = p[2]))
+    polyline(m, sd_max_muilwijk(m, n, scale_min = p[1], scale_max = p[2]))
   )
 })
 

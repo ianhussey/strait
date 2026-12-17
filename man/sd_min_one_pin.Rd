@@ -4,16 +4,22 @@
 \alias{sd_min_one_pin}
 \title{Minimum SD with one observed extreme attained (one-pin floor)}
 \usage{
-sd_min_one_pin(pin, n, mean, Z = "continuous", side = c("max", "min"))
+sd_min_one_pin(
+  observed,
+  n,
+  mean,
+  granularity = "continuous",
+  side = c("max", "min")
+)
 }
 \arguments{
-\item{pin}{Numeric scalar, the attained extreme.}
+\item{observed}{Numeric scalar, the attained extreme (the pin in the article).}
 
 \item{n}{Integer scalar, sample size, \code{n >= 2}.}
 
 \item{mean}{Numeric scalar.}
 
-\item{Z}{One of "continuous", "integer", "quasiinteger".}
+\item{granularity}{One of "continuous", "integer", "quasiinteger".}
 
 \item{side}{"max" if the pin is the observed maximum, "min" if the minimum.}
 }
@@ -32,8 +38,21 @@ reflection.
 }
 \examples{
 # an observed maximum of 7 alongside a mean of 3 forces some spread
-sd_min_one_pin(pin = 7, n = 30, mean = 3)
+sd_min_one_pin(observed = 7, n = 30, mean = 3)
 
 # the mirror case: an observed minimum of 1 alongside a mean of 5
-sd_min_one_pin(pin = 1, n = 30, mean = 5, side = "min")
+sd_min_one_pin(observed = 1, n = 30, mean = 5, side = "min")
 }
+\seealso{
+Other bound primitives: 
+\code{\link{sd_delta}()},
+\code{\link{sd_max_muilwijk}()},
+\code{\link{sd_max_span}()},
+\code{\link{sd_max_span_n}()},
+\code{\link{sd_max_structure_s}()},
+\code{\link{sd_min_integer}()},
+\code{\link{sd_min_quasi_integer}()},
+\code{\link{sd_min_two_pin}()},
+\code{\link{v_max_alpha}()}
+}
+\concept{bound primitives}

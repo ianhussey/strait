@@ -4,15 +4,15 @@
 \alias{sd_max_span_n}
 \title{Maximum SD given two limits and n (parity ceiling)}
 \usage{
-sd_max_span_n(lower, upper, n)
+sd_max_span_n(scale_min, scale_max, n)
 }
 \arguments{
-\item{lower, upper}{Numeric scalars, the effective limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars, the effective limits.}
 
-\item{n}{Integer scalar, sample size, \code{n >= 2}.}
+\item{n}{Integer vector, sample size(s), \code{n >= 2}.}
 }
 \value{
-Numeric scalar, the maximum sample SD.
+Numeric, the maximum sample SD.
 }
 \description{
 The mean-agnostic maximum for a given sample size: half the observations at
@@ -22,9 +22,22 @@ configuration occupies both limits).
 }
 \examples{
 # an even n splits exactly; an odd n pays the parity correction
-sd_max_span_n(lower = 1, upper = 7, n = 30)
-sd_max_span_n(lower = 1, upper = 7, n = 31)
+sd_max_span_n(scale_min = 1, scale_max = 7, n = 30)
+sd_max_span_n(scale_min = 1, scale_max = 7, n = 31)
 
 # both sit below the n-free maximum
-sd_max_span(lower = 1, upper = 7)
+sd_max_span(scale_min = 1, scale_max = 7)
 }
+\seealso{
+Other bound primitives: 
+\code{\link{sd_delta}()},
+\code{\link{sd_max_muilwijk}()},
+\code{\link{sd_max_span}()},
+\code{\link{sd_max_structure_s}()},
+\code{\link{sd_min_integer}()},
+\code{\link{sd_min_one_pin}()},
+\code{\link{sd_min_quasi_integer}()},
+\code{\link{sd_min_two_pin}()},
+\code{\link{v_max_alpha}()}
+}
+\concept{bound primitives}

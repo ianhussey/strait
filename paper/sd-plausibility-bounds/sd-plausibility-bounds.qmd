@@ -99,7 +99,7 @@ and its sampling variance is $\operatorname{Var}(S^2)/[m(m - 1)\mu(1 -
 corpus average upward.
 
 ```{r}
-rho_from_summary(L = 0, U = 63, M = 25, SD = 8, N = 50)
+rho_from_summary(l = 0, u = 63, n = 50, mean = 25, sd = 8)
 ```
 
 Using a paper's own SD to set $\rho$ and then checking that same SD is
@@ -133,9 +133,9 @@ Because $\gamma_2 \ge -2$ for any distribution, the denominator is always
 positive. The approximation reproduces the reference table exactly:
 
 ```{r}
-ref <- sd_plausibility(0, 63, M = 25, N = c(20, 50, 100, 500),
-                       p = c(0.01, 0.001), sd = 8)
-ref[, c("N", "p", "rho", "sigma", "hard_min", "hard_max", "lower", "upper")]
+ref <- sd_plausibility(0, 63, n = c(20, 50, 100, 500), mean = 25, sd = 8,
+                       p = c(0.01, 0.001), condition_on_mean = FALSE)
+ref[, c("n", "p", "rho", "sigma", "hard_min", "hard_max", "lower", "upper")]
 ```
 
 ## Three moments
@@ -201,8 +201,8 @@ Averaging per-node quantiles would be wrong, because the quantile of a
 mixture is not the mixture of quantiles.
 
 ```{r}
-sd_plausibility(0, 63, M = 25, N = 50, p = 0.001, rho = 0.052,
-                tau = c(0, 0.01, 0.02, 0.04))[, c("tau", "lower", "upper")]
+sd_plausibility(0, 63, n = 50, mean = 25, rho = 0.052, p = 0.001,
+                tau = c(0, 0.01, 0.02, 0.04), condition_on_mean = FALSE)[, c("tau", "lower", "upper")]
 ```
 
 # Hard bounds
@@ -413,7 +413,8 @@ because it never exceeds $0.5\sqrt{N/(N-1)}$. It binds on short scales at
 tiny $N$:
 
 ```{r}
-sd_plausibility(0, 2, M = 0.5, N = 4, rho = 0, p = 0.01, method = "chisq2")[
+sd_plausibility(0, 2, n = 4, mean = 0.5, rho = 0, p = 0.01, method = "chisq2",
+                condition_on_mean = FALSE)[
   , c("sigma", "hard_min", "lower", "upper", "clipped")]
 ```
 
@@ -429,7 +430,7 @@ the quantiles of the truncated normal, as the plan describes.
 old_nodes <- function(rho, tau, K = 41)
   pmin(pmax(qnorm((seq_len(K) - 0.5) / K, rho, tau), 0), 1 - 1e-6)
 c(clamped_share_at_zero = mean(old_nodes(0.02, 0.03) == 0),
-  truncated_share_at_zero = mean(strait:::.rho_nodes(0.02, 0.03, 41) == 0))
+  truncated_share_at_zero = mean(strait:::rho_nodes(0.02, 0.03, 41) == 0))
 ```
 
 ## 4. Include the prediction's own uncertainty
@@ -470,10 +471,10 @@ the beta-binomial*, and should be described that way.
 #| label: fig-kurtosis
 #| fig-cap: "The 0.1% plausibility interval for the SD (N = 50, M = 25 on 0–63, σ fixed at 8) when γ₂ departs from the beta-binomial's value. The two-moment method takes σ and γ₂ directly. Excess kurtosis widens the interval; a flatter distribution narrows it."
 #| fig-height: 3.2
-cu <- strait:::.cumulants_from_pmf(strait:::.bb_pmf(63, 25 / 63, 0.052))
+cu <- strait:::cumulants_from_pmf(strait:::bb_pmf(63, 25 / 63, 0.052))
 g2s <- seq(-1.2, 3, by = 0.1)
 kb <- do.call(rbind, lapply(g2s, function(g2) {
-  sc <- strait:::.s2_cumulants(modifyList(cu, list(g2 = g2)), 50)
+  sc <- strait:::s2_cumulants(modifyList(cu, list(g2 = g2)), 50)
   nu <- 2 * sc$k1^2 / sc$k2
   data.frame(g2 = g2,
              lower = sqrt(sc$k1 * qchisq(0.001, nu) / nu),
@@ -512,11 +513,11 @@ mu_i <- runif(k, 0.08, 0.7)
 N_i <- sample(30:400, k, replace = TRUE)
 rho_i <- pmax(0, true_rho(mu_i) + rnorm(k, 0, 0.015))
 SD_i <- vapply(seq_len(k), function(i) {
-  pr <- strait:::.bb_pmf(63, mu_i[i], rho_i[i])
+  pr <- strait:::bb_pmf(63, mu_i[i], rho_i[i])
   x <- sample(0:63, N_i[i], replace = TRUE, prob = pr)
   sd(x)
 }, 0)
-corpus <- data.frame(L = 0, U = 63, M = 63 * mu_i, SD = SD_i, N = N_i)
+corpus <- data.frame(l = 0, u = 63, n = N_i, mean = 63 * mu_i, sd = SD_i)
 fit <- rho_corpus_fit(corpus)
 fit
 ```
@@ -545,7 +546,7 @@ the example report (M = 25, SD = 8, N = 50):
 ```{r}
 p25 <- predict(fit, 25 / 63)
 p25
-sd_plausibility(0, 63, M = 25, N = 50, p = c(0.01, 0.001),
+sd_plausibility(0, 63, n = 50, mean = 25, p = c(0.01, 0.001),
                 rho = p25$rho, tau = p25$tau_total,
                 condition_on_mean = TRUE)[
   , c("p", "rho", "tau", "sigma", "lower", "upper")]
@@ -578,10 +579,10 @@ sd_plausibility(0, 63, M = 25, N = 50, p = c(0.01, 0.001),
 
 | Function | Purpose |
 |---|---|
-| `sd_plausibility(L, U, M, N, p, rho, tau, sd, method, condition_on_mean, digits, K)` | Plausibility bounds, with hard bounds, clipping and notes. Vectorised over `M`, `N`, `rho`, `tau`, `sd` (recycled together) and `p` (crossed). |
-| `s2_exact(m, mu, rho, N, sums)` | Exact distribution of $S^2$ by dynamic programming, optionally conditional on the sum. |
+| `sd_plausibility(l, u, n, mean, sd, rho, tau, p, method, condition_on_mean, digits_mean, K)` | Plausibility bounds, with hard bounds, clipping and notes. Vectorised over `M`, `N`, `rho`, `tau`, `sd` (recycled together) and `p` (crossed). |
+| `s2_exact(m, mu, rho, n, sums)` | Exact distribution of $S^2$ by dynamic programming, optionally conditional on the sum. |
 | `bb_cumulants(m, mu, rho)` | Mean, cumulants $\kappa_2$–$\kappa_6$, $\gamma_1$ and $\gamma_2$ from the pmf. |
-| `rho_from_summary(L, U, M, SD, N)` | Method-of-moments $\hat\mu$, $\hat\rho$ and $\operatorname{Var}(\hat\rho)$. |
+| `rho_from_summary(l, u, n, mean, sd)` | Method-of-moments $\hat\mu$, $\hat\rho$ and $\operatorname{Var}(\hat\rho)$. |
 | `rho_corpus_fit(corpus, df)` / `predict(fit, mu)` | Corpus meta-regression of $\hat\rho$ on $\hat\mu$; predicted $\rho$, SE, $\tau$ and $\tau_{\text{total}}$. |
 
 Edge cases: a mean at a scale limit returns zero bounds with a note. A mean

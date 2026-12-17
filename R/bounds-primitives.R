@@ -3,8 +3,8 @@
 # The bounds of the sample standard deviation under nested constraints, as a
 # family of small single-purpose functions governed by the sd_bounds()
 # dispatcher (see sd_bounds.R). The mathematics is the closed-form (not
-# constructive) derivation developed in the STRAIT article; each primitive here
-# implements one formula.
+# constructive) derivation developed in the accompanying article (in
+# preparation); each primitive here implements one formula.
 #
 # ARCHITECTURE
 #   Layer 0  utilities: bessel_factor, frac, is_grim_consistent, sd_from_ss
@@ -14,24 +14,23 @@
 #                       sd_min_two_pin, sd_min_one_pin         (attained)
 #            feasibility: feasible_mean_band
 #   Layer 2  alpha composite layer: v_max_alpha, sd_bounds_alpha
-#   Layer 3  rounding layer: infer_digits, unround_interval
+#   Layer 3  rounding layer: check_rounding, unround_reported (via roundwork)
 #
 # CONVENTIONS
 #   - All SDs are sample SDs (Bessel, n - 1 divisor).
 #   - l, u are LOGICAL limits (walls: membership only); a, b are OBSERVED
 #     extremes (attained: at least one observation equals each). a supersedes l
 #     and b supersedes u, because a wall beyond an attained extreme is vacuous.
-#   - Z is the granularity constraint: "continuous" (none), "integer" (all
+#   - granularity: "continuous" (none), "integer" (all
 #     observations on the grid), "quasiinteger" (all but one; GRIM-free).
 #   - Sharp mean-conditional ceilings are Structure S in every case: it equals
 #     the delta-corrected Muilwijk bound (verified to 1e-13), is valid for
 #     continuous data (endpoint counts must be whole regardless), and is
 #     unchanged by attainment inside the feasible mean band.
 #   - A reported mean may be treated as exact (default) or as a rounded or
-#     truncated value via `digits` + `rounding` (scrutiny-style options); the
+#     truncated value via `digits_mean` + `rounding` (scrutiny's options); the
 #     bounds are then the ENVELOPE over all exact means consistent with the
 #     report: min over the interval of the floor, max over it of the ceiling.
-
 
 # ---- Layer 0: utilities ------------------------------------------------------
 
@@ -62,9 +61,9 @@ bessel_factor <- function(n) sqrt(n / (n - 1))
 #' @param tol Numeric tolerance for snapping to the nearest integer.
 #' @return `x - floor(x)`, in `[0, 1)`, dust near either integer snapped to 0.
 #' @keywords internal
-frac <- function(x, tol = 1e-9) {
-  r <- x - floor(x)
-  ifelse(r < tol | r > 1 - tol, 0, r)
+frac <- function(x, tol = TOLERANCE) {
+  fractional <- x - floor(x)
+  dplyr::if_else(fractional < tol | fractional > 1 - tol, 0, fractional)
 }
 
 #' Is a mean GRIM-consistent?
@@ -77,7 +76,7 @@ frac <- function(x, tol = 1e-9) {
 #' @param tol Numeric tolerance on `n * mean`'s distance from an integer.
 #' @return Logical scalar.
 #' @keywords internal
-is_grim_consistent <- function(mean, n, tol = 1e-9) {
+is_grim_consistent <- function(mean, n, tol = TOLERANCE) {
   abs(n * mean - round(n * mean)) < tol
 }
 
@@ -97,13 +96,19 @@ sd_from_ss <- function(ss, n) sqrt(pmax(0, ss) / (n - 1))
 #' observation at each limit (Popoviciu's configuration).
 #' Valid whether the limits are walls or attained extremes.
 #'
-#' @param lower,upper Numeric scalars, the effective lower and upper limits.
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, the effective lower and upper limits.
 #' @return `(upper - lower) / sqrt(2)`.
+#' @family bound primitives
 #' @examples
 #' # the n-free maximum for a 1-7 scale, attained at n = 2
-#' sd_max_span(lower = 1, upper = 7)
+#' sd_max_span(scale_min = 1, scale_max = 7)
 #' @export
-sd_max_span <- function(lower, upper) (upper - lower) / sqrt(2)
+sd_max_span <- function(scale_min, scale_max) {
+  check_renamed_args(c("lower", "upper"))
+  lower <- scale_min
+  upper <- scale_max
+  (upper - lower) / sqrt(2)
+}
 
 #' Maximum SD given two limits and n (parity ceiling)
 #'
@@ -112,20 +117,25 @@ sd_max_span <- function(lower, upper) (upper - lower) / sqrt(2)
 #' Petocz 2005). Unchanged by attainment (the attaining
 #' configuration occupies both limits).
 #'
-#' @param lower,upper Numeric scalars, the effective limits.
-#' @param n Integer scalar, sample size, `n >= 2`.
-#' @return Numeric scalar, the maximum sample SD.
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, the effective limits.
+#' @param n Integer vector, sample size(s), `n >= 2`.
+#' @return Numeric, the maximum sample SD.
+#' @family bound primitives
 #' @examples
 #' # an even n splits exactly; an odd n pays the parity correction
-#' sd_max_span_n(lower = 1, upper = 7, n = 30)
-#' sd_max_span_n(lower = 1, upper = 7, n = 31)
+#' sd_max_span_n(scale_min = 1, scale_max = 7, n = 30)
+#' sd_max_span_n(scale_min = 1, scale_max = 7, n = 31)
 #'
 #' # both sit below the n-free maximum
-#' sd_max_span(lower = 1, upper = 7)
+#' sd_max_span(scale_min = 1, scale_max = 7)
 #' @export
-sd_max_span_n <- function(lower, upper, n) {
-  R <- upper - lower
-  if (n %% 2 == 0) (R / 2) * sqrt(n / (n - 1)) else (R / 2) * sqrt((n + 1) / n)
+sd_max_span_n <- function(scale_min, scale_max, n) {
+  check_renamed_args(c("lower", "upper"))
+  lower <- scale_min
+  upper <- scale_max
+  (upper - lower) /
+    2 *
+    dplyr::if_else(n %% 2 == 0, sqrt(n / (n - 1)), sqrt((n + 1) / n))
 }
 
 #' Smooth mean-conditional maximum SD (Muilwijk / Bhatia-Davis)
@@ -137,18 +147,31 @@ sd_max_span_n <- function(lower, upper, n) {
 #' [sd_max_structure_s()], which never exceeds this. Retained because it is the
 #' form most often cited in the literature and is useful as a reference curve.
 #'
+#' For any two values `lower < upper`, not just the scale limits, it is the SD
+#' of a sample on those two values alone, as a function of its mean: an arch
+#' from `lower` to `upper` (a semicircle for the population SD, with mean and SD
+#' in the same units). The umbrella plot is made of these arches. Its ceiling is
+#' the arch between the scale limits; its integer floor, [sd_min_integer()], is
+#' the arch between the two whole numbers either side of the mean; and the arch
+#' between any other two values is the ceiling for data confined to them, which
+#' [implied_range()] uses to find the range a report forces the data to cover.
+#'
 #' @param mean Numeric vector, mean(s) in `[lower, upper]`.
 #' @param n Integer scalar, sample size, `n >= 2`.
-#' @param lower,upper Numeric scalars, the limits.
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, the limits.
 #' @return Numeric vector, the Muilwijk / Bhatia-Davis maximum sample SD.
+#' @family bound primitives
 #' @examples
 #' # the smooth arch, highest at the scale midpoint
-#' sd_max_muilwijk(mean = c(2, 4, 6), n = 30, lower = 1, upper = 7)
+#' sd_max_muilwijk(mean = c(2, 4, 6), n = 30, scale_min = 1, scale_max = 7)
 #'
 #' # it is not sharp: the parity-corrected ceiling never exceeds it
-#' sd_max_structure_s(mean = c(2, 4, 6), n = 30, lower = 1, upper = 7)
+#' sd_max_structure_s(mean = c(2, 4, 6), n = 30, scale_min = 1, scale_max = 7)
 #' @export
-sd_max_muilwijk <- function(mean, n, lower, upper) {
+sd_max_muilwijk <- function(mean, n, scale_min, scale_max) {
+  check_renamed_args(c("lower", "upper"))
+  lower <- scale_min
+  upper <- scale_max
   bessel_factor(n) * sqrt(pmax(0, (upper - mean) * (mean - lower)))
 }
 
@@ -164,22 +187,29 @@ sd_max_muilwijk <- function(mean, n, lower, upper) {
 #'
 #' @param mean Numeric vector, mean(s) in `[lower, upper]`.
 #' @param n Integer scalar, sample size, `n >= 2`.
-#' @param lower,upper Numeric scalars, the effective limits.
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, the effective limits.
 #' @return Numeric vector, the maximum sample SD at each mean.
+#' @family bound primitives
 #' @examples
 #' # the sharp mean-conditional ceiling across a 1-7 scale
-#' sd_max_structure_s(mean = c(2, 4, 6), n = 30, lower = 1, upper = 7)
+#' sd_max_structure_s(mean = c(2, 4, 6), n = 30, scale_min = 1, scale_max = 7)
 #'
 #' # a mean at a limit forces every observation there, so the SD is 0
-#' sd_max_structure_s(mean = 1, n = 30, lower = 1, upper = 7)
+#' sd_max_structure_s(mean = 1, n = 30, scale_min = 1, scale_max = 7)
 #' @export
-sd_max_structure_s <- function(mean, n, lower, upper) {
+sd_max_structure_s <- function(mean, n, scale_min, scale_max) {
+  check_renamed_args(c("lower", "upper"))
+  lower <- scale_min
+  upper <- scale_max
   R <- upper - lower
   S_excess <- n * (mean - lower)
-  n_u <- pmin(floor(S_excess / R + 1e-9), n - 1)
-  x_r <- lower + (S_excess - n_u * R)
+  n_u <- pmin(floor(S_excess / R + TOLERANCE), n - 1)
   n_l <- n - n_u - 1
-  ss <- n_l * lower^2 + x_r^2 + n_u * upper^2 - n * mean^2
+  # deviations from the mean, each found from e = mean - lower: the sum of
+  # squares is tiny next to a wall, and as a difference of squared raw values,
+  # n_l * lower^2 + x_r^2 + n_u * upper^2 - n * mean^2, it cancels to 0
+  e <- mean - lower
+  ss <- n_l * e^2 + (S_excess - n_u * R - e)^2 + n_u * (R - e)^2
   sd_from_ss(ss, n)
 }
 
@@ -192,9 +222,15 @@ sd_max_structure_s <- function(mean, n, lower, upper) {
 #' GRIM-consistent means; the caller is responsible for that check (see
 #' [is_grim_consistent()]), otherwise use [sd_min_quasi_integer()].
 #'
+#' It is the same arch as the ceiling, [sd_max_muilwijk()], taken between the
+#' two integers either side of the mean instead of between the scale limits:
+#' the floor and the ceiling of the umbrella plot are both SDs of two-value
+#' samples, at the narrowest and the widest spacing.
+#'
 #' @param mean Numeric vector, GRIM-consistent mean(s).
 #' @param n Integer scalar, sample size, `n >= 2`.
 #' @return Numeric vector, the minimum sample SD at each mean.
+#' @family bound primitives
 #' @examples
 #' # zero at a whole-number mean, largest half way between two integers
 #' sd_min_integer(mean = 3, n = 30)
@@ -215,6 +251,7 @@ sd_min_integer <- function(mean, n) {
 #' @param mean Numeric vector, mean(s).
 #' @param n Integer scalar, sample size, `n >= 2`.
 #' @return Numeric vector, the minimum sample SD at each mean.
+#' @family bound primitives
 #' @examples
 #' # at a GRIM-consistent mean it agrees with the strict-integer floor
 #' sd_min_quasi_integer(mean = 3.5, n = 30)
@@ -242,33 +279,43 @@ sd_min_quasi_integer <- function(mean, n) {
 #' feasible band `[a + W/n, b - W/n]` (see [feasible_mean_band()]); this
 #' function does not check it.
 #'
-#' @param a,b Numeric scalars, observed minimum and maximum (attained).
+#' @param observed_min,observed_max (\eqn{a}, \eqn{b} in the article) Numeric scalars, observed minimum and maximum (attained).
 #' @param n Integer scalar, sample size, `n >= 2`.
 #' @param mean Numeric scalar or NULL. If NULL, the mean-agnostic floor.
-#' @param Z One of "continuous", "integer", "quasiinteger".
+#' @param granularity One of "continuous", "integer", "quasiinteger".
 #' @return Numeric scalar, the minimum sample SD.
+#' @family bound primitives
 #' @examples
 #' # mean-agnostic floor: one observation pinned at each observed extreme
-#' sd_min_two_pin(a = 1, b = 7, n = 30)
+#' sd_min_two_pin(observed_min = 1, observed_max = 7, n = 30)
 #'
 #' # knowing the mean sharpens it, and granularity sharpens it again
-#' sd_min_two_pin(a = 1, b = 7, n = 30, mean = 3)
-#' sd_min_two_pin(a = 1, b = 7, n = 30, mean = 3, Z = "integer")
+#' sd_min_two_pin(observed_min = 1, observed_max = 7, n = 30, mean = 3)
+#' sd_min_two_pin(observed_min = 1, observed_max = 7, n = 30, mean = 3, granularity = "integer")
 #' @export
-sd_min_two_pin <- function(a, b, n, mean = NULL, Z = "continuous") {
+sd_min_two_pin <- function(observed_min, observed_max, n, mean = NULL, granularity = "continuous") {
+  check_renamed_args(c("a", "b"))
+  a <- observed_min
+  b <- observed_max
   W <- b - a
-  if (is.null(mean)) return(W / sqrt(2 * (n - 1)))
-  if (n == 2) return(W / sqrt(2))          # band is the single midpoint mean
+  if (is.null(mean)) {
+    return(W / sqrt(2 * (n - 1)))
+  }
+  if (n == 2) {
+    return(W / sqrt(2))
+  } # band is the single midpoint mean
   k <- n - 2
   p <- mean - a
   q <- b - mean
   ss_cont <- p^2 + q^2 + (p - q)^2 / k
   ss <- ss_cont
-  if (Z %in% c("integer", "quasiinteger")) {
-    T_int <- n * mean - a - b              # interior sum
-    d <- frac(T_int / k)                   # interior mean's fractional part
+  if (granularity %in% c("integer", "quasiinteger")) {
+    T_int <- n * mean - a - b # interior sum
+    d <- frac(T_int / k) # interior mean's fractional part
     ss <- ss_cont + k * d * (1 - d)
-    if (Z == "quasiinteger") ss <- ss - frac(T_int) * (1 - frac(T_int))
+    if (granularity == "quasiinteger") {
+      ss <- ss - frac(T_int) * (1 - frac(T_int))
+    }
     ss <- max(ss, ss_cont)
   }
   sd_from_ss(ss, n)
@@ -285,32 +332,46 @@ sd_min_two_pin <- function(a, b, n, mean = NULL, Z = "continuous") {
 #' all observations may sit at the pin). The mirror case is handled by
 #' reflection.
 #'
-#' @param pin Numeric scalar, the attained extreme.
+#' @param observed Numeric scalar, the attained extreme (the pin in the article).
 #' @param n Integer scalar, sample size, `n >= 2`.
 #' @param mean Numeric scalar.
-#' @param Z One of "continuous", "integer", "quasiinteger".
+#' @param granularity One of "continuous", "integer", "quasiinteger".
 #' @param side "max" if the pin is the observed maximum, "min" if the minimum.
 #' @return Numeric scalar, the minimum sample SD.
+#' @family bound primitives
 #' @examples
 #' # an observed maximum of 7 alongside a mean of 3 forces some spread
-#' sd_min_one_pin(pin = 7, n = 30, mean = 3)
+#' sd_min_one_pin(observed = 7, n = 30, mean = 3)
 #'
 #' # the mirror case: an observed minimum of 1 alongside a mean of 5
-#' sd_min_one_pin(pin = 1, n = 30, mean = 5, side = "min")
+#' sd_min_one_pin(observed = 1, n = 30, mean = 5, side = "min")
 #' @export
-sd_min_one_pin <- function(pin, n, mean, Z = "continuous", side = c("max", "min")) {
+sd_min_one_pin <- function(
+  observed,
+  n,
+  mean,
+  granularity = "continuous",
+  side = c("max", "min")
+) {
+  check_renamed_args(c("pin"))
+  pin <- observed
+  # match.arg(), not rlang::arg_match(): a hot path, run per mean by sd_bounds()
   side <- match.arg(side)
   # reflect the observed-minimum case onto the observed-maximum formulas
-  if (side == "min") return(sd_min_one_pin(-pin, n, -mean, Z, side = "max"))
+  if (side == "min") {
+    return(sd_min_one_pin(-pin, n, -mean, granularity, side = "max"))
+  }
   k <- n - 1
-  q <- pin - mean                          # distance from mean up to the pin
+  q <- pin - mean # distance from mean up to the pin
   ss_cont <- n * q^2 / (n - 1)
   ss <- ss_cont
-  if (Z %in% c("integer", "quasiinteger")) {
-    T_int <- n * mean - pin                # sum of the n - 1 free observations
+  if (granularity %in% c("integer", "quasiinteger")) {
+    T_int <- n * mean - pin # sum of the n - 1 free observations
     d <- frac(T_int / k)
     ss <- ss_cont + k * d * (1 - d)
-    if (Z == "quasiinteger") ss <- ss - frac(T_int) * (1 - frac(T_int))
+    if (granularity == "quasiinteger") {
+      ss <- ss - frac(T_int) * (1 - frac(T_int))
+    }
     ss <- max(ss, ss_cont)
   }
   sd_from_ss(ss, n)
@@ -326,24 +387,34 @@ sd_min_one_pin <- function(pin, n, mean, Z = "continuous", side = c("max", "min"
 #' gives `[lower + (b - lower)/n, b]` (and the mirror for an attained
 #' minimum). `-Inf`/`Inf` when a side is absent.
 #'
-#' @param lower,upper Numeric scalars or NULL, the effective limits.
-#' @param lower_attained,upper_attained Logical, is each limit attained?
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars or NULL, the effective limits.
+#' @param min_attained,max_attained Logical: is `scale_min` (respectively `scale_max`) an attained observed extreme rather than a wall?
 #' @param n Integer scalar or NULL.
 #' @return Numeric length-2 vector, the closed feasible mean interval.
+#' @family bounds
 #' @examples
 #' # walls alone admit any mean on the scale
-#' feasible_mean_band(lower = 1, upper = 7, n = 30)
+#' feasible_mean_band(scale_min = 1, scale_max = 7, n = 30)
 #'
 #' # an attained maximum pins one observation at 7, lifting the lowest mean
-#' feasible_mean_band(lower = 1, upper = 7, upper_attained = TRUE, n = 30)
+#' feasible_mean_band(scale_min = 1, scale_max = 7, max_attained = TRUE, n = 30)
 #'
 #' # both extremes attained narrows the band at each end
-#' feasible_mean_band(lower = 1, upper = 7, lower_attained = TRUE,
-#'                    upper_attained = TRUE, n = 30)
+#' feasible_mean_band(scale_min = 1, scale_max = 7, min_attained = TRUE,
+#'                    max_attained = TRUE, n = 30)
 #' @export
-feasible_mean_band <- function(lower = NULL, upper = NULL,
-                               lower_attained = FALSE, upper_attained = FALSE,
-                               n = NULL) {
+feasible_mean_band <- function(
+  scale_min = NULL,
+  scale_max = NULL,
+  min_attained = FALSE,
+  max_attained = FALSE,
+  n = NULL
+) {
+  check_renamed_args(c("lower", "upper", "lower_attained", "upper_attained"))
+  lower <- scale_min
+  upper <- scale_max
+  lower_attained <- min_attained
+  upper_attained <- max_attained
   lo <- if (is.null(lower)) -Inf else lower
   hi <- if (is.null(upper)) Inf else upper
   if (!is.null(n)) {
@@ -351,10 +422,12 @@ feasible_mean_band <- function(lower = NULL, upper = NULL,
       W <- upper - lower
       return(c(lower + W / n, upper - W / n))
     }
-    if (upper_attained && is.finite(lo))
+    if (upper_attained && is.finite(lo)) {
       lo <- max(lo, lower + (upper - lower) / n)
-    if (lower_attained && is.finite(hi))
+    }
+    if (lower_attained && is.finite(hi)) {
       hi <- min(hi, upper - (upper - lower) / n)
+    }
   }
   c(lo, hi)
 }
@@ -363,43 +436,61 @@ feasible_mean_band <- function(lower = NULL, upper = NULL,
 
 #' Allocation maximum of the item-variance sum (Theorem H3)
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' The quasi-integer maximum of the summed item variances of a k-item integer
-#' battery at a given sum-score mean (the STRAIT article, Appendix H).
+#' battery at a given sum-score mean (Appendix H of the accompanying article,
+#' in preparation).
 #'
 #' @param mean_sum Numeric vector, sum-score mean(s).
-#' @param k Integer scalar, number of items.
+#' @param n_items Integer scalar, number of items (\eqn{k} in the article).
 #' @param n Integer scalar, sample size.
-#' @param item_l,item_u Numeric scalars, the per-item limits.
+#' @param item_min,item_max Numeric scalars, the per-item limits.
 #' @return Numeric vector, the maximum of the population item-variance sum.
+#' @family bound primitives
 #' @examples
 #' # a 3-item 1-5 battery (sum score 3-15) at a sum-score mean of 9
-#' v_max_alpha(mean_sum = 9, k = 3, n = 50, item_l = 1, item_u = 5)
+#' v_max_alpha(mean_sum = 9, n_items = 3, n = 50, item_min = 1, item_max = 5)
 #' @keywords internal
 #' @export
-v_max_alpha <- function(mean_sum, k, n, item_l, item_u) {
+v_max_alpha <- function(mean_sum, n_items, n, item_min, item_max) {
+  check_renamed_args(c("k", "item_l", "item_u"))
+  k <- n_items
+  item_l <- item_min
+  item_u <- item_max
   h <- (item_u - item_l) / n
   T_ <- (mean_sum - k * item_l) / h
   x <- T_ / k
-  j <- pmin(floor(x + 1e-12), n - 1)
+  j <- pmin(floor(x + TOLERANCE_TIGHT), n - 1)
   th <- x - j
-  phi <- T_ - floor(T_ + 1e-12)
-  phi <- ifelse(phi > 1 - 1e-9, 0, phi)
+  phi <- T_ - floor(T_ + TOLERANCE_TIGHT)
+  phi <- dplyr::if_else(phi > 1 - TOLERANCE, 0, phi)
   A <- function(jj) h^2 * jj * (n - jj)
-  pmax(0, k * ((1 - th) * A(j) + th * A(j + 1)) - h^2 * (n - 1) * phi * (1 - phi))
+  pmax(
+    0,
+    k * ((1 - th) * A(j) + th * A(j + 1)) - h^2 * (n - 1) * phi * (1 - phi)
+  )
 }
 
 # Internal: all non-negative integer count vectors (c_0, ..., c_{slots-1}) that
 # sum to `total`. Rows enumerate compositions; used for the exact Gini envelope.
-.count_vectors <- function(slots, total) {
-  if (slots == 1L) return(matrix(total, ncol = 1))
-  do.call(rbind, lapply(0:total, function(k)
-    cbind(k, .count_vectors(slots - 1L, total - k))))
+count_vectors <- function(slots, total) {
+  if (slots == 1L) {
+    return(matrix(total, ncol = 1))
+  }
+  # matrices, so base rbind() rather than dplyr::bind_rows()
+  0:total |>
+    purrr::map(\(count_first) {
+      cbind(count_first, count_vectors(slots - 1L, total - count_first))
+    }) |>
+    do.call(what = rbind)
 }
 
 #' Sharp alpha-conditional composite floor via the Gini mean difference
 #'
 #' The exact alpha-conditional minimum SD for a *strictly integer* composite
-#' (STRAIT article, Theorem H5 and Corollaries H5a-H5b): the least sample SD
+#' (Theorem H5 and Corollaries H5a-H5b of the accompanying article, in
+#' preparation): the least sample SD
 #' among integer sum-score profiles \eqn{S} with the given mean, integer values
 #' in \eqn{[l, u]}, whose design-factor cap
 #' \eqn{m_{\max}(S) = 2 n\, SS_S / \sum_{s,t}|S_s - S_t|} is at least the reported
@@ -419,18 +510,31 @@ v_max_alpha <- function(mean_sum, k, n, item_l, item_u) {
 #' @param n Integer scalar, sample size.
 #' @param mean Numeric scalar, sum-score mean (with \eqn{n \cdot mean} an integer).
 #' @param m Numeric scalar, the reported design factor \eqn{1/(1 - c\alpha)}, \eqn{\ge 1}.
-#' @param max_profiles Numeric, enumeration budget (default 5e5).
+#' @param max_profiles Numeric, enumeration budget (default `MAX_GINI_PROFILES`).
 #' @return Numeric scalar, the exact floor in sum-score SD units, or `NULL`.
 #' @keywords internal
-sd_min_alpha_gini <- function(l, u, n, mean, m, max_profiles = 5e5) {
+sd_min_alpha_gini <- function(
+  l,
+  u,
+  n,
+  mean,
+  m,
+  max_profiles = MAX_GINI_PROFILES
+) {
   N <- round(n * mean)
-  if (abs(n * mean - N) > 1e-9) return(NULL)          # no integer composite
-  target <- N - n * l                                  # required sum of (value - l)
-  env <- .alpha_gini_envelope(l, u, n, m, max_profiles)
-  if (is.null(env)) return(NULL)                       # over budget -> fall back
-  i <- match(target, env$target)
-  if (is.na(i)) return(NULL)
-  sqrt(env$ss[i] / (n - 1))
+  if (abs(n * mean - N) > TOLERANCE) {
+    return(NULL)
+  } # no integer composite
+  target <- N - n * l # required sum of (value - l)
+  envelope <- alpha_gini_envelope(l, u, n, m, max_profiles)
+  if (is.null(envelope)) {
+    return(NULL)
+  } # over budget -> fall back
+  i <- match(target, envelope$target)
+  if (is.na(i)) {
+    return(NULL)
+  }
+  sqrt(envelope$ss[i] / (n - 1))
 }
 
 # Internal: the whole Gini envelope in ONE enumeration pass, memoized.
@@ -440,40 +544,53 @@ sd_min_alpha_gini <- function(l, u, n, mean, m, max_profiles = 5e5) {
 # mean's floor from a single pass, which is what makes mean-sweeps (figures,
 # umbrella grids) affordable. Cached on (l, u, n, m, budget) because `m`
 # decides which profiles can support the reported alpha.
-.gini_envelope_cache <- new.env(parent = emptyenv())
+gini_envelope_cache <- new.env(parent = emptyenv())
 
-.alpha_gini_envelope <- function(l, u, n, m, max_profiles = 5e5) {
+alpha_gini_envelope <- function(l, u, n, m, max_profiles = MAX_GINI_PROFILES) {
   key <- paste(l, u, n, signif(m, 12), max_profiles, sep = "|")
-  hit <- .gini_envelope_cache[[key]]
-  if (!is.null(hit)) return(if (identical(hit, NA)) NULL else hit)
-  W <- as.integer(round(u - l))                        # composite spread
-  if (W < 1L || !is.finite(suppressWarnings(choose(n + W, W))) ||
-      choose(n + W, W) > max_profiles) {
-    assign(key, NA, envir = .gini_envelope_cache)
+  hit <- gini_envelope_cache[[key]]
+  if (!is.null(hit)) {
+    return(if (identical(hit, NA)) NULL else hit)
+  }
+  W <- as.integer(round(u - l)) # composite spread
+  n_profiles <- suppressWarnings(choose(n + W, W))
+  if (W < 1L || !is.finite(n_profiles) || n_profiles > max_profiles) {
+    assign(key, NA, envir = gini_envelope_cache)
     return(NULL)
   }
-  vals <- 0:W                                          # deviations above l
-  cv <- .count_vectors(W + 1L, n)
-  tot <- as.vector(cv %*% vals)
-  SS <- as.vector(cv %*% (vals^2)) - tot^2 / n         # SS_S (shift-invariant)
+  values <- 0:W # deviations above l
+  counts <- count_vectors(W + 1L, n)
+  totals <- as.vector(counts %*% values)
+  SS <- as.vector(counts %*% (values^2)) - totals^2 / n # SS_S (shift-invariant)
   # Gini double-sum over unordered value pairs: sum_{a<b} c_a c_b (v_b - v_a)
-  G2 <- numeric(nrow(cv))
-  for (a in seq_len(W)) for (b in (a + 1L):(W + 1L))
-    G2 <- G2 + cv[, a] * cv[, b] * (vals[b] - vals[a])
-  mmax <- ifelse(G2 > 0, n * SS / G2, 0)               # m_max(S) = n SS / (n V_min)
-  ok <- mmax >= m - 1e-9 & SS > 1e-12                  # non-constant, supports alpha
-  res <- if (!any(ok)) list(target = integer(0), ss = numeric(0)) else {
-    agg <- tapply(SS[ok], tot[ok], min)
-    list(target = as.integer(names(agg)), ss = as.numeric(agg))
+  G2 <- numeric(nrow(counts))
+  for (a in seq_len(W)) {
+    for (b in (a + 1L):(W + 1L)) {
+      G2 <- G2 + counts[, a] * counts[, b] * (values[b] - values[a])
+    }
   }
-  assign(key, res, envir = .gini_envelope_cache)
-  res
+  mmax <- dplyr::if_else(G2 > 0, n * SS / G2, 0) # m_max(S) = n SS / (n V_min)
+  ok <- mmax >= m - TOLERANCE & SS > TOLERANCE_TIGHT # non-constant, supports alpha
+  out <- if (!any(ok)) {
+    list(target = integer(0), ss = numeric(0))
+  } else {
+    min_ss_by_total <- tapply(SS[ok], totals[ok], min)
+    list(
+      target = as.integer(names(min_ss_by_total)),
+      ss = as.numeric(min_ss_by_total)
+    )
+  }
+  assign(key, out, envir = gini_envelope_cache)
+  out
 }
 
 #' SD bounds for a k-item composite with reported Cronbach's alpha
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' Bounds of the sum score's sample SD given the composite limits, n, sum-score
-#' mean, granularity, and a reported alpha (the STRAIT article, Appendix H).
+#' mean, granularity, and a reported alpha (Appendix H of the accompanying
+#' article, in preparation).
 #' Ceiling: the mean-conditional ceiling divided by
 #' `sqrt(k - (k - 1) alpha)`; under granularity, additionally the sharper
 #' quasi-integer `V_max` form, intersected with the alpha-free ceiling (alpha
@@ -484,150 +601,151 @@ sd_min_alpha_gini <- function(l, u, n, mean, m, max_profiles = 5e5) {
 #' The floor can exceed the ceiling for small k (a genuinely infeasible
 #' constraint set); this is reported rather than clipped.
 #'
-#' @param l,u Numeric scalars, limits of the SUM score (composite units).
+#' @param scale_min,scale_max (\eqn{l}, \eqn{u} in the article) Numeric scalars, limits of the SUM score (composite units).
 #' @param n Integer scalar, sample size.
 #' @param mean Numeric scalar, sum-score mean.
-#' @param Z One of "continuous", "integer", "quasiinteger" (item-level grid).
+#' @param granularity One of "continuous", "integer", "quasiinteger" (item-level grid).
 #' @param alpha Numeric scalar, reported Cronbach's alpha, `alpha < 1`.
-#' @param k_items Integer scalar, number of items, `k_items >= 1`.
+#' @param n_items Integer scalar, number of items (\eqn{k} in the article), `n_items >= 1`.
 #' @return List with `min_sd`, `max_sd`, `feasible`, `min_rule`, `note`.
+#' @family bounds
 #' @examples
 #' # a 3-item 1-5 battery, so the sum score runs 3-15
-#' sd_bounds_alpha(l = 3, u = 15, n = 50, mean = 9.4, Z = "continuous",
-#'                 alpha = 0.8, k_items = 3)
+#' sd_bounds_alpha(scale_min = 3, scale_max = 15, n = 50, mean = 9.4, granularity = "continuous",
+#'                 alpha = 0.8, n_items = 3)
 #'
 #' # integer items lift the floor off zero and tighten the ceiling
-#' sd_bounds_alpha(l = 3, u = 15, n = 50, mean = 9.4, Z = "integer",
-#'                 alpha = 0.8, k_items = 3)
+#' sd_bounds_alpha(scale_min = 3, scale_max = 15, n = 50, mean = 9.4, granularity = "integer",
+#'                 alpha = 0.8, n_items = 3)
 #' @export
-sd_bounds_alpha <- function(l, u, n, mean, Z, alpha, k_items) {
+sd_bounds_alpha <- function(scale_min, scale_max, n, mean, granularity, alpha, n_items) {
+  check_renamed_args(c("l", "u", "k_items"))
+  l <- scale_min
+  u <- scale_max
+  k_items <- n_items
   k <- k_items
   cc <- (k - 1) / k
-  D <- 1 - cc * alpha                      # k - (k-1) alpha = k * D
-  if (D <= 1e-12) stop("alpha too high for this k: 1 - alpha*(k-1)/k must be positive")
+  D <- 1 - cc * alpha # k - (k-1) alpha = k * D
+  if (D <= TOLERANCE_TIGHT) {
+    cli::cli_abort(
+      "{.arg alpha} too high for this k: 1 - alpha*(k-1)/k must be positive"
+    )
+  }
 
-  ceil_free <- sd_max_structure_s(mean, n, l, u)          # alpha-free sharp ceiling
-  ceil_smooth <- bessel_factor(n) * sqrt(pmax(0, (u - mean) * (mean - l)) / (k * D))
-  ceiling <- min(ceil_free, ceil_smooth)
-  floor_ <- 0
+  ceil_free <- sd_max_structure_s(mean, n, l, u) # alpha-free sharp ceiling
+  ceil_smooth <- bessel_factor(n) *
+    sqrt(pmax(0, (u - mean) * (mean - l)) / (k * D))
+  ceiling_sd <- min(ceil_free, ceil_smooth)
+  floor_sd <- 0
   floor_rule <- "s >= 0"
   note <- NA_character_
-  if (Z %in% c("integer", "quasiinteger")) {
+  if (granularity %in% c("integer", "quasiinteger")) {
     item_l <- l / k
     item_u <- u / k
-    ceil_vmax <- sqrt((n / (n - 1)) * v_max_alpha(mean, k, n, item_l, item_u) / D)
-    ceiling <- min(ceiling, ceil_vmax)
-    floor_ <- sd_min_quasi_integer(mean, n) / sqrt(D)     # proven amplified floor
+    ceil_vmax <- sqrt(
+      (n / (n - 1)) * v_max_alpha(mean, k, n, item_l, item_u) / D
+    )
+    ceiling_sd <- min(ceiling_sd, ceil_vmax)
+    floor_sd <- sd_min_quasi_integer(mean, n) / sqrt(D) # proven amplified floor
     floor_rule <- "alpha-amplified quasi-integer floor"
     # sharpen with the exact Gini envelope for strictly integer composites; it
     # is >= the amplified floor and strictly positive at whole-number means.
-    if (Z == "integer" && alpha > 0) {
-      env <- sd_min_alpha_gini(l, u, n, mean, m = 1 / D)
-      if (is.null(env)) {
+    if (granularity == "integer" && alpha > 0) {
+      gini_floor <- sd_min_alpha_gini(l, u, n, mean, m = 1 / D)
+      if (is.null(gini_floor)) {
         note <- "exact alpha floor (Theorem H5) not evaluated (n*mean non-integer or composite window over budget); proven amplified floor used, conservative near whole-number means"
-      } else if (env > floor_ + 1e-12) {
-        floor_ <- env
+      } else if (gini_floor > floor_sd + TOLERANCE_TIGHT) {
+        floor_sd <- gini_floor
         floor_rule <- "alpha-conditional Gini envelope floor (Theorem H5)"
       }
     }
   }
-  list(min_sd = floor_, max_sd = ceiling,
-       feasible = floor_ <= ceiling + 1e-9,
-       min_rule = floor_rule, note = note)
+  list(
+    min_sd = floor_sd,
+    max_sd = ceiling_sd,
+    feasible = floor_sd <= ceiling_sd + TOLERANCE,
+    min_rule = floor_rule,
+    note = note
+  )
 }
 
 # ---- Layer 3: rounding / truncation of reported inputs -----------------------
 
-#' Infer the number of reported decimal places
-#'
-#' From a character input, the count of digits after the decimal point (so
-#' `"2.90"` gives 2). From a numeric input the same after `as.character()`,
-#' which cannot see trailing zeros (`2.90` gives 1) — pass the reported value
-#' as a string to preserve them, as the scrutiny package advises.
-#'
-#' @param x Character or numeric scalar, the reported value.
-#' @return Integer, the inferred number of decimal places.
-#' @examples
-#' # a string preserves trailing zeros
-#' infer_digits("2.90")
-#'
-#' # a numeric cannot: 2.90 is stored as 2.9
-#' infer_digits(2.90)
-#' infer_digits(3)
-#' @export
-infer_digits <- function(x) {
-  s <- if (is.character(x)) x else as.character(x)
-  if (!grepl("\\.", s)) return(0L)
-  nchar(sub("^-?[0-9]*\\.", "", s))
-}
+# The rounding methods strait accepts, named as in scrutiny and roundwork.
+# The threshold methods ("up_from", ...) are left out: strait has no
+# `threshold` argument, and at its default they equal "up", "down" and
+# "up_or_down".
+# fmt: skip
+ROUNDING_METHODS <- c(
+  "up_or_down", "ceiling_or_floor", "up", "down", "even",
+  "ceiling", "floor", "trunc", "anti_trunc",
+  "ties_up", "ties_down", "ties_away", "ties_zero", "ties_even"
+)
 
-#' Reconstruct the interval of exact values behind a rounded/truncated report
-#'
-#' Given a reported value and the rounding procedure that produced it, returns
-#' the interval of exact values consistent with the report, in the style of
-#' scrutiny's `unround()`. With `unit = 10^-digits` and `h = unit / 2`:
-#'
-#' * `"up_or_down"` (default): `[x - h, x + h]`, both endpoints included —
-#'   the agnostic choice when the rounding direction at ties is unknown.
-#' * `"up"` (round half up): `[x - h, x + h)`.
-#' * `"down"` (round half down): `(x - h, x + h]`.
-#' * `"even"` (banker's): `[x - h, x + h]` both included — conservative, since
-#'   whether a tie rounds to `x` depends on the parity of its last digit.
-#' * `"ceiling"`: `(x - unit, x]`.
-#' * `"floor"`: `[x, x + unit)`.
-#' * `"trunc"` (toward zero): `[x, x + unit)` for `x >= 0`, `(x - unit, x]`
-#'   for `x < 0`.
-#' * `"anti_trunc"` (away from zero): the mirror of `"trunc"`.
-#'
-#' Mirroring scrutiny's post-string API, the primary contract is a numeric `x`
-#' with `digits` supplied explicitly. A character `x` is accepted as a
-#' convenience for wrappers built above this layer (digits then inferred via
-#' [infer_digits()], preserving trailing zeros); a numeric `x` with `digits`
-#' missing is an error, because trailing zeros cannot be recovered from a
-#' numeric.
-#'
-#' @param x Numeric scalar, the reported value (character accepted for
-#'   digit inference only).
-#' @param digits Integer, reported decimal places. Required when `x` is
-#'   numeric.
-#' @param rounding One of the options above.
-#' @return List: `lo`, `hi` (numeric), `lo_incl`, `hi_incl` (logical),
-#'   `digits` (integer used).
-#' @examples
-#' # the exact values that could have been reported as 2.97
-#' unround_interval(2.97, digits = 2)
-#'
-#' # truncation rather than rounding shifts the interval
-#' unround_interval(2.97, digits = 2, rounding = "trunc")
-#'
-#' # digits are inferred from a string, so trailing zeros are honoured
-#' unround_interval("2.90")
-#' @export
-unround_interval <- function(x, digits = NULL,
-                             rounding = c("up_or_down", "up", "down", "even",
-                                          "ceiling", "floor", "trunc", "anti_trunc")) {
-  rounding <- match.arg(rounding)
-  if (is.null(digits)) {
-    if (!is.character(x))
-      stop("digits must be supplied for numeric x (trailing zeros are not recoverable); ",
-           "or pass the reported value as a string for inference via infer_digits()")
-    digits <- infer_digits(x)
+# Internal: check a `rounding` value against `allowed`, pointing the names
+# strait used before 0.5.0 to their scrutiny equivalents.
+check_rounding <- function(
+  rounding,
+  allowed = ROUNDING_METHODS,
+  several = FALSE,
+  call = rlang::caller_env()
+) {
+  old <- c(half_up = "up", half_down = "down", native = "even")
+  if (
+    !is.character(rounding) ||
+      !length(rounding) ||
+      (!several && length(rounding) != 1L)
+  ) {
+    expected <- if (several) "a character vector" else "a single string"
+    cli::cli_abort(
+      "{.arg rounding} must be {expected} naming a rounding method",
+      call = call
+    )
   }
-  xv <- as.numeric(x)
-  unit <- 10^(-digits)
-  h <- unit / 2
-  res <- switch(rounding,
-    up_or_down = list(lo = xv - h,    hi = xv + h,    lo_incl = TRUE,  hi_incl = TRUE),
-    up         = list(lo = xv - h,    hi = xv + h,    lo_incl = TRUE,  hi_incl = FALSE),
-    down       = list(lo = xv - h,    hi = xv + h,    lo_incl = FALSE, hi_incl = TRUE),
-    even       = list(lo = xv - h,    hi = xv + h,    lo_incl = TRUE,  hi_incl = TRUE),
-    ceiling    = list(lo = xv - unit, hi = xv,        lo_incl = FALSE, hi_incl = TRUE),
-    floor      = list(lo = xv,        hi = xv + unit, lo_incl = TRUE,  hi_incl = FALSE),
-    trunc      = if (xv >= 0) list(lo = xv,        hi = xv + unit, lo_incl = TRUE,  hi_incl = FALSE)
-                 else         list(lo = xv - unit, hi = xv,        lo_incl = FALSE, hi_incl = TRUE),
-    anti_trunc = if (xv >= 0) list(lo = xv - unit, hi = xv,        lo_incl = FALSE, hi_incl = TRUE)
-                 else         list(lo = xv,        hi = xv + unit, lo_incl = TRUE,  hi_incl = FALSE)
-  )
-  c(res, list(digits = digits))
+  bad <- setdiff(rounding, allowed)
+  if (length(bad)) {
+    hint <- intersect(bad, names(old))
+    renamed <- paste0('"', hint, '" is "', old[hint], '"', collapse = ", ")
+    cli::cli_abort(
+      c(
+        "unknown rounding method(s): {.val {bad}}",
+        "i" = if (length(hint)) "strait now uses scrutiny's names: {renamed}",
+        "i" = "Choose from: {.val {allowed}}"
+      ),
+      call = call
+    )
+  }
+  rounding
 }
 
+# Internal: the interval of exact values behind reported values `x` with
+# `digits` decimal places, from roundwork::unround(), so that strait unrounds
+# exactly as scrutiny does. Vectorised over `x`. `arg` and `arg_digits` name
+# the arguments in errors.
+unround_reported <- function(
+  x,
+  digits,
+  rounding,
+  arg = "x",
+  arg_digits = "digits",
+  call = rlang::caller_env()
+) {
+  if (any(abs(x - round(x, digits)) > TOLERANCE * pmax(1, abs(x)))) {
+    digits_stated <- paste(digits, collapse = ", ")
+    cli::cli_abort(
+      "{.arg {arg}} has more decimal places than {.arg {arg_digits}} states ({digits_stated})",
+      call = call
+    )
+  }
+  interval <- roundwork::unround(
+    round(x, digits),
+    rounding = rounding,
+    digits = digits
+  )
+  list(
+    lo = interval$lower,
+    hi = interval$upper,
+    lo_incl = interval$incl_lower,
+    hi_incl = interval$incl_upper
+  )
+}

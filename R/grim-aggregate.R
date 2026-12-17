@@ -16,211 +16,351 @@
 #   M   mixture: each value is non-genuine with probability lambda
 #   B   authentic baseline: an authentic value fails with probability eps_i
 
-# Grid-consistency vectors, keyed by "digits|n|items|rounding". Each entry is
-# the logical vector c(j / 10^d; n, items, d) for j = 0, ..., 10^d - 1. GRIM
-# consistency is periodic with period 1 in the mean, so one unit interval is
-# exact. The cache persists for the session: pass rates are a property of the
-# design, not of the reported value.
-.grim_grid_cache <- new.env(parent = emptyenv())
+# Grid-consistency vectors, keyed by "digits|n|items|rounding|threshold|
+# symmetric". Each entry is the logical vector c(j / 10^d; n, items, d) for
+# j = 0, ..., 10^d - 1. GRIM consistency is periodic with period 1 in the
+# mean, so one unit interval is exact. The cache persists for the session:
+# pass rates are a property of the design, not of the reported value.
+grim_pass_grid_cache <- new.env(parent = emptyenv())
 
-# Internal: scrutiny::grim_map() consistency across both interfaces, for
-# means given as character strings that all share `digits` decimal places.
-#
-# scrutiny <= 0.6.1 reads the decimal places off a character x. Later builds
-# reject a character x outright and take a numeric x with a scalar digits_x
-# argument (see R/scrutiny-compat.R). Returns a logical vector in row order.
-.grim_map_consistency <- function(x, n, items, digits, rounding) {
-  df <- tibble::tibble(x = x, n = n, items = items)
-  if (.takes_digits(scrutiny::grim_map)) {
-    df$x <- as.numeric(df$x)
-    out <- scrutiny::grim_map(df, digits_x = digits, rounding = rounding)
-  } else {
-    out <- scrutiny::grim_map(df, rounding = rounding)
-  }
+# Internal: scrutiny::grim_map() consistency for numeric means, one call for
+# all rows. `set` holds rounding, threshold and symmetric. Returns a logical
+# vector in row order.
+grim_consistency <- function(x, n, items, digits, set) {
+  df <- tibble::tibble(x = x, n = n, items_averaged = items, digits_x = digits)
+  out <- scrutiny::grim_map(
+    df,
+    data_type = "integer",
+    rounding = set$rounding,
+    threshold = set$threshold,
+    symmetric = set$symmetric
+  )
   as.logical(out$consistency)
 }
 
-# Internal: observed GRIM consistency for rows with mixed decimal places.
-.grim_observed <- function(x, n, items, digits, rounding) {
-  out <- logical(length(x))
-  for (d in unique(digits)) {
-    i <- which(digits == d)
-    out[i] <- .grim_map_consistency(x[i], n[i], items[i], d, rounding)
-  }
-  out
-}
+# Internal: observed verdicts; a separate binding so tests can stub them
+# without touching the pass-rate grid.
+grim_observed <- function(...) grim_consistency(...)
 
 # Internal: the grid-consistency vector for every unique (digits, n, items),
-# computed in one grim_map() call per decimal count and cached.
-.grim_grid <- function(digits, n, items, rounding) {
-  key <- paste(digits, n, items, rounding, sep = "|")
-  todo <- unique(data.frame(key, digits, n, items)[
-    !vapply(key, exists, logical(1), envir = .grim_grid_cache,
-            inherits = FALSE), ])
-  for (d in unique(todo$digits)) {
-    t <- todo[todo$digits == d, ]
-    grid <- formatC((0:(10^d - 1)) / 10^d, format = "f", digits = d)
-    len <- length(grid)
-    cons <- .grim_map_consistency(
-      x = rep(grid, nrow(t)), n = rep(t$n, each = len),
-      items = rep(t$items, each = len), digits = d, rounding = rounding
+# computed in one grim_map() call and cached.
+grim_pass_grid <- function(digits, n, items, set) {
+  key <- paste(
+    digits,
+    n,
+    items,
+    set$rounding,
+    set$threshold,
+    set$symmetric,
+    sep = "|"
+  )
+  cached <- purrr::map_lgl(key, function(key_current) {
+    exists(key_current, envir = grim_pass_grid_cache, inherits = FALSE)
+  })
+  todo <- unique(tibble::tibble(key, digits, n, items)[!cached, ])
+  if (nrow(todo) > 0) {
+    grid_size <- 10^todo$digits
+    todo_row <- rep(seq_len(nrow(todo)), grid_size)
+    j <- sequence(grid_size) - 1
+    consistency <- grim_consistency(
+      j / grid_size[todo_row],
+      todo$n[todo_row],
+      todo$items[todo_row],
+      todo$digits[todo_row],
+      set
     )
-    for (r in seq_len(nrow(t))) {
-      assign(t$key[r], cons[(r - 1) * len + seq_len(len)],
-             envir = .grim_grid_cache)
+    for (i in seq_len(nrow(todo))) {
+      assign(
+        todo$key[i],
+        consistency[todo_row == i],
+        envir = grim_pass_grid_cache
+      )
     }
   }
-  lapply(key, get, envir = .grim_grid_cache, inherits = FALSE)
+  purrr::map(key, function(key_current) {
+    get(key_current, envir = grim_pass_grid_cache, inherits = FALSE)
+  })
 }
 
 # Internal: grid weights for decimal count d under counterfactual g.
 # NULL is uniform; a function maps final digits 0:9 to weights; a numeric
 # vector gives one weight per grid value j / 10^d, j = 0, ..., 10^d - 1.
-.grid_weights <- function(g, d) {
-  len <- 10^d
+grid_weights <- function(g, d) {
+  grid_size <- 10^d
   if (is.null(g)) {
-    w <- rep(1, len)
+    weights <- rep(1, grid_size)
   } else if (is.function(g)) {
-    wd <- g(0:9)
-    if (!is.numeric(wd) || length(wd) != 10L) {
-      stop("`g` as a function must return 10 weights, one per final digit ",
-           "0-9, when called on 0:9.", call. = FALSE)
+    digit_weights <- g(0:9)
+    if (!is.numeric(digit_weights) || length(digit_weights) != 10L) {
+      cli::cli_abort(
+        "{.arg g} as a function must return 10 weights, one per final digit
+        0-9, when called on 0:9.",
+        call = NULL
+      )
     }
-    w <- wd[(0:(len - 1)) %% 10 + 1]
+    weights <- digit_weights[(0:(grid_size - 1)) %% 10 + 1]
   } else if (is.numeric(g)) {
-    if (length(g) != len) {
-      stop("`g` as a numeric vector must have one weight per grid value, ",
-           "i.e. length 10^d = ", len, " for values reported to ", d,
-           " decimals (got length ", length(g), "). Use a function of the ",
-           "final digit when decimal places vary.", call. = FALSE)
+    if (length(g) != grid_size) {
+      cli::cli_abort(
+        "{.arg g} as a numeric vector must have one weight per grid value,
+        i.e. length 10^d = {grid_size} for values reported to {d} decimals
+        (got length {length(g)}). Use a function of the final digit when
+        decimal places vary.",
+        call = NULL
+      )
     }
-    w <- g
+    weights <- g
   } else {
-    stop("`g` must be NULL, a function of the final digit, or a numeric ",
-         "vector of grid weights.", call. = FALSE)
+    cli::cli_abort(
+      "{.arg g} must be NULL, a function of the final digit, or a numeric
+      vector of grid weights.",
+      call = NULL
+    )
   }
-  if (anyNA(w) || any(!is.finite(w)) || any(w < 0) || sum(w) <= 0) {
-    stop("`g` weights must be finite, non-negative and not all zero.",
-         call. = FALSE)
+  if (
+    anyNA(weights) ||
+      any(!is.finite(weights)) ||
+      any(weights < 0) ||
+      sum(weights) <= 0
+  ) {
+    cli::cli_abort(
+      "{.arg g} weights must be finite, non-negative and not all zero.",
+      call = NULL
+    )
   }
-  w / sum(w)
+  weights / sum(weights)
 }
 
 # Internal: Poisson-binomial pmf of the number of successes among independent
 # Bernoulli(prob_i) trials, by dynamic programming. Element j + 1 is P(F = j).
-.poisbinom_pmf <- function(prob) {
+poisbinom_pmf <- function(prob) {
   P <- 1
-  for (p in prob) P <- c(P * (1 - p), 0) + c(0, P * p)
+  for (p in prob) {
+    P <- c(P * (1 - p), 0) + c(0, P * p)
+  }
   P
 }
 
 # Internal: tails P(F' <= f) and P(F' >= f) of a Poisson binomial.
-.poisbinom_tails <- function(prob, f) {
-  P <- .poisbinom_pmf(prob)
-  c(lower = min(1, sum(P[seq_len(f + 1)])),
-    upper = min(1, sum(P[(f + 1):length(P)])))
+poisbinom_tails <- function(prob, f) {
+  P <- poisbinom_pmf(prob)
+  c(
+    lower = min(1, sum(P[seq_len(f + 1)])),
+    upper = min(1, sum(P[(f + 1):length(P)]))
+  )
 }
 
 # Internal: mixture log-likelihood and its maximiser on [0, 1].
-.lambda_loglik <- function(lambda, f, q) {
+lambda_loglik <- function(lambda, f, q) {
   # sum over failures only: 0 * log(0) is NaN in R, but the term is absent
   sum(log(lambda * q[f == 1])) + sum(log1p(-lambda * q[f == 0]))
 }
 
-.lambda_mle <- function(f, q) {
+lambda_mle <- function(f, q) {
   F <- sum(f)
-  if (F == 0) return(0)
-  if (F == length(f)) return(1)
+  if (F == 0) {
+    return(0)
+  }
+  if (F == length(f)) {
+    return(1)
+  }
   score <- function(l) F / l - sum((1 - f) * q / (1 - l * q))
   # the log-likelihood is concave, so a non-negative score at 1 means the
   # maximum on [0, 1] is at the boundary
-  if (score(1) >= 0) return(1)
+  if (score(1) >= 0) {
+    return(1)
+  }
   stats::uniroot(score, c(1e-12, 1), tol = 1e-12)$root
 }
 
 # Internal: likelihood support interval {lambda : l(lambda) >= l(mle) - log c}.
-.lambda_support <- function(f, q, mle, c) {
-  ll <- function(l) .lambda_loglik(l, f, q)
-  thr <- ll(mle) - log(c)
-  h <- function(l) ll(l) - thr
-  lower <- if (mle == 0 || h(1e-12) >= 0) 0 else
-    stats::uniroot(h, c(1e-12, mle), tol = 1e-12)$root
-  upper <- if (mle == 1 || h(1) >= 0) 1 else
-    stats::uniroot(h, c(mle, 1), tol = 1e-12)$root
+lambda_support <- function(f, q, mle, c) {
+  threshold <- lambda_loglik(mle, f, q) - log(c)
+  excess <- function(l) lambda_loglik(l, f, q) - threshold
+  lower <- if (mle == 0 || excess(1e-12) >= 0) {
+    0
+  } else {
+    stats::uniroot(excess, c(1e-12, mle), tol = 1e-12)$root
+  }
+  upper <- if (mle == 1 || excess(1) >= 0) {
+    1
+  } else {
+    stats::uniroot(excess, c(mle, 1), tol = 1e-12)$root
+  }
   c(lower, upper)
 }
 
 # Internal: confidence interval for lambda by inverting Poisson-binomial tails
 # with rates lambda * q_i.
-.lambda_ci <- function(f, q, conf_level) {
+lambda_ci <- function(f, q, conf_level, quiet = FALSE) {
   F <- sum(f)
-  a2 <- (1 - conf_level) / 2
-  ge <- function(l) .poisbinom_tails(l * q, F)[["upper"]] - a2
-  le <- function(l) .poisbinom_tails(l * q, F)[["lower"]] - a2
-  lower <- if (F == 0) 0 else if (ge(1) < 0) 1 else
-    stats::uniroot(ge, c(0, 1), tol = 1e-10)$root
-  upper <- if (le(1) > 0) 1 else
-    stats::uniroot(le, c(0, 1), tol = 1e-10)$root
+  alpha_half <- (1 - conf_level) / 2
+  upper_gap <- function(l) poisbinom_tails(l * q, F)[["upper"]] - alpha_half
+  lower_gap <- function(l) poisbinom_tails(l * q, F)[["lower"]] - alpha_half
+  if (F > 0 && upper_gap(1) < 0) {
+    if (!quiet) cli::cli_warn(
+      "Even lambda = 1 makes {F} or more failures less likely than
+      (1 - conf_level) / 2: the mixture model is rejected, so the confidence
+      interval is NA."
+    )
+    return(c(NA_real_, NA_real_))
+  }
+  lower <- if (F == 0) {
+    0
+  } else {
+    stats::uniroot(upper_gap, c(0, 1), tol = 1e-10)$root
+  }
+  upper <- if (lower_gap(1) > 0) {
+    1
+  } else {
+    stats::uniroot(lower_gap, c(0, 1), tol = 1e-10)$root
+  }
   c(lower, upper)
 }
 
-# Internal: validate input and derive digits and items.
-.grim_agg_input <- function(data, items, percent) {
-  if (isTRUE(percent)) {
-    stop("Percentages are out of scope for grim_aggregate(): the pass-rate ",
-         "grid assumes means, not percentages.", call. = FALSE)
+# Internal: one per-row helper from either a `data` column or an argument,
+# never both, never neither. `old` names a column renamed in this version.
+grim_aggregate_helper <- function(data, name, arg, old = NULL) {
+  in_data <- name %in% names(data)
+  if (in_data && !is.null(arg)) {
+    cli::cli_abort(
+      "{.arg {name}} is both a column of {.arg data} and an argument. Give it
+      one way only.",
+      call = NULL
+    )
   }
+  if (!in_data && is.null(arg)) {
+    hint <- if (!is.null(old) && old %in% names(data)) {
+      cli::format_inline(
+        " {.arg data} has a column {.arg {old}}: rename it to {.arg {name}}."
+      )
+    } else {
+      ""
+    }
+    cli::cli_abort(
+      "{.arg {name}} is required, as a column of {.arg data} or as an
+      argument.{hint}",
+      call = NULL
+    )
+  }
+  values <- if (in_data) data[[name]] else arg
+  if (!(length(values) %in% c(1L, nrow(data)))) {
+    cli::cli_abort(
+      "{.arg {name}} must have length 1 or one value per row of {.arg data}.",
+      call = NULL
+    )
+  }
+  rep_len(values, nrow(data))
+}
+
+# Internal: stop unless `values` holds whole numbers >= `min`, none missing.
+grim_aggregate_check_whole <- function(values, name, min) {
+  if (
+    !is.numeric(values) ||
+      anyNA(values) ||
+      any(!is.finite(values)) ||
+      any(values < min) ||
+      any(values != round(values))
+  ) {
+    cli::cli_abort(
+      "{.arg {name}} must contain whole numbers >= {min}, with no missing or
+      infinite values.",
+      call = NULL
+    )
+  }
+}
+
+# Internal: validate input; return x, n, items and digits, one per row.
+grim_aggregate_input <- function(data, digits_x, items_averaged) {
   if (!is.data.frame(data) || !all(c("x", "n") %in% names(data))) {
-    stop("`data` must be a data frame with columns `x` (reported means, as ",
-         "character) and `n` (sample sizes).", call. = FALSE)
+    cli::cli_abort(
+      "{.arg data} must be a data frame with columns {.arg x} (reported means)
+      and {.arg n} (sample sizes).",
+      call = NULL
+    )
   }
-  if (!is.character(data$x)) {
-    stop("`x` must be character, so that trailing zeros define the ",
-         "reporting precision (\"5.10\", not 5.1).", call. = FALSE)
+  if (nrow(data) == 0) {
+    cli::cli_abort("{.arg data} has no rows.", call = NULL)
   }
-  if (anyNA(data$x) || anyNA(data$n)) {
-    stop("`x` and `n` must not contain missing values.", call. = FALSE)
+  if (!is.numeric(data$x)) {
+    cli::cli_abort(
+      "{.arg x} must be numeric, with the reported decimal places in
+      {.arg digits_x} (a column or an argument). For means stored as strings,
+      {.fn scrutiny::decimal_places} counts them.",
+      call = NULL
+    )
   }
-  n <- data$n
-  if (!is.numeric(n) || any(n < 1) || any(n != round(n))) {
-    stop("`n` must contain positive whole numbers.", call. = FALSE)
+  if (anyNA(data$x) || any(!is.finite(data$x))) {
+    bad_rows <- which(!is.finite(data$x))
+    cli::cli_abort(
+      "{.arg x} must not contain missing or infinite values (row(s)
+      {bad_rows}).",
+      call = NULL
+    )
   }
-  m <- if ("items" %in% names(data)) data$items else
-    rep_len(items, nrow(data))
-  if (!is.numeric(m) || any(m < 1) || any(m != round(m))) {
-    stop("`items` must contain positive whole numbers.", call. = FALSE)
-  }
-  d <- scrutiny::decimal_places(data$x)
+  d <- grim_aggregate_helper(data, "digits_x", digits_x)
+  m <- grim_aggregate_helper(
+    data,
+    "items_averaged",
+    items_averaged,
+    old = "items"
+  )
+  grim_aggregate_check_whole(data$n, "n", 1)
+  grim_aggregate_check_whole(d, "digits_x", 0)
+  grim_aggregate_check_whole(m, "items_averaged", 1)
   if (any(d > 6)) {
-    stop("Values reported to more than 6 decimal places are not supported ",
-         "(the pass-rate grid has 10^d points).", call. = FALSE)
+    cli::cli_abort(
+      "Values reported to more than 6 decimal places are not supported (the
+      pass-rate grid has 10^d points).",
+      call = NULL
+    )
   }
-  list(x = data$x, n = as.integer(n), m = as.integer(m), d = as.integer(d))
+  list(x = data$x, n = as.integer(data$n), m = as.integer(m), d = as.integer(d))
 }
 
 # Internal: resolve eps to one baseline failure probability per input row.
-.grim_agg_eps <- function(eps, q, n, d) {
-  if (is.function(eps)) eps <- eps(q = q, n = n, d = d)
+grim_aggregate_eps <- function(eps, q, n, d) {
+  if (is.function(eps)) {
+    eps <- eps(q = q, n = n, d = d)
+  }
   if (!is.numeric(eps) || !(length(eps) %in% c(1L, length(q)))) {
-    stop("`eps` must be a single probability, one per row of `data`, or a ",
-         "function(q, n, d) returning one of those.", call. = FALSE)
+    cli::cli_abort(
+      "{.arg eps} must be a single probability, one per row of {.arg data}, or
+      a {.code function(q, n, d)} returning one of those.",
+      call = NULL
+    )
   }
   eps <- rep_len(eps, length(q))
   if (anyNA(eps) || any(eps < 0 | eps > 1)) {
-    stop("`eps` must lie in [0, 1].", call. = FALSE)
+    cli::cli_abort("{.arg eps} must lie in [0, 1].", call = NULL)
   }
   eps
 }
 
 # Internal: the summary tibble rows, in ladder order.
-.grim_agg_row <- function(step, quantity, value = NA_real_, lower = NA_real_,
-                          upper = NA_real_, assumptions, interpretation) {
-  tibble::tibble(step = step, quantity = quantity, value = value,
-                 lower = lower, upper = upper, assumptions = assumptions,
-                 interpretation = interpretation)
+grim_aggregate_row <- function(
+  step,
+  quantity,
+  value = NA_real_,
+  lower = NA_real_,
+  upper = NA_real_,
+  assumptions,
+  interpretation
+) {
+  tibble::tibble(
+    step = step,
+    quantity = quantity,
+    value = value,
+    lower = lower,
+    upper = upper,
+    assumptions = assumptions,
+    interpretation = interpretation
+  )
 }
 
 #' Pool many GRIM tests into quantities tagged with their assumptions
+#'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 #'
 #' `grim_aggregate()` GRIM-tests every reported mean in `data` and pools the
 #' results into an *assumption ladder*: a short list of quantities, each
@@ -294,14 +434,19 @@
 #'    B (+ I for the tail probability). No \eqn{\varepsilon} enters steps
 #'    0-8.
 #'
-#' @param data A data frame with columns `x` (reported means, **character**,
-#'   so that trailing zeros define the reporting precision) and `n` (sample
-#'   sizes), and optionally `items`.
-#' @param items Number of items per mean, used when `data` has no `items`
-#'   column. Default 1.
-#' @param rounding Rounding rule, passed to [scrutiny::grim_map()] and used
-#'   identically for observed consistency and for pass rates. Default
-#'   `"up_or_down"`.
+#' @param data A data frame with columns `x` (reported means, numeric) and
+#'   `n` (sample sizes), and optionally `digits_x` and `items_averaged`.
+#' @param digits_x Decimal places of the reported means, as reported
+#'   (`5.10` has 2). Required: give it here or as a column of `data`, not
+#'   both. A single value or one per row. This function keeps scrutiny's
+#'   argument names (`digits_x`, `items_averaged`) rather than strait's,
+#'   since it is expected to move to scrutiny.
+#' @param ... Must be empty. Arguments after the dots must be named in full.
+#' @param items_averaged Number of items averaged per mean. Required, as an
+#'   argument or a column of `data`, like `digits_x`.
+#' @param rounding,threshold,symmetric Rounding settings, passed to
+#'   [scrutiny::grim_map()] and used identically for observed consistency
+#'   and for pass rates. Defaults as in scrutiny.
 #' @param g Counterfactual distribution of non-genuine values over the
 #'   reporting grid, for sensitivity analyses. `NULL` (default) is uniform.
 #'   Either a **function of the final digit**, called once on `0:9` and
@@ -313,257 +458,502 @@
 #' @param eps Optional authentic-baseline failure probabilities for step 9: a
 #'   single probability, one per row of `data`, or a `function(q, n, d)`
 #'   returning either.
-#' @param support_c Likelihood ratios defining the support intervals for
-#'   \eqn{\lambda}. Default `c(8, 32)`.
+#' @param support_c Likelihood ratios (each > 1) defining the support
+#'   intervals for \eqn{\lambda}. Default `c(8, 32)`.
 #' @param ci Logical; also report a confidence interval for \eqn{\lambda}.
+#'   Default `FALSE`. If even \eqn{\lambda = 1} makes the observed `F`
+#'   implausibly large, the model is rejected: the interval is `NA`, with a
+#'   warning.
+#' @param conf_level Confidence level for that interval, in (0, 1). Default
+#'   0.90.
+#' @param quiet If `TRUE`, suppress the warnings about values that fail GRIM
+#'   although every ending is consistent, and about a rejected mixture model.
 #'   Default `FALSE`.
-#' @param conf_level Confidence level for that interval. Default 0.90.
-#' @param percent Must be `FALSE`: percentages are out of scope.
 #'
 #' @return An object of class `grim_aggregate`: a list with
 #'   * `summary`: a long tibble, one row per quantity in ladder order, with
 #'     columns `step`, `quantity`, `value` (point quantities), `lower` and
 #'     `upper` (intervals), `assumptions` and `interpretation`;
-#'   * `data`: the input with added columns `digits`, `consistency`, `f`,
-#'     `p_pass`, `q`, `informative` and `flag_impossible`;
-#'   * `settings`: the rounding rule and counterfactual used.
+#'   * `data`: the input as a tibble with columns `digits_x`,
+#'     `items_averaged`, `consistency`, `f`, `p_pass`, `q`, `informative`,
+#'     `flag_impossible` and, with `eps`, `eps`;
+#'   * `settings`: the rounding settings and counterfactual used.
 #' @seealso [grim_aggregate_by()] for one summary per group,
 #'   [grim_sensitivity()] for a sweep over counterfactuals.
+#' @family GRIM aggregation
 #' @examples
 #' dat <- data.frame(
-#'   x = c("3.41", "2.87", "4.12", "3.05", "2.66", "3.90"),
+#'   x = c(3.41, 2.87, 4.12, 3.05, 2.66, 3.90),
 #'   n = c(28, 31, 45, 22, 37, 19)
 #' )
-#' res <- grim_aggregate(dat)
+#' res <- grim_aggregate(dat, digits_x = 2, items_averaged = 1)
 #' res
 #' res$summary
 #' @export
-grim_aggregate <- function(data, items = 1, rounding = "up_or_down",
-                           g = NULL, eps = NULL, support_c = c(8, 32),
-                           ci = FALSE, conf_level = 0.90, percent = FALSE) {
-  inp <- .grim_agg_input(data, items, percent)
-  x <- inp$x; n <- inp$n; m <- inp$m; d <- inp$d
+grim_aggregate <- function(
+  data,
+  digits_x = NULL,
+  ...,
+  items_averaged = NULL,
+  rounding = "up_or_down",
+  threshold = 5,
+  symmetric = FALSE,
+  g = NULL,
+  eps = NULL,
+  support_c = c(8, 32),
+  ci = FALSE,
+  conf_level = 0.90,
+  quiet = FALSE
+) {
+  grim_aggregate_check_dots(...)
+  if (
+    !is.numeric(support_c) ||
+      length(support_c) == 0 ||
+      anyNA(support_c) ||
+      any(support_c <= 1) ||
+      any(!is.finite(support_c))
+  ) {
+    cli::cli_abort("{.arg support_c} must be finite likelihood ratios > 1.")
+  }
+  if (
+    !is.numeric(conf_level) ||
+      length(conf_level) != 1 ||
+      is.na(conf_level) ||
+      conf_level <= 0 ||
+      conf_level >= 1
+  ) {
+    cli::cli_abort("{.arg conf_level} must be a single number in (0, 1).")
+  }
+  input <- grim_aggregate_input(data, digits_x, items_averaged)
+  x <- input$x
+  n <- input$n
+  m <- input$m
+  d <- input$d
+  set <- list(rounding = rounding, threshold = threshold, symmetric = symmetric)
 
   # 0. GRIM result per value
-  consistency <- .grim_observed(x, n, m, d, rounding)
+  consistency <- grim_observed(x, n, m, d, set)
   f <- as.integer(!consistency)
 
   # 1. pass rates, under g and (for the impossibility flag) uniform
-  grids <- .grim_grid(d, n, m, rounding)
-  p_unif <- vapply(grids, mean, numeric(1))
-  p_pass <- vapply(seq_along(grids), function(i) {
-    sum(.grid_weights(g, d[i]) * grids[[i]])
-  }, numeric(1))
-  q <- pmax(0, 1 - p_pass)
+  grids <- grim_pass_grid(d, n, m, set)
+  p_unif <- purrr::map_dbl(grids, mean)
+  p_pass <- purrr::map2_dbl(grids, d, function(grid, d_current) {
+    sum(grid_weights(g, d_current) * grid)
+  })
+  # snap floating-point residue (1 - 1 = 1.1e-16) to exact 0
+  tol <- 1e-12
+  q <- 1 - p_pass
+  q[q < tol] <- 0
 
   # 2. informative values; impossible failures
-  tol <- 1e-12
   flag_impossible <- f == 1L & p_unif >= 1 - tol
   if (any(flag_impossible)) {
-    warning(sum(flag_impossible), " value(s) fail GRIM although every ",
-            "ending on the grid is consistent with their N (rows ",
-            paste(which(flag_impossible), collapse = ", "), "). This ",
-            "indicates an extraction or reporting error; they are flagged ",
-            "and excluded.", call. = FALSE)
+    impossible_rows <- which(flag_impossible)
+    if (!quiet) cli::cli_warn(
+      "{length(impossible_rows)} value(s) fail GRIM although every ending on
+      the grid is consistent with their N (rows {impossible_rows}). This
+      indicates an extraction or reporting error; they are flagged and
+      excluded."
+    )
   }
-  bad_g <- f == 1L & !flag_impossible & q <= tol
+  bad_g <- f == 1L & !flag_impossible & q == 0
   if (any(bad_g)) {
-    stop("`g` gives zero weight to every inconsistent ending for failing ",
-         "row(s) ", paste(which(bad_g), collapse = ", "), ", so the ",
-         "counterfactual cannot produce the observed failure.", call. = FALSE)
+    cli::cli_abort(
+      "{.arg g} gives zero weight to every inconsistent ending for failing
+      row(s) {which(bad_g)}, so the counterfactual cannot produce the observed
+      failure."
+    )
   }
-  informative <- q > tol & !flag_impossible
+  informative <- q > 0 & !flag_impossible
+  eps_all <- if (!is.null(eps)) grim_aggregate_eps(eps, q, n, d)
 
   out_data <- tibble::as_tibble(data)
-  out_data$digits <- d
+  out_data$digits_x <- d
+  out_data$items_averaged <- m
   out_data$consistency <- consistency
   out_data$f <- f
   out_data$p_pass <- p_pass
   out_data$q <- q
   out_data$informative <- informative
   out_data$flag_impossible <- flag_impossible
+  if (!is.null(eps)) {
+    out_data$eps <- eps_all
+  }
 
-  fi <- f[informative]; qi <- q[informative]
-  k <- length(fi); F <- sum(fi)
+  f_informative <- f[informative]
+  q_informative <- q[informative]
+  k <- length(f_informative)
+  F <- sum(f_informative)
 
   rows <- list(
-    .grim_agg_row(0, "n_values", nrow(data), assumptions = "none",
-                  interpretation = "values GRIM-tested"),
-    .grim_agg_row(1, "mean_q", mean(q), assumptions = "none",
-                  interpretation = "mean fail rate q over tested values"),
-    .grim_agg_row(2, "n_uninformative", sum(!informative & !flag_impossible),
-                  assumptions = "none",
-                  interpretation = "values that cannot fail (q = 0); excluded"),
-    .grim_agg_row(2, "n_flagged_impossible", sum(flag_impossible),
-                  assumptions = "none",
-                  interpretation = "failures with q = 0: extraction errors; excluded"),
-    .grim_agg_row(2, "k", k, assumptions = "none",
-                  interpretation = "informative values"),
-    .grim_agg_row(2, "F", F, assumptions = "none",
-                  interpretation = "GRIM failures among informative values")
+    grim_aggregate_row(
+      0,
+      "n_values",
+      nrow(data),
+      assumptions = "none",
+      interpretation = "values GRIM-tested"
+    ),
+    grim_aggregate_row(
+      1,
+      "mean_q",
+      mean(q),
+      assumptions = "none",
+      interpretation = "mean fail rate q over tested values"
+    ),
+    grim_aggregate_row(
+      2,
+      "n_uninformative",
+      sum(!informative & !flag_impossible),
+      assumptions = "none",
+      interpretation = "values that cannot fail (q = 0); excluded"
+    ),
+    grim_aggregate_row(
+      2,
+      "n_flagged_impossible",
+      sum(flag_impossible),
+      assumptions = "none",
+      interpretation = "failures with q = 0: extraction errors; excluded"
+    ),
+    grim_aggregate_row(
+      2,
+      "k",
+      k,
+      assumptions = "none",
+      interpretation = "informative values"
+    ),
+    grim_aggregate_row(
+      2,
+      "F",
+      F,
+      assumptions = "none",
+      interpretation = "GRIM failures among informative values"
+    )
   )
+  settings <- c(set, list(g = g, eps = !is.null(eps)))
 
   if (k == 0) {
-    summary <- do.call(rbind, rows)
     return(structure(
-      list(summary = summary, data = out_data,
-           settings = list(rounding = rounding, g = g, eps = !is.null(eps))),
-      class = "grim_aggregate"))
+      list(
+        summary = dplyr::bind_rows(rows),
+        data = out_data,
+        settings = settings
+      ),
+      class = "grim_aggregate"
+    ))
   }
 
-  E <- sum(qi)
-  tails <- .poisbinom_tails(qi, F)
-  mle <- .lambda_mle(fi, qi)
+  E <- sum(q_informative)
+  tails <- poisbinom_tails(q_informative, F)
+  mle <- lambda_mle(f_informative, q_informative)
 
-  rows <- c(rows, list(
-    .grim_agg_row(3, "theta", lower = F / k, upper = 1, assumptions = "A0",
-                  interpretation = "share of informative values that are non-genuine"),
-    .grim_agg_row(4, "E", E, assumptions = "A0, U",
-                  interpretation = "failures expected if every value were random"),
-    .grim_agg_row(5, "O_E", F / E, assumptions = "A0, U",
-                  interpretation = "0 none; <1 fewer than random; 1 as random; >1 misfit"),
-    .grim_agg_row(6, "var_F", sum(qi * (1 - qi)), assumptions = "A0, U, I",
-                  interpretation = "variance of F if every value were random"),
-    .grim_agg_row(6, "p_fewer_than_random", tails[["lower"]],
-                  assumptions = "A0, U, I",
-                  interpretation = "P(F' <= F): evidence against all-random"),
-    .grim_agg_row(6, "p_more_than_random", tails[["upper"]],
-                  assumptions = "A0, U, I",
-                  interpretation = "P(F' >= F): misfit of the random model"),
-    .grim_agg_row(7, "lambda_moment", F / E, assumptions = "A0, U, I, M",
-                  interpretation = "non-genuine rate, moment estimate (unbounded)"),
-    .grim_agg_row(7, "lambda_mle", mle, assumptions = "A0, U, I, M",
-                  interpretation = "non-genuine rate, MLE on [0, 1]")
-  ))
-  for (cc in support_c) {
-    si <- .lambda_support(fi, qi, mle, cc)
-    rows <- c(rows, list(.grim_agg_row(
-      8, paste0("lambda_support_", cc), lower = si[1], upper = si[2],
-      assumptions = "A0, U, I, M",
-      interpretation = paste0("1/", cc, " likelihood support interval"))))
+  rows <- c(
+    rows,
+    list(
+      grim_aggregate_row(
+        3,
+        "theta",
+        lower = F / k,
+        upper = 1,
+        assumptions = "A0",
+        interpretation = "share of informative values that are non-genuine"
+      ),
+      grim_aggregate_row(
+        4,
+        "E",
+        E,
+        assumptions = "A0, U",
+        interpretation = "failures expected if every value were random"
+      ),
+      grim_aggregate_row(
+        5,
+        "O_E",
+        F / E,
+        assumptions = "A0, U",
+        interpretation = "0 none; <1 fewer than random; 1 as random; >1 misfit"
+      ),
+      grim_aggregate_row(
+        6,
+        "var_F",
+        sum(q_informative * (1 - q_informative)),
+        assumptions = "A0, U, I",
+        interpretation = "variance of F if every value were random"
+      ),
+      grim_aggregate_row(
+        6,
+        "p_fewer_than_random",
+        tails[["lower"]],
+        assumptions = "A0, U, I",
+        interpretation = "P(F' <= F): evidence against all-random"
+      ),
+      grim_aggregate_row(
+        6,
+        "p_more_than_random",
+        tails[["upper"]],
+        assumptions = "A0, U, I",
+        interpretation = "P(F' >= F): misfit of the random model"
+      ),
+      grim_aggregate_row(
+        7,
+        "lambda_moment",
+        F / E,
+        assumptions = "A0, U, I, M",
+        interpretation = "non-genuine rate, moment estimate (unbounded)"
+      ),
+      grim_aggregate_row(
+        7,
+        "lambda_mle",
+        mle,
+        assumptions = "A0, U, I, M",
+        interpretation = "non-genuine rate, MLE on [0, 1]"
+      )
+    )
+  )
+  for (c_current in support_c) {
+    interval <- lambda_support(f_informative, q_informative, mle, c_current)
+    rows <- c(
+      rows,
+      list(grim_aggregate_row(
+        8,
+        paste0("lambda_support_", c_current),
+        lower = interval[1],
+        upper = interval[2],
+        assumptions = "A0, U, I, M",
+        interpretation = paste0("1/", c_current, " likelihood support interval")
+      ))
+    )
   }
   if (isTRUE(ci)) {
-    lc <- .lambda_ci(fi, qi, conf_level)
-    rows <- c(rows, list(.grim_agg_row(
-      8, paste0("lambda_ci_", round(100 * conf_level)), lower = lc[1],
-      upper = lc[2], assumptions = "A0, U, I, M",
-      interpretation = paste0(round(100 * conf_level),
-                              "% confidence interval (tail inversion)"))))
+    interval <- lambda_ci(f_informative, q_informative, conf_level, quiet)
+    percent <- format(100 * conf_level)
+    rows <- c(
+      rows,
+      list(grim_aggregate_row(
+        8,
+        paste0("lambda_ci_", percent),
+        lower = interval[1],
+        upper = interval[2],
+        assumptions = "A0, U, I, M",
+        interpretation = paste0(
+          percent,
+          "% confidence interval (tail inversion)"
+        )
+      ))
+    )
   }
 
   if (!is.null(eps)) {
-    ei <- .grim_agg_eps(eps, q, n, d)[informative]
-    E_A <- sum(ei)
-    rows <- c(rows, list(
-      .grim_agg_row(9, "E_A", E_A, assumptions = "B",
-                    interpretation = "failures expected from authentic values"),
-      .grim_agg_row(9, "SIR", F / E_A, assumptions = "B",
-                    interpretation = "standardized inconsistency ratio F / E_A"),
-      .grim_agg_row(9, "p_vs_baseline", .poisbinom_tails(ei, F)[["upper"]],
-                    assumptions = "B, I",
-                    interpretation = "P(F' >= F) if every value were authentic")
-    ))
-    out_data$eps <- .grim_agg_eps(eps, q, n, d)
+    eps_informative <- eps_all[informative]
+    E_A <- sum(eps_informative)
+    rows <- c(
+      rows,
+      list(
+        grim_aggregate_row(
+          9,
+          "E_A",
+          E_A,
+          assumptions = "B",
+          interpretation = "failures expected from authentic values"
+        ),
+        grim_aggregate_row(
+          9,
+          "SIR",
+          F / E_A,
+          assumptions = "B",
+          interpretation = "standardized inconsistency ratio F / E_A"
+        ),
+        grim_aggregate_row(
+          9,
+          "p_vs_baseline",
+          poisbinom_tails(eps_informative, F)[["upper"]],
+          assumptions = "B, I",
+          interpretation = "P(F' >= F) if every value were authentic"
+        )
+      )
+    )
   }
 
   structure(
-    list(summary = do.call(rbind, rows), data = out_data,
-         settings = list(rounding = rounding, g = g, eps = !is.null(eps))),
-    class = "grim_aggregate")
+    list(
+      summary = dplyr::bind_rows(rows),
+      data = out_data,
+      settings = settings
+    ),
+    class = "grim_aggregate"
+  )
 }
 
+# Internal: stop if `...` is not empty, pointing renamed arguments to their
+# new names.
+grim_aggregate_check_dots <- function(
+  ...,
+  .renamed = c(items = "items_averaged", percent = "")
+) {
+  if (...length() == 0) {
+    return(invisible())
+  }
+  arg_names <- names(list(...))
+  if (is.null(arg_names)) {
+    arg_names <- rep("", ...length())
+  }
+  hint <- dplyr::if_else(
+    arg_names %in% names(.renamed),
+    dplyr::if_else(
+      .renamed[arg_names] == "",
+      paste0(" `", arg_names, "` was removed."),
+      paste0(" `", arg_names, "` was renamed to `", .renamed[arg_names], "`.")
+    ),
+    ""
+  )
+  arg_list <- paste0("`", arg_names, "`", collapse = ", ")
+  hint <- paste(hint, collapse = "")
+  cli::cli_abort(
+    "Unknown or unnamed argument(s) in `...`: {arg_list}.{hint}",
+    call = rlang::caller_env()
+  )
+}
 #' @export
 print.grim_aggregate <- function(x, digits = 3, ...) {
-  s <- x$summary
-  cf <- if (is.null(x$settings$g)) "uniform" else "custom g"
-  cat("GRIM aggregation  (rounding = ", x$settings$rounding,
-      ", counterfactual = ", cf, ")\n", sep = "")
-  fmt <- function(v) formatC(v, digits = digits, format = "fg", flag = "#")
-  shown <- ifelse(
-    is.na(s$value),
-    paste0("[", fmt(s$lower), ", ", fmt(s$upper), "]"),
-    ifelse(s$quantity %in% c("n_values", "n_uninformative",
-                             "n_flagged_impossible", "k", "F"),
-           as.character(s$value), fmt(s$value)))
-  shown <- gsub("\\s+", "", shown)
-  tab <- data.frame(step = s$step, quantity = s$quantity, value = shown,
-                    assumptions = s$assumptions,
-                    interpretation = s$interpretation)
-  w_q <- max(nchar(tab$quantity)); w_v <- max(nchar(tab$value))
-  w_a <- max(nchar(tab$assumptions))
-  last <- -1
-  for (i in seq_len(nrow(tab))) {
-    step <- if (tab$step[i] != last) format(tab$step[i], width = 2) else "  "
-    last <- tab$step[i]
-    cat(step, "  ", formatC(tab$quantity[i], width = -w_q), "  ",
-        formatC(tab$value[i], width = w_v), "  ",
-        formatC(tab$assumptions[i], width = -w_a), "  ",
-        tab$interpretation[i], "\n", sep = "")
+  summary <- x$summary
+  counterfactual <- if (is.null(x$settings$g)) "uniform" else "custom g"
+  cat(
+    "GRIM aggregation  (rounding = ",
+    x$settings$rounding,
+    ", counterfactual = ",
+    counterfactual,
+    ")\n",
+    sep = ""
+  )
+  format_value <- function(value) {
+    formatC(value, digits = digits, format = "fg", flag = "#")
   }
-  if (any(s$step == 8)) {
-    cat("Note: lambda is a process parameter; prefer steps 0-6 as the ",
-        "headline for a single paper.\n", sep = "")
+  shown <- dplyr::if_else(
+    is.na(summary$value),
+    paste0(
+      "[",
+      format_value(summary$lower),
+      ", ",
+      format_value(summary$upper),
+      "]"
+    ),
+    dplyr::if_else(
+      summary$quantity %in%
+        c("n_values", "n_uninformative", "n_flagged_impossible", "k", "F"),
+      as.character(summary$value),
+      format_value(summary$value)
+    )
+  )
+  shown <- gsub("\\s+", "", shown)
+  width_quantity <- max(nchar(summary$quantity))
+  width_value <- max(nchar(shown))
+  width_assumptions <- max(nchar(summary$assumptions))
+  last <- -1
+  for (i in seq_len(nrow(summary))) {
+    step <- if (summary$step[i] != last) {
+      format(summary$step[i], width = 2)
+    } else {
+      "  "
+    }
+    last <- summary$step[i]
+    cat(
+      step,
+      "  ",
+      formatC(summary$quantity[i], width = -width_quantity),
+      "  ",
+      formatC(shown[i], width = width_value),
+      "  ",
+      formatC(summary$assumptions[i], width = -width_assumptions),
+      "  ",
+      summary$interpretation[i],
+      "\n",
+      sep = ""
+    )
+  }
+  if (any(summary$step == 8)) {
+    cat(
+      "Note: lambda is a process parameter; prefer steps 0-6 as the ",
+      "headline for a single paper.\n",
+      sep = ""
+    )
   }
   invisible(x)
 }
 
 # Internal: one-row wide version of a summary: points as `quantity`,
 # intervals as `quantity_lower` / `quantity_upper`.
-.grim_agg_wide <- function(s) {
+grim_aggregate_wide <- function(summary) {
   out <- list()
-  for (i in seq_len(nrow(s))) {
-    if (is.na(s$value[i]) && !is.na(s$lower[i])) {
-      out[[paste0(s$quantity[i], "_lower")]] <- s$lower[i]
-      out[[paste0(s$quantity[i], "_upper")]] <- s$upper[i]
+  interval <- grepl("^(theta|lambda_support_|lambda_ci_)", summary$quantity)
+  for (i in seq_len(nrow(summary))) {
+    if (interval[i]) {
+      out[[paste0(summary$quantity[i], "_lower")]] <- summary$lower[i]
+      out[[paste0(summary$quantity[i], "_upper")]] <- summary$upper[i]
     } else {
-      out[[s$quantity[i]]] <- s$value[i]
+      out[[summary$quantity[i]]] <- summary$value[i]
     }
   }
-  as.data.frame(out, check.names = FALSE)
+  tibble::as_tibble(out)
 }
 
 #' GRIM aggregation by group
 #'
-#' Runs [grim_aggregate()] separately within each group of `data` (e.g. one
-#' group per paper) and returns one row per group.
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 #'
-#' @param data A data frame as for [grim_aggregate()].
-#' @param by Character vector of grouping column names.
+#' Runs [grim_aggregate()] separately within each group of `data` (e.g. one
+#' group per paper) and returns one row per group. A missing `by` value forms
+#' its own group.
+#'
+#' @param data A data frame as for [grim_aggregate()]. Give per-row
+#'   `digits_x` and `items_averaged` as columns.
+#' @param by Character vector of grouping column names. They must not clash
+#'   with the output columns (such as `k`, `F`, `E` or `O_E`).
 #' @param ... Further arguments passed to [grim_aggregate()].
 #' @return A wide tibble with the grouping columns followed by one column per
 #'   point quantity and `_lower` / `_upper` columns per interval. Groups with
 #'   no informative values have `NA` for everything past `F`.
 #' @seealso [grim_aggregate()]
+#' @family GRIM aggregation
 #' @examples
 #' dat <- data.frame(
 #'   paper = rep(c("A", "B"), each = 4),
-#'   x = c("3.41", "2.87", "4.12", "3.05", "2.60", "3.93", "1.14", "2.29"),
+#'   x = c(3.41, 2.87, 4.12, 3.05, 2.60, 3.93, 1.14, 2.29),
 #'   n = c(28, 31, 45, 22, 37, 19, 26, 33)
 #' )
-#' grim_aggregate_by(dat, by = "paper")
+#' grim_aggregate_by(dat, by = "paper", digits_x = 2, items_averaged = 1)
 #' @export
 grim_aggregate_by <- function(data, by, ...) {
-  if (!all(by %in% names(data))) {
-    stop("`by` must name columns of `data`.", call. = FALSE)
+  if (!is.data.frame(data) || !is.character(by) || !all(by %in% names(data))) {
+    cli::cli_abort("{.arg by} must name columns of {.arg data}.")
   }
-  key <- interaction(data[by], drop = TRUE, lex.order = TRUE)
-  groups <- split(seq_len(nrow(data)), key)
-  wide <- lapply(groups, function(i) {
-    res <- grim_aggregate(data[i, , drop = FALSE], ...)
-    cbind(data[i[1], by, drop = FALSE], .grim_agg_wide(res$summary))
+  # sort by the grouping columns, NA last, and keep NA as its own group
+  ordering <- do.call(order, unname(as.list(data[by])))
+  key_parts <- purrr::map(data[by], function(column) {
+    paste0(is.na(column), column)
   })
-  # groups with k = 0 lack the later columns
-  cols <- unique(unlist(lapply(wide, names)))
-  wide <- lapply(wide, function(w) {
-    w[setdiff(cols, names(w))] <- NA_real_
-    w[cols]
-  })
-  out <- do.call(rbind, wide)
-  rownames(out) <- NULL
-  tibble::as_tibble(out)
+  key <- do.call(paste, c(key_parts, sep = "\r"))[ordering]
+  # unnamed, so that purrr's error context names the group's index, not its key
+  groups <- unname(split(ordering, factor(key, levels = unique(key))))
+  # bind_rows() fills the later columns that groups with k = 0 lack with NA
+  groups |>
+    purrr::map(function(rows) {
+      summary <- grim_aggregate(data[rows, , drop = FALSE], ...)$summary
+      wide <- grim_aggregate_wide(summary)
+      clash <- intersect(by, names(wide))
+      if (length(clash)) {
+        cli::cli_abort(
+          "{.arg by} column(s) {.arg {clash}} clash with output columns of the
+          same name. Rename them.",
+          call = NULL
+        )
+      }
+      dplyr::bind_cols(tibble::as_tibble(data[rows[1], by, drop = FALSE]), wide)
+    }) |>
+    dplyr::bind_rows()
 }
 
 #' GRIM aggregation across counterfactual digit distributions
+#'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 #'
 #' Runs [grim_aggregate()] under each digit distribution in `g_list` (plus
 #' the uniform one) so you can see whether conclusions hold across
@@ -578,28 +968,33 @@ grim_aggregate_by <- function(data, by, ...) {
 #'   `counterfactual`, `k`, `F`, `E`, `O_E`, `p_fewer_than_random` and
 #'   `p_more_than_random`.
 #' @seealso [grim_aggregate()]
+#' @family GRIM aggregation
 #' @examples
 #' dat <- data.frame(
-#'   x = c("3.41", "2.87", "4.12", "3.05", "2.66", "3.90"),
+#'   x = c(3.41, 2.87, 4.12, 3.05, 2.66, 3.90),
 #'   n = c(28, 31, 45, 22, 37, 19)
 #' )
 #' grim_sensitivity(dat, list(
 #'   avoid_0_5 = function(d) ifelse(d %in% c(0, 5), 0.5, 1),
 #'   heap_0_5  = function(d) ifelse(d %in% c(0, 5), 3, 1)
-#' ))
+#' ), digits_x = 2, items_averaged = 1)
 #' @export
 grim_sensitivity <- function(data, g_list, ...) {
   if (!is.list(g_list) || is.null(names(g_list)) || any(names(g_list) == "")) {
-    stop("`g_list` must be a named list of counterfactuals.", call. = FALSE)
+    cli::cli_abort("{.arg g_list} must be a named list of counterfactuals.")
   }
   if (!"uniform" %in% names(g_list)) {
     g_list <- c(list(uniform = NULL), g_list)
   }
   keep <- c("k", "F", "E", "O_E", "p_fewer_than_random", "p_more_than_random")
-  rows <- lapply(names(g_list), function(nm) {
-    s <- grim_aggregate(data, g = g_list[[nm]], ...)$summary
-    v <- stats::setNames(s$value[match(keep, s$quantity)], keep)
-    tibble::as_tibble(c(list(counterfactual = nm), as.list(v)))
-  })
-  do.call(rbind, rows)
+  names(g_list) |>
+    purrr::map(function(name) {
+      summary <- grim_aggregate(data, g = g_list[[name]], ...)$summary
+      values <- stats::setNames(
+        summary$value[match(keep, summary$quantity)],
+        keep
+      )
+      tibble::as_tibble(c(list(counterfactual = name), as.list(values)))
+    }) |>
+    dplyr::bind_rows()
 }

@@ -4,7 +4,7 @@
 \name{strait-package}
 \alias{strait}
 \alias{strait-package}
-\title{strait: Truncation-Induced Dependency among Summary Statistics}
+\title{strait: Bounds Checks for Reported Summary Statistics}
 \description{
 A forensic meta-science / trustworthiness-assessment toolkit for checking
 whether reported means, standard deviations and sample sizes measured on a
@@ -16,18 +16,61 @@ with a chosen set of constraints (scale limits or attained extremes, sample
 size, mean, granularity, and a reported Cronbach's alpha), in closed form.
 \code{brimmer()} turns those bounds into a report-level consistency
 verdict and its percent-of-maximum-possible (POMP) transforms;
-\code{brimmer_multiple()} applies it across a data frame. Companion
+\code{brimmer_batch()} applies it across a data frame. Companion
 functions trace the feasible envelope (\code{sd_bounds_curve()}), build the
 jointly GRIM-, GRIMMER- and bounds-consistent grid (\code{umbrella_data()}),
-and visualise both on the native and POMP scales (\code{plot_sd_bounds()},
-\code{plot_sd_bounds_pomp()}, \code{plot_umbrella()}).
+and visualise both on the native and POMP scales (\code{sd_bounds_plot()},
+\code{sd_bounds_pomp_plot()}, \code{umbrella_plot()}).
 }
+\section{Conventions}{
+
+\strong{Arguments.} Scale limits are \code{scale_min} and \code{scale_max}, and observed
+(attained) extremes \code{observed_min} and \code{observed_max}; the help pages and
+the accompanying article write them \eqn{l}, \eqn{u}, \eqn{a} and
+\eqn{b}. Reported values are \code{mean}, \code{sd} and \code{n}, each reported value has
+its decimal places in \verb{digits_<argument>} (\code{digits_mean}, \code{digits_sd}),
+as in scrutiny, and the number of items in a composite is \code{n_items}
+(\eqn{k} in the article). \code{granularity} is \code{"continuous"}, \code{"integer"} or
+\code{"quasiinteger"}, and \code{scoring} is \code{"singleitem"}, \code{"sumscored"} or
+\code{"meanscored"}. \code{rounding} takes roundwork's method names, \code{"up_or_down"}
+by default when values are reported. Functions that warn take
+\code{quiet = TRUE} to stay silent.
+
+\strong{Results.} The report checks (\code{\link[=brim]{brim()}}, \code{\link[=brimmer]{brimmer()}}, \code{\link[=brimmest]{brimmest()}} and
+their batch forms) return a tibble of class \code{strait_check} that leads with
+\code{check} (the test's name), \code{consistent} and \code{failed_tests}, has the
+check's own columns after them, and ends with \code{note}. Every test is exact
+(GRIM and GRIMMER come from scrutiny 1.0.0 or later), so \code{consistent} is
+\code{FALSE} only when no dataset has the reported statistics, and \code{NA} when
+an input is missing. Printing a result counts consistent and inconsistent
+reports.
+
+\strong{Batches.} Each check takes one report; \code{\link[=brimmer_batch]{brimmer_batch()}} and
+\code{\link[=brimmest_batch]{brimmest_batch()}} run it on every row of a data frame, taking per-row
+values from columns named like the arguments and constants from \code{...}.
+
+\strong{Lifecycle.} Functions whose method is still being validated carry an
+\emph{Experimental} badge on their help page and may change without a
+deprecation period: the SD plausibility model (\code{\link[=sd_plausibility]{sd_plausibility()}} and
+its helpers), GRIM aggregation (\code{\link[=grim_aggregate]{grim_aggregate()}} and its helpers) and
+the alpha-conditional bounds (\code{\link[=sd_bounds_alpha]{sd_bounds_alpha()}}, \code{\link[=v_max_alpha]{v_max_alpha()}}).
+The GRIM aggregation functions keep scrutiny's argument names
+(\code{digits_x}, \code{items_averaged}) because they are expected to move to
+scrutiny.
+}
+
 \seealso{
-The package README and vignette (\code{vignette("strait")}) for a
-worked example and the method background.
+\code{vignette("strait")} for a short tour, and the articles at
+\url{https://ianhussey.github.io/strait/} for choosing a check, checking
+tables, how the bounds are built and the experimental tools.
 }
 \author{
-\strong{Maintainer}: Ian Hussey \email{ian.hussey@unibe.ch} (\href{https://orcid.org/0000-0001-8906-7559}{ORCID})
+\strong{Maintainer}: Ian Hussey \email{ian.hussey@unibe.ch} (\href{https://orcid.org/0000-0001-8906-7559}{ORCID}) [copyright holder]
+
+Other contributors:
+\itemize{
+  \item Lukas Jung [contributor]
+  \item Jamie Cummins [contributor]
+}
 
 }
-\keyword{internal}

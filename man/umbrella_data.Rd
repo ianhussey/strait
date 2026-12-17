@@ -5,36 +5,40 @@
 \title{Build the GRIM x GRIMMER x bounds umbrella grid (full, with verdicts)}
 \usage{
 umbrella_data(
+  scale_min,
+  scale_max,
   n,
-  l,
-  u,
   digits = 2,
-  Z = "integer",
-  scoring = "singleitem",
+  granularity = c("integer", "quasiinteger", "continuous"),
+  scoring = c("singleitem", "sumscored", "meanscored"),
   n_items = 1,
   alpha = NULL,
   rounding = "up_or_down"
 )
 }
 \arguments{
-\item{n}{Integer scalar, sample size.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric or NULL, logical limits.}
 
-\item{l, u}{Numeric scalars, limits.}
+\item{n}{Whole number or NULL, sample size (\code{n >= 2} when given).}
 
 \item{digits}{Integer, reported decimal places (grid step \code{10^-digits}).}
 
-\item{Z}{granularity (default \code{"integer"}).}
+\item{granularity}{Response granularity (default \code{"integer"}).}
 
-\item{scoring, n_items}{As in \code{\link[=sd_bounds]{sd_bounds()}}.}
+\item{scoring}{"singleitem" (default), "sumscored", or "meanscored".}
+
+\item{n_items}{Positive whole number of response items (default 1). Must be
+1 for \code{scoring = "singleitem"}.}
 
 \item{alpha}{Optional reported Cronbach's alpha; when supplied the bounds each
 cell is tested against are the alpha-conditional ones, so the grid shows the
 jointly GRIM-, GRIMMER- and alpha-consistent tuples.}
 
-\item{rounding}{Rounding rule for mean and SD (default \code{"up_or_down"}).}
+\item{rounding}{Rounding method for mean and SD, named as in scrutiny
+(default \code{"up_or_down"}).}
 }
 \value{
-A data.frame: \code{mean}, \code{sd}, \code{min_sd}, \code{max_sd}, \code{in_bounds},
+A tibble: \code{mean}, \code{sd}, \code{min_sd}, \code{max_sd}, \code{in_bounds},
 \code{grimmer}, \code{consistent}. \code{grimmer} is evaluated only for SDs inside the
 sharp bounds (elsewhere the tuple is already inconsistent and \code{grimmer}
 is \code{NA}); GRIM-inconsistent means are pruned before any SD is tested,
@@ -44,7 +48,7 @@ which is why they are absent from the grid.
 For each reported mean on the \code{10^-digits} grid over \verb{[l, u]}, computes the
 SD-bounds envelope once, then evaluates every reported SD on the same grid
 from 0 up to that mean's ceiling, tagging each \verb{(mean, sd)} cell with the
-bounds-overlap and (under \code{Z = "integer"}) GRIMMER verdicts. This returns the
+bounds-overlap and (under \code{granularity = "integer"}) GRIMMER verdicts. This returns the
 FULL grid — feasible means x candidate SDs — with verdict columns, rather
 than only the passing tuples, so the plotting layer can render failures as
 well as the passing "umbrella".
@@ -52,9 +56,15 @@ well as the passing "umbrella".
 \examples{
 # the full grid of reportable (mean, sd) pairs for a small design
 # (a 3-point scale at 1 decimal place, to keep the example quick)
-grid <- umbrella_data(n = 12, l = 1, u = 3, digits = 1)
+grid <- umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits = 1)
 head(grid)
 
 # how many pairs survive every test
 table(grid$consistent)
 }
+\seealso{
+Other plot data: 
+\code{\link{sd_bounds_curve}()},
+\code{\link{sd_region_data}()}
+}
+\concept{plot data}

@@ -9,7 +9,7 @@
 \arguments{
 \item{object}{A \code{rho_corpus} object from \code{\link[=rho_corpus_fit]{rho_corpus_fit()}}.}
 
-\item{mu}{Mean proportions \eqn{(M - L)/(U - L)} at which to predict.}
+\item{mu}{Mean proportions \eqn{(mean - l)/(u - l)} at which to predict.}
 
 \item{...}{Unused.}
 }
@@ -20,5 +20,28 @@ error), \code{tau} (between-study SD) and \code{tau_total} \eqn{=\sqrt{\tau^2 +
 prediction's own uncertainty should count.
 }
 \description{
-Predict rho and tau from a corpus fit
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 }
+\examples{
+if (requireNamespace("metafor", quietly = TRUE)) {
+  set.seed(1)
+  corpus <- data.frame(
+    scale_min = 1, scale_max = 7, n = 40,
+    mean = round(runif(20, 2, 6), 2),
+    sd = round(runif(20, 1, 1.8), 2)
+  )
+  fit <- rho_corpus_fit(corpus)
+  predict(fit, mu = c(0.25, 0.5, 0.75))
+}
+}
+\seealso{
+\code{\link[=rho_corpus_fit]{rho_corpus_fit()}}
+
+Other plausibility: 
+\code{\link{bb_cumulants}()},
+\code{\link{rho_corpus_fit}()},
+\code{\link{rho_from_summary}()},
+\code{\link{s2_exact}()},
+\code{\link{sd_plausibility}()}
+}
+\concept{plausibility}

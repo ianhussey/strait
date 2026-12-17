@@ -5,45 +5,48 @@
 \title{BRIM: check a reported mean against the scale bounds}
 \usage{
 brim(
-  l = NULL,
-  u = NULL,
-  a = NULL,
-  b = NULL,
+  scale_min = NULL,
+  scale_max = NULL,
+  observed_min = NULL,
+  observed_max = NULL,
   n = NULL,
   mean = NULL,
-  mean_digits = NULL,
+  digits_mean = NULL,
   rounding = "up_or_down",
-  Z = c("continuous", "integer", "quasiinteger"),
+  granularity = c("continuous", "integer", "quasiinteger"),
   scoring = c("singleitem", "sumscored", "meanscored"),
   n_items = 1
 )
 }
 \arguments{
-\item{l, u}{Numeric scalars or NULL, logical limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric or NULL, logical limits.}
 
-\item{a, b}{Numeric scalars or NULL, observed (attained) extremes.}
+\item{observed_min, observed_max}{(\eqn{a}, \eqn{b} in the article) Numeric or NULL, observed (attained) extremes.}
 
-\item{n}{Integer scalar, sample size.}
+\item{n}{Whole number or NULL, sample size (\code{n >= 2} when given).}
 
-\item{mean}{Numeric scalar or NULL, the reported mean.}
+\item{mean}{Numeric or NULL, the reported mean.}
 
-\item{mean_digits}{Integer scalar or NULL, its reported decimal places
+\item{digits_mean}{Whole number or NULL, its reported decimal places
 (required when \code{mean} and \code{rounding} are both given).}
 
-\item{rounding}{Rounding rule for unrounding the reported values
-(default \code{"up_or_down"}); NULL treats inputs as exact. See
-\code{\link[=unround_interval]{unround_interval()}}.}
+\item{rounding}{Rounding method for unrounding the reported values, named
+as in scrutiny (default \code{"up_or_down"}); NULL treats inputs as exact. See
+\code{\link[=sd_bounds]{sd_bounds()}} and \code{\link[roundwork:unround]{roundwork::unround()}}.}
 
-\item{Z}{"continuous" (default), "integer", or "quasiinteger".}
+\item{granularity}{"continuous" (default), "integer", or "quasiinteger".}
 
 \item{scoring}{"singleitem" (default), "sumscored", or "meanscored".}
 
-\item{n_items}{Positive whole number of response items (default 1).}
+\item{n_items}{Positive whole number of response items (default 1). Must be
+1 for \code{scoring = "singleitem"}.}
 }
 \value{
-A one-row data.frame: \code{consistent} (logical), \code{failed_tests}
-(comma-separated, "" if none), \code{in_scale_range}, \code{grim}, the feasible mean
-band \code{band_lo} and \code{band_hi}, \code{pomp_mean}, and \code{note}.
+A tibble of class \code{strait_check}, one row per report (vectors
+work as in \code{\link[=brimmer]{brimmer()}}): \code{check} (\code{"brim"}),
+\code{consistent} (logical) and \code{failed_tests} (as in \code{\link[=brimmer]{brimmer()}}),
+\code{in_scale_range}, \code{grim}, the feasible mean band \code{min_mean} and
+\code{max_mean}, \code{pomp_mean}, and \code{note}.
 }
 \description{
 Bounds-Related Inconsistency of Means. The mean-side test: is the reported
@@ -58,7 +61,7 @@ observed minimum or maximum is reported.
 A thin wrapper on \code{\link[=brimmer]{brimmer()}} with no reported SD, so only the mean-side
 tests apply: \code{in_scale_range} (the reported mean's rounding interval must
 meet the feasible mean band, see \code{\link[=feasible_mean_band]{feasible_mean_band()}}) and, under
-\code{Z = "integer"} with \code{rounding}, scrutiny's \code{grim} verdict. GRIMMER is never
+\code{granularity = "integer"} with \code{rounding}, scrutiny's \code{grim} verdict. GRIMMER is never
 invoked, and the SD-side columns are omitted rather than returned as \code{NA}.
 
 The two tests are independent and name different defects: a mean can be out
@@ -67,16 +70,24 @@ the range but GRIM-impossible (3.51 at \code{n = 30}), or both (7.51).
 }
 \examples{
 # an ordinary mean on a 1-7 scale
-brim(l = 1, u = 7, n = 30, mean = 2.97, mean_digits = 2)
+brim(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2)
 
 # a mean above the scale maximum cannot be attained
-brim(l = 1, u = 7, n = 30, mean = 7.5, mean_digits = 1)
+brim(scale_min = 1, scale_max = 7, n = 30, mean = 7.5, digits_mean = 1)
 
 # attained extremes narrow the band, and can exclude a mean the bare
 # scale limits would allow
-brim(a = 1, b = 7, n = 30, mean = 1.10, mean_digits = 2)
+brim(observed_min = 1, observed_max = 7, n = 30, mean = 1.10, digits_mean = 2)
 }
 \seealso{
 \code{\link[=brimmer]{brimmer()}} for the SD-side test, \code{\link[=brimmest]{brimmest()}} for the exact
 certificate.
+
+Other report checks: 
+\code{\link{brimmer}()},
+\code{\link{brimmer_batch}()},
+\code{\link{brimmest}()},
+\code{\link{brimmest_batch}()},
+\code{\link{implied_range}()}
 }
+\concept{report checks}

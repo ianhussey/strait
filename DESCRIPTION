@@ -1,32 +1,44 @@
 Package: strait
 Title: Bounds Checks for Reported Summary Statistics
-Version: 0.4.13
-Authors@R:
-    person("Ian", "Hussey", , "ian.hussey@unibe.ch", role = c("aut", "cre"),
-           comment = c(ORCID = "0000-0001-8906-7559"))
-Description: Forensic meta-science tools for checking whether reported summary statistics measured on a bounded (truncated) scale are trustworthy and on the strait and narrow. When a measure has a known minimum and maximum, the reported mean constrains the standard deviation that is arithmetically possible, so the two are not independent. The package computes, in closed form, the smallest and largest sample standard deviations consistent with a reported mean, sample size and scale range, optionally sharpened by attained extremes, response granularity, or a reported Cronbach's alpha, and flags reports that fall outside those bounds as inconsistent. The idea extends granularity-based consistency checks such as GRIM and GRIMMER (Brown and Heathers (2017) <doi:10.1177/1948550616673876>) to the dispersion of truncated data. Helpers apply the check across a data frame, add percent-of-maximum-possible (POMP) transforms, visualise the feasible envelope of means and standard deviations, and enumerate the grid of jointly GRIM-, GRIMMER- and bounds-consistent values.
-URL: https://doi.org/10.5281/zenodo.21439905
+Version: 0.6.11
+Authors@R: c(
+    person("Ian", "Hussey", , "ian.hussey@unibe.ch", role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0000-0001-8906-7559")),
+    person("Lukas", "Jung", role = "ctb"),
+    person("Jamie", "Cummins", role = "ctb")
+  )
+Description: Forensic meta-science tools for checking whether reported summary statistics measured on a bounded (truncated) scale are trustworthy. When a measure has a known minimum and maximum, the reported mean constrains the standard deviation that is arithmetically possible, so the two are not independent. The package computes, in closed form, the smallest and largest sample standard deviations consistent with a reported mean, sample size and scale range, optionally sharpened by attained extremes, response granularity, or a reported Cronbach's alpha, and flags reports that fall outside those bounds as inconsistent. The idea extends granularity-based consistency checks such as GRIM (Brown and Heathers (2017) <doi:10.1177/1948550616673876>) and GRIMMER (Allard (2018) <https://aurelienallard.netlify.app/post/anaytic-grimmer-possibility-standard-deviations/>) to the dispersion of truncated data. Helpers apply the check across a data frame, add percent-of-maximum-possible (POMP) transforms, visualise the feasible envelope of means and standard deviations, and enumerate the grid of jointly GRIM-, GRIMMER- and bounds-consistent values.
+URL: https://github.com/ianhussey/strait, https://ianhussey.github.io/strait/
 BugReports: https://github.com/ianhussey/strait/issues
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
+RoxygenNote: 7.3.3
 Depends:
     R (>= 4.1)
 Imports:
-    ggplot2,
-    scrutiny,
+    cli (>= 3.0.0),
+    dplyr (>= 1.1.0),
+    ggplot2 (>= 3.4.0),
+    pillar,
+    purrr (>= 1.0.0),
+    rlang (>= 1.1.0),
+    roundwork (>= 0.2.0),
+    scrutiny (>= 1.0.0),
     splines,
     tibble
 Suggests:
     extraDistr,
     knitr,
     rmarkdown,
-    kableExtra,
     metafor,
+    shiny,
+    bslib,
     spelling,
     testthat (>= 3.0.0),
     unsum
 VignetteBuilder: knitr
 Language: en-GB
+Config/Needs/website: pkgdown
 Config/testthat/edition: 3
+Config/testthat/parallel: true

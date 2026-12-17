@@ -56,7 +56,7 @@ passes GRIM, and passes GRIMMER. No sample of nine integers between 1 and 5
 produces it:
 
 ```{r}
-brimmest(l = 1, u = 5, n = 9, mean = 1.3, sd = 0.9, digits = 1)
+brimmest(l = 1, u = 5, n = 9, mean = 1.3, sd = 0.9, digits_mean = 1, digits_sd = 1)
 ```
 
 This paper introduces the test that settles such cases. BRIMMEST (Bounds-Related
@@ -121,8 +121,8 @@ screen-passers into the truly possible and the blind spot.
 #| fig-cap: 'The blind spot of the closed-form screens. Every reportable (mean, SD) cell for a 1--5 scale, n = 9, one decimal place. Grey cells fail at least one closed-form test (bounds, GRIM, or GRIMMER). Blue cells pass the screens and are certified possible. Red cells pass every closed-form screen and are certified impossible: no sample of nine integers on 1--5 rounds to them. The annotated cell is the example from the introduction.'
 #| fig-width: 7
 #| fig-height: 4.5
-um <- umbrella_data(n = 9, l = 1, u = 5, digits = 1, Z = "integer")
-cert <- brimmest(l = 1, u = 5, n = 9, mean = um$mean, sd = um$sd, digits = 1)
+um <- umbrella_data(n = 9, l = 1, u = 5, digits = 1, granularity = "integer")
+cert <- brimmest(l = 1, u = 5, n = 9, mean = um$mean, sd = um$sd, digits_mean = 1, digits_sd = 1)
 
 um$status <- ifelse(!um$consistent, "fails a screen",
              ifelse(cert$possible, "possible", "blind spot"))
@@ -672,7 +672,7 @@ entirely. The verdict is returned per report, together with the rounding rules
 under which it is reachable:
 
 ```{r}
-brimmest(l = 1, u = 5, n = 9, digits = 1,
+brimmest(l = 1, u = 5, n = 9, digits_mean = 1, digits_sd = 1,
          mean = c(3.0, 1.3, 2.5, 2.0),
          sd   = c(1.0, 0.9, 1.2, 1.1))
 ```
@@ -700,7 +700,7 @@ lat  <- sd_region_data(l = 0, u = 3, n = 7, rule = "attainable")
 band <- sd_region_data(l = 0, u = 3, n = 7, rule = "quasi")
 
 ggplot() +
-  geom_ribbon(data = band, aes(x = mean, ymin = lo, ymax = hi),
+  geom_ribbon(data = band, aes(x = mean, ymin = min_sd, ymax = max_sd),
               fill = "grey88") +
   geom_point(data = lat, aes(mean, sd), size = 0.7, colour = "#1d4ed8") +
   labs(x = "mean", y = "SD") +
@@ -758,7 +758,7 @@ rounds to exactly this report under the named rule. Nothing is conditional.
 A **miss** proves impossibility only relative to the rounding rules admitted.
 A report unreachable under one convention may be reachable under another, and
 sources rarely state how they rounded. The default therefore admits both
-`half_up` and `half_down`, spanning the usual ambiguity about halves. The risk
+`up` and `down`, spanning the usual ambiguity about halves. The risk
 of narrowing is concrete:
 
 ```{r}
@@ -766,17 +766,17 @@ of narrowing is concrete:
 x <- c(rep(0, 9), 1, 1, 1)
 c(mean = mean(x), sd = sd(x))
 
-brimmest(l = 0, u = 6, n = 12, mean = 0.2, sd = 0.5, digits = 1)
+brimmest(l = 0, u = 6, n = 12, mean = 0.2, sd = 0.5, digits_mean = 1, digits_sd = 1)
 ```
 
 The exact mean is 0.25, which becomes "0.2" only when halves round down. A
-certification run with `rounding = "half_up"` alone would declare this real
+certification run with `rounding = "up"` alone would declare this real
 sample's report impossible. For forensic use the costly error is the false
 impossibility, so the rule set should be narrowed only when the source's
-convention is actually known. Note that `brimmest()` has no `"up_or_down"`
-option of the kind unrounding-based tests offer: the lattice is rounded
-forward, and forward rounding needs a definite direction; admitting several
-rules and taking the union plays the corresponding role.
+convention is actually known. The lattice is rounded forward, and forward
+rounding needs a definite direction, so the default `"up_or_down"` stands for
+the union of `"up"` and `"down"`, as `"ceiling_or_floor"` does for its two
+parts; `"even"` lets a tie go either way, as unrounding-based tests do.
 
 # Positioning: verdicts and witnesses
 
@@ -830,13 +830,13 @@ design. Reports sharing scale limits, $n$, and precision share a lattice, and
 the function vectorises over the reports:
 
 ```{r}
-brimmest(l = 1, u = 5, n = 9, digits = 1,
+brimmest(l = 1, u = 5, n = 9, digits_mean = 1, digits_sd = 1,
          mean = c(3.0, 1.3, 2.5), sd = c(1.0, 0.9, 1.2))
 ```
 
-Precision can differ between the mean and SD (`mean_digits`, `sd_digits`),
-and `infer_digits()` recovers the reported precision from the printed strings
-when trailing zeros make it ambiguous.
+Precision can differ between the mean and SD (`digits_mean`, `digits_sd`),
+and `scrutiny::decimal_places()` recovers the reported precision from the
+printed strings when trailing zeros make it ambiguous.
 
 Multi-item composites are supported through `scoring` and `n_items`. Sum
 scores of $k$ items on $[a, b]$ are integers on $[ka, kb]$ and reduce to the
@@ -846,7 +846,7 @@ possible on the mean-score grid can be declared impossible by screens that
 mishandle the granularity of multi-item scales, an error class we return to
 in section 8.
 
-Rounding rules beyond the defaults (`native`, `ceiling`, `floor`, `trunc`,
+Rounding rules beyond the defaults (`even`, `ceiling`, `floor`, `trunc`,
 `anti_trunc`) are available when a source's convention is known or under
 audit. The `rules` column of the output names which admitted rules reach each
 report, which is itself diagnostic: a report reachable only under an unusual
@@ -863,8 +863,8 @@ software class needs oracle-based testing, and both error directions occurred.
 
 **Missed impossibles** (scrutiny issue #85). A conjunction bug in GRIMMER's
 second and third component tests accepts some impossible reports. Witness:
-mean 0.11, SD 0.87, $n = 64$ on 0--6 is impossible under `half_up`, yet
-returned consistent. The same tuple is attainable under `half_down`, which is
+mean 0.11, SD 0.87, $n = 64$ on 0--6 is impossible under `up`, yet
+returned consistent. The same tuple is attainable under `down`, which is
 exactly the distinction an exact, rounding-aware oracle keeps straight and a
 closed-form implementation blurred.
 
@@ -1049,7 +1049,7 @@ $D(y) = ac^2 + b^2 - tc^2 - \sum y_i'^2 = jc^2 + b^2 - \sum y_i'^2 =
 d_j + \big(q_{\max}(jc+b, c-1) - \sum y_i'^2\big)$. $\square$
 
 **Theorem A6 (correctness and termination of the deficit recursion).** The
-procedure `.hit_deficit(M, c, ν, d_lo, d_hi)` of `R/certify-analytic.R`
+procedure `hit_deficit(M, c, ν, d_lo, d_hi)` of `R/certify-analytic.R`
 terminates and returns TRUE iff some $y \in \mathcal{C}(M, c, \nu)$ has
 $D(y) \in [d_{lo}, d_{hi}]$.
 
@@ -1079,8 +1079,8 @@ complete:
 
 **Theorem A7 (exactness of the certificate).** For a reported tuple, an
 admitted rounding rule, and a candidate sum $S$ with clipped integer window
-$[k_{lo}, k_{hi}]$ (sandwich-clipped and parity-aligned as in `.k_window`),
-`.analytic_window` returns TRUE iff some configuration attains
+$[k_{lo}, k_{hi}]$ (sandwich-clipped and parity-aligned as in `k_window`),
+`analytic_window` returns TRUE iff some configuration attains
 $Q \in [k_{lo}, k_{hi}]$ at sum $S$; consequently `brimmest(engine =
 "analytic")` returns *possible* iff some sample of $n$ integers on $[l, u]$
 rounds to the reported (mean, SD) under an admitted rule.
@@ -1096,12 +1096,12 @@ exhausted search is a proof of emptiness over the same clipped window (its
 orderings and prunes lose no multiset, by Lemmas A2–A3 applied at every
 node — the argument of section 4.5), and a budget-capped search falls
 through. What falls through is decided by
-`.hit_deficit`$(S, W, n, q_{\max} - k_{hi}, q_{\max} - k_{lo})$, which by
+`hit_deficit`$(S, W, n, q_{\max} - k_{hi}, q_{\max} - k_{lo})$, which by
 Theorem A6 decides exactly whether some deficit — equivalently some
 $Q \in [k_{lo}, k_{hi}]$ — is attained. The tuple-level claim follows by
 taking the union over the (finitely many) candidate sums generated by
 inverse rounding of the mean and the admitted rules, which is precisely the
-loop of `.certify_analytic`. $\square$
+loop of `certify_analytic`. $\square$
 
 ## A.4 The fringe: bands and the first-gap catalogue {.unnumbered}
 
@@ -1231,10 +1231,10 @@ match.
 
 | statement | implementation |
 |---|---|
-| Lemmas A1–A3 (parity, floor, ceiling) | `.k_window`, `.q_min_int`, `.q_max_cnt` |
-| Lemma A4 (reflection) | `.analytic_window`, first block |
-| Theorems A5–A6 (decomposition, recursion) | `.hit_deficit` |
-| Theorem A7 (certificate) | `.analytic_window`, `.certify_analytic` |
+| Lemmas A1–A3 (parity, floor, ceiling) | `k_window`, `q_min_int`, `q_max_cnt` |
+| Lemma A4 (reflection) | `analytic_window`, first block |
+| Theorems A5–A6 (decomposition, recursion) | `hit_deficit` |
+| Theorem A7 (certificate) | `analytic_window`, `certify_analytic` |
 | Proposition A9 ($D_{\min}$) | not needed at run time; predicts the phantom streaks of section 3 |
 
 The standing cross-check `engine = "both"` re-derives every verdict by the

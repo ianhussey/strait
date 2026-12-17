@@ -4,10 +4,10 @@
 \alias{sd_max_span}
 \title{Maximum SD given two limits only (no n)}
 \usage{
-sd_max_span(lower, upper)
+sd_max_span(scale_min, scale_max)
 }
 \arguments{
-\item{lower, upper}{Numeric scalars, the effective lower and upper limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars, the effective lower and upper limits.}
 }
 \value{
 \code{(upper - lower) / sqrt(2)}.
@@ -19,5 +19,18 @@ Valid whether the limits are walls or attained extremes.
 }
 \examples{
 # the n-free maximum for a 1-7 scale, attained at n = 2
-sd_max_span(lower = 1, upper = 7)
+sd_max_span(scale_min = 1, scale_max = 7)
 }
+\seealso{
+Other bound primitives: 
+\code{\link{sd_delta}()},
+\code{\link{sd_max_muilwijk}()},
+\code{\link{sd_max_span_n}()},
+\code{\link{sd_max_structure_s}()},
+\code{\link{sd_min_integer}()},
+\code{\link{sd_min_one_pin}()},
+\code{\link{sd_min_quasi_integer}()},
+\code{\link{sd_min_two_pin}()},
+\code{\link{v_max_alpha}()}
+}
+\concept{bound primitives}

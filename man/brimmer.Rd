@@ -5,56 +5,59 @@
 \title{BRIMMER: check a reported (mean, SD, n) against the SD bounds}
 \usage{
 brimmer(
-  l = NULL,
-  u = NULL,
-  a = NULL,
-  b = NULL,
+  scale_min = NULL,
+  scale_max = NULL,
+  observed_min = NULL,
+  observed_max = NULL,
   n = NULL,
   mean = NULL,
-  mean_digits = NULL,
+  digits_mean = NULL,
   sd = NULL,
-  sd_digits = NULL,
+  digits_sd = NULL,
   rounding = "up_or_down",
-  Z = c("continuous", "integer", "quasiinteger"),
+  granularity = c("continuous", "integer", "quasiinteger"),
   scoring = c("singleitem", "sumscored", "meanscored"),
   n_items = 1,
   alpha = NULL
 )
 }
 \arguments{
-\item{l, u}{Numeric scalars or NULL, logical limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric or NULL, logical limits.}
 
-\item{a, b}{Numeric scalars or NULL, observed (attained) extremes.}
+\item{observed_min, observed_max}{(\eqn{a}, \eqn{b} in the article) Numeric or NULL, observed (attained) extremes.}
 
-\item{n}{Integer scalar, sample size.}
+\item{n}{Whole number or NULL, sample size (\code{n >= 2} when given).}
 
-\item{mean}{Numeric scalar or NULL, the reported mean.}
+\item{mean}{Numeric or NULL, the reported mean.}
 
-\item{mean_digits}{Integer scalar or NULL, its reported decimal places
+\item{digits_mean}{Whole number or NULL, its reported decimal places
 (required when \code{mean} and \code{rounding} are both given).}
 
-\item{sd}{Numeric scalar or NULL, the reported SD — the thing being
+\item{sd}{Numeric or NULL, the reported SD — the thing being
 checked. NULL runs the mean-side tests only, which is what \code{\link[=brim]{brim()}}
 does; the SD columns are then \code{NA}.}
 
-\item{sd_digits}{Integer scalar or NULL, its reported decimal places
+\item{digits_sd}{Whole number or NULL, its reported decimal places
 (required when \code{rounding} is given).}
 
-\item{rounding}{Rounding rule for unrounding the reported values
-(default \code{"up_or_down"}); NULL treats inputs as exact. See
-\code{\link[=unround_interval]{unround_interval()}}.}
+\item{rounding}{Rounding method for unrounding the reported values, named
+as in scrutiny (default \code{"up_or_down"}); NULL treats inputs as exact. See
+\code{\link[=sd_bounds]{sd_bounds()}} and \code{\link[roundwork:unround]{roundwork::unround()}}.}
 
-\item{Z}{"continuous" (default), "integer", or "quasiinteger".}
+\item{granularity}{"continuous" (default), "integer", or "quasiinteger".}
 
 \item{scoring}{"singleitem" (default), "sumscored", or "meanscored".}
 
-\item{n_items}{Positive whole number of response items (default 1).}
+\item{n_items}{Positive whole number of response items (default 1). Must be
+1 for \code{scoring = "singleitem"}.}
 
-\item{alpha}{Numeric scalar or NULL, reported Cronbach's alpha.}
+\item{alpha}{Numeric or NULL, reported Cronbach's alpha (requires
+\code{scoring = "sumscored"} or \code{"meanscored"}).}
 }
 \value{
-A one-row data.frame: \code{consistent} (logical), \code{failed_tests}
-(comma-separated names, "" if none), then the \code{\link[=sd_bounds]{sd_bounds()}} columns
+A tibble of class \code{strait_check}, one row per report: \code{check} (\code{"brimmer"}),
+\code{consistent} (logical), \code{failed_tests} (comma-separated
+test names, "" if none), then the \code{\link[=sd_bounds]{sd_bounds()}} columns
 \code{min_sd}, \code{max_sd}, \code{feasible}, the BRIM predicate \code{in_scale_range}, then
 \code{grim}, \code{grimmer}, \code{sd_in_bounds}, the
 percent-of-maximum-possible transforms \code{pomp_mean}, \code{pomp_sd_parity}
@@ -80,29 +83,39 @@ GRIM: it applies the mean-side test and then adds the SD-side one. A report
 is consistent only if every applicable test passes, and each names a
 distinct defect.
 
-Tests applied (each only when its inputs are present):
+Tests applied (each only when its inputs are present), by the name
+\code{failed_tests} gives them:
 \itemize{
-\item \code{in_scale_range} — the BRIM predicate: can the reported mean's rounding
+\item \code{brim} (column \code{in_scale_range}) — the BRIM predicate: can the reported mean's rounding
 interval meet the feasible mean band at all? Bounds only, independent of
 granularity; with attained extremes the band narrows (see
 \code{\link[=feasible_mean_band]{feasible_mean_band()}}). Run by \code{\link[=brim]{brim()}} on its own.
-\item \code{bounds} — does the reported SD's own rounding interval overlap
+\item \code{brimmer} (column \code{sd_in_bounds}) — does the reported SD's own rounding
+interval overlap
 \verb{[min_sd, max_sd]}? (The package's validated mathematics.)
 \item \code{feasibility} — a residual: the constraint set admits no sample for a
 reason none of the other tests already accounts for, such as an alpha
 floor exceeding the alpha ceiling. An out-of-range mean reports as
-\code{in_scale_range} and a granular-impossible one as \code{grim}, so neither
+\code{brim} and a granular-impossible one as \code{grim}, so neither
 double-counts here.
-\item \code{grim}, \code{grimmer} — scrutiny's verdicts, deferred verbatim (only under
-\code{Z = "integer"} with \code{rounding}). NOTE scrutiny's GRIMMER (and, under
-\code{rounding = "up"}, GRIM) have documented floating-point boundary bugs,
-including false flags under the default rounding. When GRIMMER is the ONLY
-failing test, the note says so explicitly, since that pattern matches
-the documented false-flag family.
+\item \code{grim}, \code{grimmer} — scrutiny's GRIM and GRIMMER results (only under
+\code{granularity = "integer"} with \code{rounding}). Since scrutiny 1.0.0 both
+are exact: GRIMMER passes if and only if some sample of whole numbers
+has the reported mean and SD (except that \code{rounding = "even"} lets a
+tie round either way). GRIMMER is nested on GRIM, so when GRIM fails,
+\code{grimmer} is \code{NA} (not tested).
 }
 
-\code{consistent} is TRUE iff every applicable test passes. \code{failed_tests}
-names the failures (empty string if none).
+\code{consistent} is TRUE iff every applicable test passes; every test is
+exact, so \code{FALSE} means no dataset has the reported statistics.
+\code{failed_tests} names the failures (empty string if none). As in scrutiny,
+a missing value among the inputs gives a missing result: \code{consistent} and
+\code{failed_tests} are \code{NA}, and \code{note} names the missing input.
+
+\strong{Vectors.} As in \code{\link[=sd_bounds]{sd_bounds()}}, the numeric arguments and \code{rounding}
+may be vectors of length 1 or one common length, one report per element,
+giving one row each. \code{\link[=brimmer_batch]{brimmer_batch()}} does the same from a data frame's
+columns and can return the inputs beside the results.
 
 Unlike \code{\link[=sd_bounds]{sd_bounds()}}, \code{rounding} here defaults to \code{"up_or_down"} — a
 report-checking context virtually always deals with rounded values. Pass
@@ -112,19 +125,32 @@ unused).
 \examples{
 # a perfectly ordinary report on a 1-7 scale
 # (witnessed by c(rep(1, 20), rep(7, 9), 6): mean 2.9667, sd 2.8343)
-brimmer(l = 1, u = 7, n = 30, mean = 2.97, mean_digits = 2,
-        sd = 2.83, sd_digits = 2, Z = "integer")
+brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
+        sd = 2.83, digits_sd = 2, granularity = "integer")
 
-# SD below the quasi-integer floor: inconsistent via the bounds test
-brimmer(l = 1, u = 7, n = 30, mean = 2.97, mean_digits = 2,
-        sd = 0.10, sd_digits = 2, Z = "quasiinteger")
+# SD below the quasi-integer floor: impossible, failing the brimmer test
+brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 2.97, digits_mean = 2,
+        sd = 0.10, digits_sd = 2, granularity = "quasiinteger")
 
-# GRIM-impossible mean: inconsistent via feasibility (and grim)
-brimmer(l = 1, u = 7, n = 30, mean = 3.51, mean_digits = 2,
-        sd = 1.00, sd_digits = 2, Z = "integer")
+# GRIM-inconsistent mean: fails grim (GRIMMER is then not tested)
+brimmer(scale_min = 1, scale_max = 7, n = 30, mean = 3.51, digits_mean = 2,
+        sd = 1.00, digits_sd = 2, granularity = "integer")
+
+# several reports at once: one row each
+brimmer(scale_min = 1, scale_max = 7, n = 30, mean = c(2.97, 3.51),
+        digits_mean = 2, sd = c(2.83, 1.00), digits_sd = 2,
+        granularity = "integer")
 }
 \seealso{
 \code{\link[=brim]{brim()}} for the mean-side test, \code{\link[=brimmest]{brimmest()}} for the exact
 certificate that settles what this test can only screen, and
-\code{\link[=brimmer_multiple]{brimmer_multiple()}} to apply this across a data frame.
+\code{\link[=brimmer_batch]{brimmer_batch()}} to apply this across a data frame.
+
+Other report checks: 
+\code{\link{brim}()},
+\code{\link{brimmer_batch}()},
+\code{\link{brimmest}()},
+\code{\link{brimmest_batch}()},
+\code{\link{implied_range}()}
 }
+\concept{report checks}

@@ -1,37 +1,31 @@
-## Submission
+## R CMD check results
 
-This is a new submission.
+0 errors | 0 warnings | 1 note
 
-The package was developed under the name `tides` and renamed to `strait`
-before submission, to avoid a case-insensitive collision with the existing
-CRAN package `Tides`. It has not previously been submitted to CRAN under
-either name.
+* This is a new submission.
+* "Possibly misspelled words in DESCRIPTION: Allard, Cronbach's, Heathers".
+  These are spelled correctly: Allard and Heathers are cited authors, and
+  Cronbach's alpha is a standard reliability statistic.
+
+## Notes
+
+* All examples run; none are wrapped in `\dontrun{}` or `\donttest{}`.
+* Some domain terms flagged by the spell checker are intentional (for
+  example GRIM, GRIMMER, POMP, Allard) and are listed in `inst/WORDLIST`.
+* The package contains no compiled code and writes no files.
+* `run_app()` starts the bundled 'Shiny' app (in `inst/apps/`), so its
+  example runs only in interactive sessions; 'shiny' and 'bslib' are in
+  Suggests.
 
 ## Test environments
 
-* local macOS 26.5 (aarch64), R 4.5.2
-
-## R CMD check results
-
-0 errors | 0 warnings | 2 notes.
-
-* "New submission" — expected for a first submission.
-* "Skipping checking HTML validation: 'tidy' doesn't look like recent enough
-  HTML Tidy" — a property of the HTML Tidy binary on the local machine, not of
-  the package.
-
-## Notes for the reviewer
-
-* The package contains no compiled code. It writes no files, and does not
-  modify the user's options, graphics parameters or working directory.
-* The granularity tests GRIM and GRIMMER are deferred to the `scrutiny`
-  package rather than reimplemented. `scrutiny` and `ggplot2` are the only
-  dependencies.
-* All exported functions have running examples. Two examples in
-  `plot_sd_region()` that enumerate the attainable (mean, SD) lattice are
-  wrapped in `\donttest{}`; they complete in a few seconds and pass under
-  `--run-donttest`.
-* `Language` is `en-GB`. Domain terms, cited author surnames and possessive
-  forms that the spell checker does not recognise are recorded in
-  `inst/WORDLIST`, so `spelling::spell_check_package()` reports nothing.
-* The reference in the Description field is given as `Authors (year) <doi:...>`.
+* local macOS Tahoe 26.6 (aarch64), R 4.5.2: `devtools::check(remote = TRUE,
+  manual = TRUE)`, 0 errors, 0 warnings, 1 NOTE (New submission)
+  (2026-12-14, strait 0.6.7)
+* `urlchecker::url_check()`: only <https://doi.org/10.1177/1948550616673876>
+  returns 403, because the publisher (SAGE) blocks automated requests; the DOI
+  resolves in a browser.
+* GitHub Actions: macOS and Windows (release), Ubuntu (release, oldrel-1)
+* win-builder (Windows Server 2022), R-release 4.6.2: 1 NOTE (above)
+  (strait 0.6.10)
+* win-builder, R-devel: result pending

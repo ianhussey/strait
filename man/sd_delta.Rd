@@ -4,14 +4,14 @@
 \alias{sd_delta}
 \title{The count-parity correction to the mean-conditional ceiling}
 \usage{
-sd_delta(mean, n, lower, upper, tol = 1e-09)
+sd_delta(mean, n, scale_min, scale_max, tol = 1e-09)
 }
 \arguments{
 \item{mean}{Numeric vector, mean(s) in \verb{[lower, upper]}.}
 
 \item{n}{Integer scalar, sample size, \code{n >= 2}.}
 
-\item{lower, upper}{Numeric scalars, the effective limits.}
+\item{scale_min, scale_max}{(\eqn{l}, \eqn{u} in the article) Numeric scalars, the effective limits.}
 
 \item{tol}{Tolerance for snapping a near-whole count to whole.}
 }
@@ -48,10 +48,10 @@ point give exactly 1.
 }
 \examples{
 # whole counts at the midpoint of a 1-5 scale at n = 7: delta = 6/7
-sd_delta(mean = 3, n = 7, lower = 1, upper = 5)
+sd_delta(mean = 3, n = 7, scale_min = 1, scale_max = 5)
 
 # close to a limit the ceiling is barely attainable
-sd_delta(mean = 1.07, n = 7, lower = 1, upper = 5)
+sd_delta(mean = 1.07, n = 7, scale_min = 1, scale_max = 5)
 
 # it is exactly the gap between the two ceilings strait already exports
 m <- c(2, 3, 4)
@@ -61,4 +61,16 @@ sd_max_muilwijk(m, 7, 1, 5)^2 * sd_delta(m, 7, 1, 5)
 \seealso{
 \code{\link[=sd_max_muilwijk]{sd_max_muilwijk()}} for the uncorrected arch,
 \code{\link[=sd_max_structure_s]{sd_max_structure_s()}} for the corrected maximum.
+
+Other bound primitives: 
+\code{\link{sd_max_muilwijk}()},
+\code{\link{sd_max_span}()},
+\code{\link{sd_max_span_n}()},
+\code{\link{sd_max_structure_s}()},
+\code{\link{sd_min_integer}()},
+\code{\link{sd_min_one_pin}()},
+\code{\link{sd_min_quasi_integer}()},
+\code{\link{sd_min_two_pin}()},
+\code{\link{v_max_alpha}()}
 }
+\concept{bound primitives}

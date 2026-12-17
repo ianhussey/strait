@@ -4,16 +4,22 @@
 \alias{sd_min_two_pin}
 \title{Minimum SD with both observed extremes attained (two-pin floor)}
 \usage{
-sd_min_two_pin(a, b, n, mean = NULL, Z = "continuous")
+sd_min_two_pin(
+  observed_min,
+  observed_max,
+  n,
+  mean = NULL,
+  granularity = "continuous"
+)
 }
 \arguments{
-\item{a, b}{Numeric scalars, observed minimum and maximum (attained).}
+\item{observed_min, observed_max}{(\eqn{a}, \eqn{b} in the article) Numeric scalars, observed minimum and maximum (attained).}
 
 \item{n}{Integer scalar, sample size, \code{n >= 2}.}
 
 \item{mean}{Numeric scalar or NULL. If NULL, the mean-agnostic floor.}
 
-\item{Z}{One of "continuous", "integer", "quasiinteger".}
+\item{granularity}{One of "continuous", "integer", "quasiinteger".}
 }
 \value{
 Numeric scalar, the minimum sample SD.
@@ -30,9 +36,22 @@ function does not check it.
 }
 \examples{
 # mean-agnostic floor: one observation pinned at each observed extreme
-sd_min_two_pin(a = 1, b = 7, n = 30)
+sd_min_two_pin(observed_min = 1, observed_max = 7, n = 30)
 
 # knowing the mean sharpens it, and granularity sharpens it again
-sd_min_two_pin(a = 1, b = 7, n = 30, mean = 3)
-sd_min_two_pin(a = 1, b = 7, n = 30, mean = 3, Z = "integer")
+sd_min_two_pin(observed_min = 1, observed_max = 7, n = 30, mean = 3)
+sd_min_two_pin(observed_min = 1, observed_max = 7, n = 30, mean = 3, granularity = "integer")
 }
+\seealso{
+Other bound primitives: 
+\code{\link{sd_delta}()},
+\code{\link{sd_max_muilwijk}()},
+\code{\link{sd_max_span}()},
+\code{\link{sd_max_span_n}()},
+\code{\link{sd_max_structure_s}()},
+\code{\link{sd_min_integer}()},
+\code{\link{sd_min_one_pin}()},
+\code{\link{sd_min_quasi_integer}()},
+\code{\link{v_max_alpha}()}
+}
+\concept{bound primitives}
