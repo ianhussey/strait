@@ -13,6 +13,8 @@
 ^paper$
 ^inst/apps/.*/rsconnect$
 ^dev$
+^man/figures/logo\.R$
+^man/figures/logo-large\.png$
 ^CITATION\.cff$
 ^TODO\.md$
 ^\.claude$
