@@ -35,6 +35,10 @@ ENVELOPE_GRID_POINTS <- 401
 COLOUR_CONSISTENT <- "#0047ff"
 COLOUR_INCONSISTENT <- "#ff2a00"
 
+# Observed and model-predicted results in grim_aggregate_plot(). Different from
+# the two above, because these colours are not verdicts.
+COLOURS_GRIM_BASIS <- c("Observed" = "#1f64a8", "Model-predicted" = "#c2570c")
+
 # The rlang data pronoun, bound here so that tidy-eval code can name columns as
 # `.data$x` without an @importFrom directive. A data mask shadows this binding
 # with its own pronoun; the binding exists so that R CMD check sees a

@@ -18,7 +18,9 @@ with the output columns (such as \code{k}, \code{F}, \code{E} or \code{O_E}).}
 \value{
 A wide tibble with the grouping columns followed by one column per
 point quantity and \verb{_lower} / \verb{_upper} columns per interval. Groups with
-no informative values have \code{NA} for everything past \code{F}.
+no informative values have \code{NA} for everything past \code{F}. To compare
+articles, start with \code{F}, \code{k}, \code{E}, \code{lambda_mle} and
+\code{lambda_support_8_lower} / \verb{_upper}, and check \code{model_rejected}.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
@@ -34,13 +36,16 @@ dat <- data.frame(
   x = c(3.41, 2.87, 4.12, 3.05, 2.60, 3.93, 1.14, 2.29),
   n = c(28, 31, 45, 22, 37, 19, 26, 33)
 )
-grim_aggregate_by(dat, by = "paper", digits_x = 2, items_averaged = 1)
+res <- grim_aggregate_by(dat, by = "paper", digits_x = 2, items_averaged = 1)
+res[, c("paper", "F", "k", "E", "lambda_mle", "model_rejected")]
 }
 \seealso{
-\code{\link[=grim_aggregate]{grim_aggregate()}}
+\code{\link[=grim_aggregate]{grim_aggregate()}}, and \code{\link[=grim_aggregate_plot]{grim_aggregate_plot()}} to plot the result.
 
 Other GRIM aggregation: 
 \code{\link{grim_aggregate}()},
+\code{\link{grim_aggregate_plot}()},
+\code{\link{grim_nearby_n}()},
 \code{\link{grim_sensitivity}()}
 }
 \concept{GRIM aggregation}

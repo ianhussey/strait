@@ -52,7 +52,8 @@ values from columns named like the arguments and constants from \code{...}.
 \strong{Lifecycle.} Functions whose method is still being validated carry an
 \emph{Experimental} badge on their help page and may change without a
 deprecation period: the SD plausibility model (\code{\link[=sd_plausibility]{sd_plausibility()}} and
-its helpers), GRIM aggregation (\code{\link[=grim_aggregate]{grim_aggregate()}} and its helpers) and
+its helpers), GRIM aggregation (\code{\link[=grim_aggregate]{grim_aggregate()}}, \code{\link[=grim_aggregate_by]{grim_aggregate_by()}},
+\code{\link[=grim_sensitivity]{grim_sensitivity()}}, \code{\link[=grim_aggregate_plot]{grim_aggregate_plot()}}, \code{\link[=grim_nearby_n]{grim_nearby_n()}}) and
 the alpha-conditional bounds (\code{\link[=sd_bounds_alpha]{sd_bounds_alpha()}}, \code{\link[=v_max_alpha]{v_max_alpha()}}).
 The GRIM aggregation functions keep scrutiny's argument names
 (\code{digits_x}, \code{items_averaged}) because they are expected to move to

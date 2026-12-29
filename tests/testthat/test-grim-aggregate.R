@@ -272,3 +272,154 @@ test_that("grim_aggregate_by keeps NA groups and rejects clashing names", {
     "clash"
   )
 })
+
+# ---- inconsistent values R, headline and basis -------------------------------
+
+# P(F' = F) for each R = 0, ..., k, by listing every set of R inconsistent
+# values and every pattern of inconsistencies among them.
+enumerate_prob <- function(q, F) {
+  k <- length(q)
+  sets <- as.matrix(expand.grid(rep(list(0:1), k)))
+  prob <- matrix(0, k + 1, k + 1)
+  for (i in seq_len(nrow(sets))) {
+    pmf <- poisbinom_pmf(q[sets[i, ] == 1])
+    r <- sum(sets[i, ])
+    prob[r + 1, seq_along(pmf)] <- prob[r + 1, seq_along(pmf)] + pmf
+  }
+  prob / choose(k, 0:k)
+}
+
+test_that("R likelihood and tails equal full enumeration, equal and mixed q", {
+  cases <- list(
+    list(q = rep(0.8, 6), f = c(1, 1, 0, 0, 0, 1)),
+    list(q = c(0.8, 0.8, 0.5, 0.1, 0.1, 0.7), f = c(1, 0, 0, 1, 0, 0)),
+    list(q = c(0.8, 0.1, 0.4, 0.99), f = c(0, 0, 0, 0)),
+    list(q = c(0.3, 0.6, 0.2), f = c(1, 1, 1))
+  )
+  for (case in cases) {
+    q <- case$q
+    f <- case$f
+    k <- length(q)
+    F <- sum(f)
+    prob <- enumerate_prob(q, F)
+    tails <- inconsistent_tails(q, F)
+    expect_equal(tails$lower, rowSums(prob[, 0:F + 1, drop = FALSE]))
+    expect_equal(tails$upper, rowSums(prob[, F:k + 1, drop = FALSE]))
+
+    # likelihood of the observed pattern: average over sets holding all inconsistencies
+    sets <- as.matrix(expand.grid(rep(list(0:1), k)))
+    lik <- numeric(k + 1)
+    for (i in seq_len(nrow(sets))) {
+      s <- sets[i, ]
+      if (all(s[f == 1] == 1)) {
+        lik[sum(s) + 1] <- lik[sum(s) + 1] +
+          prod(q[f == 1]) * prod(1 - q[f == 0 & s == 1])
+      }
+    }
+    lik <- (lik / choose(k, 0:k))[F:k + 1]
+    expect_equal(inconsistent_rel_lik(q[f == 0], k), lik / max(lik))
+  }
+})
+
+test_that("R likelihood is C(R, F) (1 - q)^(R - F) when q is equal", {
+  R <- 4:12
+  expected <- choose(R, 4) * 0.2^(R - 4)
+  expect_equal(inconsistent_rel_lik(rep(0.8, 8), 12), expected / max(expected))
+})
+
+n20 <- data.frame(
+  x = c(3.15, 2.80, 4.05, 3.60, 2.95, 3.30, 4.20, 3.42, 2.87, 3.71),
+  n = 20
+)
+n90 <- data.frame(
+  x = c(3.14, 2.81, 4.07, 3.62, 2.94, 3.31, 4.18, 3.45, 2.85, 3.75),
+  n = 90
+)
+bounds <- function(res, quantity) {
+  c(get(res, quantity, "lower"), get(res, quantity, "upper"))
+}
+
+test_that("3 of 10 inconsistencies: a low rate fits n = 20, a rate of 1 fits n = 90", {
+  # expected values from separate calculations outside this package
+  low <- agg(n20)
+  high <- agg(n90)
+  for (res in list(low, high)) {
+    expect_equal(get(res, "F"), 3)
+    expect_equal(bounds(res, "theta"), c(0.3, 1))
+    expect_equal(bounds(res, "R_possible"), c(3, 10))
+    expect_equal(get(res, "model_rejected"), 0)
+  }
+  expect_equal(get(low, "E"), 8)
+  expect_equal(get(low, "R_est"), 3.75)
+  expect_equal(get(low, "lambda_mle"), 0.375)
+  expect_equal(bounds(low, "lambda_support_8"), c(0.0989, 0.7732), tolerance = 1e-3)
+  expect_equal(bounds(low, "R_support_8"), c(3, 6))
+  expect_equal(bounds(low, "R_exact_95"), c(3, 7))
+
+  expect_equal(get(high, "E"), 1)
+  expect_equal(get(high, "lambda_mle"), 1)
+  expect_equal(bounds(high, "lambda_support_8"), c(0.4337, 1), tolerance = 1e-3)
+  expect_equal(bounds(high, "R_support_8"), c(5, 10))
+  expect_equal(bounds(high, "R_exact_95"), c(7, 10))
+  expect_equal(get(high, "p_more_than_random"), 0.07019, tolerance = 1e-3)
+})
+
+test_that("the exact interval for R is NA exactly when the model is rejected", {
+  # q = 0.1: P(F' >= 4) = 0.013 if all 10 values are inconsistent
+  x <- n90$x
+  x[1] <- 3.15
+  res <- agg(data.frame(x = x, n = 90))
+  expect_equal(get(res, "F"), 4)
+  expect_equal(get(res, "model_rejected"), 1)
+  expect_equal(bounds(res, "R_exact_95"), c(NA_real_, NA_real_))
+  expect_equal(bounds(res, "R_possible"), c(4, 10))
+  expect_output(print(res), "Model rejected")
+  # a higher level moves both together
+  res <- agg(data.frame(x = x, n = 90), conf_level_R = 0.99)
+  expect_equal(get(res, "model_rejected"), 0)
+  expect_false(anyNA(bounds(res, "R_exact_99")))
+  expect_error(agg(n90, conf_level_R = 95), "conf_level_R")
+})
+
+test_that("intervals for R lie within F to k, also without or with only inconsistencies", {
+  none <- agg(data.frame(x = c(3.15, 2.80, 4.05), n = 20))
+  expect_equal(bounds(none, "R_possible"), c(0, 3))
+  expect_equal(get(none, "R_est"), 0)
+  expect_equal(bounds(none, "R_support_8")[1], 0)
+  all_fail <- agg(data.frame(x = c(3.42, 2.87, 3.71), n = 20))
+  expect_equal(bounds(all_fail, "R_support_8"), c(3, 3))
+  expect_equal(bounds(all_fail, "R_exact_95"), c(3, 3))
+})
+
+test_that("summary$basis splits observed from model-predicted; print shows both", {
+  res <- agg(n90)
+  basis <- setNames(res$summary$basis, res$summary$quantity)
+  expect_true(all(
+    basis[c("N", "k", "F", "theta", "R_possible")] == "observed"
+  ))
+  expect_true(all(
+    basis[c("E", "R_est", "lambda_mle", "R_support_8", "lambda_support_8")] ==
+      "model-predicted"
+  ))
+  out <- paste(capture.output(print(res)), collapse = "\n")
+  expect_match(out, "experimental")
+  expect_match(out, "Observed\n.*GRIM inconsistencies, F of k +3 of 10")
+  expect_match(out, "Model-predicted\n.*Expected GRIM inconsistencies.* 1\\.00\n")
+  expect_match(out, "1/8 support interval +\\[0\\.43, 1\\.00\\]")
+})
+
+test_that("printing copes with values that cannot fail and mixed n", {
+  expect_output(print(agg(data.frame(x = 3.14, n = 150))), "Not testable")
+  expect_output(print(agg(rbind(n20, n90))), "20 to 90")
+  # a small rate is not printed as 0.00
+  expect_equal(format_share(c(0, 0.004, 0.5, 0.999, 1)),
+               c("0.00", "<0.01", "0.50", ">0.99", "1.00"))
+})
+
+test_that("the exact interval says so when it is not computed", {
+  q <- c(rep(0.8, 300), rep(0.1, 300))
+  rows <- grim_aggregate_inconsistent_rows(rep(0, 600), q, 8, 0.95)
+  expect_match(rows[[2]]$interpretation, "not computed")
+  rows <- grim_aggregate_inconsistent_rows(rep(0, 600), rep(0.1, 600), 8, 0.95)
+  expect_false(is.na(rows[[2]]$upper))
+})

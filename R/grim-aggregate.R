@@ -2,18 +2,24 @@
 # small set of quantities, each tagged with the assumptions it rests on.
 #
 # The design principle is an assumption ladder. Step 0-2 are deterministic
-# counts; step 3 is a partial-identification bound that needs only A0; steps
-# 4-6 compare the observed failures with what uniform-random values would
+# counts; step 3 is the possible range, which needs only A0; steps
+# 4-6 compare the observed inconsistencies with what inconsistent values would
 # produce; steps 7-8 fit a mixture model; step 9 compares against a
 # user-supplied authentic baseline. The user stops at whichever rung they are
 # willing to defend. See paper/grim-aggregation/ for the derivations.
 #
 # Assumption labels:
 #   A0  no authentic failures: correct values never fail GRIM
-#   U   uniform counterfactual: a non-genuine value is equally likely to be
+#   U   uniform counterfactual: an inconsistent value is equally likely to be
 #       any value on the reporting grid (or distributed as `g`)
 #   I   independence: values pass or fail independently
-#   M   mixture: each value is non-genuine with probability lambda
+#   X   exchangeability: which values are inconsistent is unrelated to q
+#   M   mixture: each value is inconsistent with probability lambda
+#
+# An "inconsistent" value does not match its data, whether or not GRIM detects
+# it. "GRIM-inconsistent" values, and "GRIM inconsistencies", are detected ones.
+# R is the number of inconsistent values among the k informative ones.
+#
 #   B   authentic baseline: an authentic value fails with probability eps_i
 
 # Grid-consistency vectors, keyed by "digits|n|items|rounding|threshold|
@@ -152,7 +158,7 @@ poisbinom_tails <- function(prob, f) {
 
 # Internal: mixture log-likelihood and its maximiser on [0, 1].
 lambda_loglik <- function(lambda, f, q) {
-  # sum over failures only: 0 * log(0) is NaN in R, but the term is absent
+  # sum over inconsistencies only: 0 * log(0) is NaN in R, but the term is absent
   sum(log(lambda * q[f == 1])) + sum(log1p(-lambda * q[f == 0]))
 }
 
@@ -199,7 +205,7 @@ lambda_ci <- function(f, q, conf_level, quiet = FALSE) {
   lower_gap <- function(l) poisbinom_tails(l * q, F)[["lower"]] - alpha_half
   if (F > 0 && upper_gap(1) < 0) {
     if (!quiet) cli::cli_warn(
-      "Even lambda = 1 makes {F} or more failures less likely than
+      "Even lambda = 1 makes {F} or more inconsistencies less likely than
       (1 - conf_level) / 2: the mixture model is rejected, so the confidence
       interval is NA."
     )
@@ -216,6 +222,82 @@ lambda_ci <- function(f, q, conf_level, quiet = FALSE) {
     stats::uniroot(lower_gap, c(0, 1), tol = 1e-10)$root
   }
   c(lower, upper)
+}
+
+# Internal: relative likelihood of R = F, ..., k inconsistent values, given
+# the fail rates `q_pass` of the k - F passes. If R values are inconsistent,
+# every set of R values being equally likely (X), then
+#   L(R) = prod(q of the failing) * e_h(1 - q_pass) / choose(k, R),  h = R - F,
+# with e_h the elementary symmetric polynomial. `mean_product[h + 1]` is e_h
+# divided by its number of terms, which neither overflows nor cancels.
+inconsistent_rel_lik <- function(q_pass, k) {
+  n_pass <- length(q_pass)
+  F <- k - n_pass
+  mean_product <- 1
+  for (i in seq_len(n_pass)) {
+    h <- 0:i
+    mean_product <- ((i - h) * c(mean_product, 0) +
+      h * c(0, mean_product) * (1 - q_pass[i])) /
+      i
+  }
+  h <- 0:n_pass
+  log_lik <- log(mean_product) + lchoose(n_pass, h) - lchoose(k, F + h)
+  exp(log_lik - max(log_lik))
+}
+
+# Internal: support interval for R from its relative likelihoods, by falling
+# inwards from both ends. The tolerance keeps a value lying exactly on the
+# cut-off in.
+inconsistent_support <- function(rel_lik, F, c) {
+  inside <- which(rel_lik >= 1 / c - TOLERANCE_TIGHT)
+  F + range(inside) - 1
+}
+
+# Internal: P(F' <= F) and P(F' >= F) for each R = 0, ..., k, when R of the k
+# values, any R being equally likely, are inconsistent. Column j + 1 of `prob`
+# is P(F' = j).
+inconsistent_tails <- function(q, F) {
+  k <- length(q)
+  R <- 0:k
+  if (max(q) - min(q) < TOLERANCE_TIGHT) {
+    return(list(
+      lower = stats::pbinom(F, R, q[1]),
+      upper = stats::pbinom(F - 1, R, q[1], lower.tail = FALSE)
+    ))
+  }
+  prob <- matrix(0, k + 1, k + 1)
+  prob[1, 1] <- 1
+  for (i in seq_len(k)) {
+    # row r + 1: value i is among the r inconsistent ones with probability r / i
+    rows <- seq_len(i + 1)
+    r <- rows - 1
+    old <- prob[rows, rows, drop = FALSE]
+    above <- rbind(0, old[-(i + 1), , drop = FALSE])
+    above_left <- cbind(0, above[, -(i + 1), drop = FALSE])
+    prob[rows, rows] <- old *
+      (i - r) /
+      i +
+      (above * (1 - q[i]) + above_left * q[i]) * r / i
+  }
+  list(
+    lower = rowSums(prob[, seq_len(F + 1), drop = FALSE]),
+    upper = rowSums(prob[, (F + 1):(k + 1), drop = FALSE])
+  )
+}
+
+# Internal: exact interval for R: every R whose observed F lies in neither
+# tail of probability (1 - conf_level) / 2. NA if there is none, which happens
+# exactly when even R = k makes F or more inconsistencies that unlikely.
+inconsistent_exact <- function(q, F, conf_level) {
+  k <- length(q)
+  alpha_half <- (1 - conf_level) / 2
+  tails <- inconsistent_tails(q, F)
+  R <- 0:k
+  inside <- R[R >= F & tails$lower > alpha_half & tails$upper > alpha_half]
+  if (length(inside) == 0) {
+    return(c(NA_real_, NA_real_))
+  }
+  as.numeric(range(inside))
 }
 
 # Internal: one per-row helper from either a `data` column or an argument,
@@ -354,7 +436,8 @@ grim_aggregate_row <- function(
     lower = lower,
     upper = upper,
     assumptions = assumptions,
-    interpretation = interpretation
+    interpretation = interpretation,
+    basis = if (step <= 3) "observed" else "model-predicted"
   )
 }
 
@@ -365,19 +448,56 @@ grim_aggregate_row <- function(
 #' `grim_aggregate()` GRIM-tests every reported mean in `data` and pools the
 #' results into an *assumption ladder*: a short list of quantities, each
 #' reported next to the assumptions it rests on, so that you can stop at
-#' whichever rung you are willing to defend. The deterministic and
-#' assumption-light quantities are the headline; the model-based ones are
-#' secondary.
+#' whichever rung you are willing to defend.
+#'
+#' @section Terms:
+#' * An **inconsistent** value is a reported mean that does not match its data,
+#'   for whatever reason, whether or not GRIM detects it.
+#' * A **GRIM-inconsistent** value is one that GRIM detects: the reported mean
+#'   is not possible given `n`, the items and the rounding. This is what
+#'   scrutiny calls inconsistent. Other inconsistent values are
+#'   GRIM-consistent by luck.
+#'
+#' @section Observed and model-predicted results:
+#' Printing the result starts with two short tables to compare articles by.
+#' The `basis` column of `summary` makes the same split for every quantity.
+#'
+#' **Observed** (steps 0-3) results need only that `n`, `items_averaged`, the
+#' rounding rule and the extraction are right (A0). They assume nothing about
+#' how inconsistent values arise.
+#' * **GRIM inconsistencies**, `F` of the `k` values that GRIM could detect, and
+#'   their share, \eqn{F/k}.
+#' * **Possible share of inconsistent values**, `theta`, from \eqn{F/k} to 1.
+#'   \eqn{F/k} is a minimum, not an estimate, because passes can hide
+#'   inconsistent values.
+#'
+#' **Model-predicted** (steps 4-8) results also assume that inconsistent
+#' values have uniformly random decimal endings (U), and some assume more.
+#' * **Expected GRIM inconsistencies if all values are inconsistent**, `E`. It
+#'   is fixed by the design and ignores the results. Higher means that the tests could reveal
+#'   more, so 4 of 8 GRIM inconsistencies outweigh 2 of 4 at the same `n`.
+#' * **Inconsistency rate**, \eqn{\lambda}, with its best fit and support
+#'   interval. This is where observed and expected inconsistencies come
+#'   together. With large `n`, a few GRIM inconsistencies can point to a rate near
+#'   1: see the examples.
+#'
+#' \eqn{\theta} and \eqn{R} describe this article: how many of its tested
+#' values are inconsistent. \eqn{\lambda} describes the process that produced
+#' them, with the article as a sample of it. So the interval for \eqn{\lambda}
+#' can lie partly below \eqn{F/k}, or start above it. None of them says why
+#' values are inconsistent: ordinary mistakes and fabrication look alike.
 #'
 #' @section Assumptions:
 #' * **A0** (no authentic failures): correct values never fail GRIM. Holds
 #'   only if the rounding convention, items and extraction are right.
-#' * **U** (uniform counterfactual): a non-genuine value is equally likely to
-#'   be any value on the reporting grid (or distributed as `g`), so it fails
+#' * **U** (uniform counterfactual): an inconsistent value is equally likely
+#'   to be any value on the reporting grid (or distributed as `g`), so it fails
 #'   with probability \eqn{q_i}.
 #' * **I** (independence): values pass or fail independently. Violated by a
 #'   shared wrong N, or by copied or derived values.
-#' * **M** (mixture): each value is independently non-genuine with
+#' * **X** (exchangeability): which values are inconsistent is unrelated to
+#'   their \eqn{q_i}. Only matters when the \eqn{q_i} differ.
+#' * **M** (mixture): each value is independently inconsistent with
 #'   probability \eqn{\lambda}, otherwise correct.
 #' * **B** (authentic baseline): an authentic value fails with probability
 #'   \eqn{\varepsilon_i}, supplied by you through `eps`.
@@ -394,37 +514,54 @@ grim_aggregate_row <- function(
 #'    rest cannot fail and are excluded from everything below (their count is
 #'    reported). A value that fails although \eqn{q_i = 0} is impossible — an
 #'    extraction or reporting error — and is warned about, flagged and
-#'    excluded. \eqn{F} is the number of failures among informative values.
-#'    Assumptions: none.
-#' 3. **Partial identification**: every failure is non-genuine and any pass
-#'    could be either, so the share \eqn{\theta} of non-genuine informative
-#'    values satisfies \eqn{\theta \in [F/k, 1]}. The upper bound is always
-#'    1. Assumptions: A0.
-#' 4. **Expected failures** \eqn{E = \sum q_i} if every value were random: how
-#'    much information the set carries. Assumptions: A0, U.
+#'    excluded. \eqn{F} is the number of informative values that are
+#'    GRIM-inconsistent. Assumptions: none.
+#' 3. **Possible range**: every GRIM-inconsistent value is inconsistent and any
+#'    GRIM-consistent one could be either, so the number \eqn{R} of inconsistent
+#'    informative values lies in \eqn{[F, k]} (`R_possible`) and their share
+#'    \eqn{\theta} in \eqn{[F/k, 1]}. Assumptions: A0.
+#' 4. **Expected GRIM inconsistencies** \eqn{E = \sum q_i} if every value were
+#'    inconsistent. Assumptions: A0, U.
 #' 5. **Observed-to-expected ratio** \eqn{O/E = F/E}. Needs no independence;
-#'    not capped. 0: no failures; below 1: fewer failures than random values
-#'    produce; 1: as many; above 1: more than random values can produce, i.e.
-#'    the uniform model misfits (shared wrong N, wrong rounding or items,
-#'    extraction errors). With small E it moves in steps of 1/E, so always
-#'    read it next to E. Assumptions: A0, U.
-#' 6. **Distribution of F under all-random**: Poisson-binomial\eqn{(q_1,
-#'    \dots, q_k)}. `p_fewer_than_random` \eqn{= P(F' \le F)} is evidence
-#'    against "every value random"; `p_more_than_random` \eqn{= P(F' \ge F)}
-#'    is a misfit diagnostic. These are randomisation-test statements about a
-#'    specified mechanism, not about a population. Assumptions: A0, U, I.
-#' 7. **Mixture rate** \eqn{\lambda}, with \eqn{P(f_i = 1) = \lambda q_i}.
-#'    The moment estimator \eqn{\tilde\lambda = F/E} is unbiased under M but
-#'    unbounded. The MLE \eqn{\hat\lambda} is restricted to \eqn{[0, 1]}; when
-#'    all \eqn{q_i} are equal it is \eqn{\min(1, O/E)}. The cap biases
-#'    \eqn{\hat\lambda} downward when \eqn{k q} is small. Assumptions: A0, U,
-#'    I, M.
+#'    not capped. 0: no GRIM inconsistencies; below 1: fewer than if all values were
+#'    inconsistent; 1: as many; above 1: more, which can be chance or a
+#'    misfit of the uniform model (see step 6). With small E it moves in steps
+#'    of 1/E, so always read it next to E. The **estimated number of
+#'    inconsistent values** is `R_est` \eqn{= k F / E}, or \eqn{F/q} when all
+#'    \eqn{q_i} are equal; it can exceed \eqn{k}. Assumptions: A0, U (+ X for
+#'    `R_est`).
+#' 6. **Distribution of F if all values were inconsistent**:
+#'    Poisson-binomial\eqn{(q_1, \dots, q_k)}. `p_fewer_than_random`
+#'    \eqn{= P(F' \le F)} is evidence against "every value inconsistent";
+#'    `p_more_than_random` \eqn{= P(F' \ge F)} is a misfit diagnostic.
+#'    `model_rejected` is 1 if the latter is at most `(1 - conf_level_R) / 2`:
+#'    even if every value were inconsistent, so many detections would be
+#'    unlikely. Then use only steps 0-3, and check `n`, items, rounding,
+#'    extraction and repeated values; [grim_nearby_n()] looks for one shared
+#'    wrong `n`. Assumptions: A0, U, I.
+#'
+#'    **Intervals for** \eqn{R}, the inconsistent values in this article:
+#'    `R_support_8` (and one per `support_c`) holds every \eqn{R} whose
+#'    likelihood is at least 1/8 of the largest; for equal \eqn{q},
+#'    \eqn{L(R) \propto {R \choose F} (1 - q)^{R - F}}. `R_exact_95` holds
+#'    every \eqn{R} for which the observed \eqn{F} lies in neither 2.5% tail;
+#'    it is `NA` exactly when the model is rejected. With unequal \eqn{q_i} it
+#'    is computed for up to 500 informative values and is `NA` beyond that.
+#'    Assumptions: A0, U, I, X.
+#' 7. **Model-predicted inconsistency rate** \eqn{\lambda}, with
+#'    \eqn{P(f_i = 1) = \lambda q_i}. The moment estimator
+#'    \eqn{\tilde\lambda = F/E} is unbiased under M but unbounded. The MLE
+#'    \eqn{\hat\lambda} (best fit) is restricted to \eqn{[0, 1]}; when all
+#'    \eqn{q_i} are equal it is \eqn{\min(1, O/E)}. The cap biases
+#'    \eqn{\hat\lambda} downward when \eqn{k q} is small. Assumptions: A0, U, I,
+#'    M.
 #' 8. **Intervals for** \eqn{\lambda}: likelihood support intervals
-#'    \eqn{\{\lambda : \ell(\lambda) \ge \ell(\hat\lambda) - \log c\}} for
-#'    each `support_c` (Royall's 8 and 32); optionally (`ci = TRUE`) a
-#'    confidence interval from inverting Poisson-binomial tails. \eqn{\lambda}
-#'    is a *process* parameter: suited to pooled analyses across papers, not
-#'    recommended as the headline for a single paper. Assumptions: A0, U, I,
+#'    \eqn{\{\lambda : \ell(\lambda) \ge \ell(\hat\lambda) - \log c\}} for each
+#'    `support_c` (Royall's 8 and 32); optionally (`ci = TRUE`) a confidence
+#'    interval from inverting Poisson-binomial tails. \eqn{\lambda} is a
+#'    *process* parameter: it treats the article as a sample of what its authors'
+#'    process produces. Inconsistencies with one shared cause, such as one wrong
+#'    `n`, count as several and make it look too certain. Assumptions: A0, U, I,
 #'    M.
 #' 9. **Authentic baseline** (only with `eps`): \eqn{E_A = \sum
 #'    \varepsilon_i}, the standardized inconsistency ratio \eqn{SIR = F /
@@ -447,7 +584,7 @@ grim_aggregate_row <- function(
 #' @param rounding,threshold,symmetric Rounding settings, passed to
 #'   [scrutiny::grim_map()] and used identically for observed consistency
 #'   and for pass rates. Defaults as in scrutiny.
-#' @param g Counterfactual distribution of non-genuine values over the
+#' @param g Counterfactual distribution of inconsistent values over the
 #'   reporting grid, for sensitivity analyses. `NULL` (default) is uniform.
 #'   Either a **function of the final digit**, called once on `0:9` and
 #'   returning 10 non-negative weights (grid value \eqn{j/10^d} gets the
@@ -459,13 +596,16 @@ grim_aggregate_row <- function(
 #'   single probability, one per row of `data`, or a `function(q, n, d)`
 #'   returning either.
 #' @param support_c Likelihood ratios (each > 1) defining the support
-#'   intervals for \eqn{\lambda}. Default `c(8, 32)`.
+#'   intervals for \eqn{\lambda} and \eqn{R}. Default `c(8, 32)`. The printed
+#'   headline uses the first.
 #' @param ci Logical; also report a confidence interval for \eqn{\lambda}.
 #'   Default `FALSE`. If even \eqn{\lambda = 1} makes the observed `F`
 #'   implausibly large, the model is rejected: the interval is `NA`, with a
 #'   warning.
 #' @param conf_level Confidence level for that interval, in (0, 1). Default
 #'   0.90.
+#' @param conf_level_R Level of the exact interval for \eqn{R}, in (0, 1).
+#'   Default 0.95. Also sets when `model_rejected` is 1.
 #' @param quiet If `TRUE`, suppress the warnings about values that fail GRIM
 #'   although every ending is consistent, and about a rejected mixture model.
 #'   Default `FALSE`.
@@ -473,13 +613,16 @@ grim_aggregate_row <- function(
 #' @return An object of class `grim_aggregate`: a list with
 #'   * `summary`: a long tibble, one row per quantity in ladder order, with
 #'     columns `step`, `quantity`, `value` (point quantities), `lower` and
-#'     `upper` (intervals), `assumptions` and `interpretation`;
+#'     `upper` (intervals), `assumptions`, `interpretation` and `basis`
+#'     (`"observed"` or `"model-predicted"`);
 #'   * `data`: the input as a tibble with columns `digits_x`,
 #'     `items_averaged`, `consistency`, `f`, `p_pass`, `q`, `informative`,
 #'     `flag_impossible` and, with `eps`, `eps`;
 #'   * `settings`: the rounding settings and counterfactual used.
 #' @seealso [grim_aggregate_by()] for one summary per group,
-#'   [grim_sensitivity()] for a sweep over counterfactuals.
+#'   [grim_sensitivity()] for a sweep over counterfactuals,
+#'   [grim_aggregate_plot()] to compare articles in a plot, and
+#'   [grim_nearby_n()] to look for a wrong `n`.
 #' @family GRIM aggregation
 #' @examples
 #' dat <- data.frame(
@@ -489,6 +632,21 @@ grim_aggregate_row <- function(
 #' res <- grim_aggregate(dat, digits_x = 2, items_averaged = 1)
 #' res
 #' res$summary
+#'
+#' # 3 of 10 values are GRIM-inconsistent, at n = 20 and at n = 90. GRIM catches 80%
+#' # of inconsistent values at n = 20 but only 10% at n = 90, assuming uniformly
+#' # random endings. So at n = 90, a few GRIM inconsistencies fit best with every
+#' # value being inconsistent.
+#' n20 <- data.frame(
+#'   x = c(3.15, 2.80, 4.05, 3.60, 2.95, 3.30, 4.20, 3.42, 2.87, 3.71),
+#'   n = 20
+#' )
+#' n90 <- data.frame(
+#'   x = c(3.14, 2.81, 4.07, 3.62, 2.94, 3.31, 4.18, 3.45, 2.85, 3.75),
+#'   n = 90
+#' )
+#' grim_aggregate(n20, digits_x = 2, items_averaged = 1)
+#' grim_aggregate(n90, digits_x = 2, items_averaged = 1)
 #' @export
 grim_aggregate <- function(
   data,
@@ -503,6 +661,7 @@ grim_aggregate <- function(
   support_c = c(8, 32),
   ci = FALSE,
   conf_level = 0.90,
+  conf_level_R = 0.95,
   quiet = FALSE
 ) {
   grim_aggregate_check_dots(...)
@@ -523,6 +682,15 @@ grim_aggregate <- function(
       conf_level >= 1
   ) {
     cli::cli_abort("{.arg conf_level} must be a single number in (0, 1).")
+  }
+  if (
+    !is.numeric(conf_level_R) ||
+      length(conf_level_R) != 1 ||
+      is.na(conf_level_R) ||
+      conf_level_R <= 0 ||
+      conf_level_R >= 1
+  ) {
+    cli::cli_abort("{.arg conf_level_R} must be a single number in (0, 1).")
   }
   input <- grim_aggregate_input(data, digits_x, items_averaged)
   x <- input$x
@@ -546,7 +714,7 @@ grim_aggregate <- function(
   q <- 1 - p_pass
   q[q < tol] <- 0
 
-  # 2. informative values; impossible failures
+  # 2. informative values; impossible inconsistencies
   flag_impossible <- f == 1L & p_unif >= 1 - tol
   if (any(flag_impossible)) {
     impossible_rows <- which(flag_impossible)
@@ -562,7 +730,7 @@ grim_aggregate <- function(
     cli::cli_abort(
       "{.arg g} gives zero weight to every inconsistent ending for failing
       row(s) {which(bad_g)}, so the counterfactual cannot produce the observed
-      failure."
+      inconsistency."
     )
   }
   informative <- q > 0 & !flag_impossible
@@ -595,6 +763,14 @@ grim_aggregate <- function(
       interpretation = "values GRIM-tested"
     ),
     grim_aggregate_row(
+      0,
+      "N",
+      lower = min(n),
+      upper = max(n),
+      assumptions = "none",
+      interpretation = "smallest and largest reported sample size"
+    ),
+    grim_aggregate_row(
       1,
       "mean_q",
       mean(q),
@@ -613,7 +789,7 @@ grim_aggregate <- function(
       "n_flagged_impossible",
       sum(flag_impossible),
       assumptions = "none",
-      interpretation = "failures with q = 0: extraction errors; excluded"
+      interpretation = "GRIM-inconsistent with q = 0: extraction errors; excluded"
     ),
     grim_aggregate_row(
       2,
@@ -627,7 +803,7 @@ grim_aggregate <- function(
       "F",
       F,
       assumptions = "none",
-      interpretation = "GRIM failures among informative values"
+      interpretation = "GRIM inconsistencies among informative values"
     )
   )
   settings <- c(set, list(g = g, eps = !is.null(eps)))
@@ -656,56 +832,86 @@ grim_aggregate <- function(
         lower = F / k,
         upper = 1,
         assumptions = "A0",
-        interpretation = "share of informative values that are non-genuine"
+        interpretation = "possible share of inconsistent values"
+      ),
+      grim_aggregate_row(
+        3,
+        "R_possible",
+        lower = F,
+        upper = k,
+        assumptions = "A0",
+        interpretation = "possible number of inconsistent values"
       ),
       grim_aggregate_row(
         4,
         "E",
         E,
         assumptions = "A0, U",
-        interpretation = "failures expected if every value were random"
+        interpretation = "expected GRIM inconsistencies if all inconsistent"
       ),
       grim_aggregate_row(
         5,
         "O_E",
         F / E,
         assumptions = "A0, U",
-        interpretation = "0 none; <1 fewer than random; 1 as random; >1 misfit"
+        interpretation = "observed / expected GRIM inconsistencies"
+      ),
+      grim_aggregate_row(
+        5,
+        "R_est",
+        k * F / E,
+        assumptions = "A0, U, X",
+        interpretation = "estimated number of inconsistent values (unbounded)"
       ),
       grim_aggregate_row(
         6,
         "var_F",
         sum(q_informative * (1 - q_informative)),
         assumptions = "A0, U, I",
-        interpretation = "variance of F if every value were random"
+        interpretation = "variance of F if all inconsistent"
       ),
       grim_aggregate_row(
         6,
         "p_fewer_than_random",
         tails[["lower"]],
         assumptions = "A0, U, I",
-        interpretation = "P(F' <= F): evidence against all-random"
+        interpretation = "P(F' <= F) if all inconsistent"
       ),
       grim_aggregate_row(
         6,
         "p_more_than_random",
         tails[["upper"]],
         assumptions = "A0, U, I",
-        interpretation = "P(F' >= F): misfit of the random model"
+        interpretation = "P(F' >= F) if all inconsistent: small = misfit"
       ),
+      grim_aggregate_row(
+        6,
+        "model_rejected",
+        as.numeric(tails[["upper"]] <= (1 - conf_level_R) / 2),
+        assumptions = "A0, U, I",
+        interpretation = "1 = more than the model can explain; use steps 0-3"
+      )
+    ),
+    grim_aggregate_inconsistent_rows(
+      f_informative,
+      q_informative,
+      support_c,
+      conf_level_R
+    ),
+    list(
       grim_aggregate_row(
         7,
         "lambda_moment",
         F / E,
         assumptions = "A0, U, I, M",
-        interpretation = "non-genuine rate, moment estimate (unbounded)"
+        interpretation = "inconsistency rate, moment estimate (unbounded)"
       ),
       grim_aggregate_row(
         7,
         "lambda_mle",
         mle,
         assumptions = "A0, U, I, M",
-        interpretation = "non-genuine rate, MLE on [0, 1]"
+        interpretation = "inconsistency rate, best fit (MLE on [0, 1])"
       )
     )
   )
@@ -719,7 +925,7 @@ grim_aggregate <- function(
         lower = interval[1],
         upper = interval[2],
         assumptions = "A0, U, I, M",
-        interpretation = paste0("1/", c_current, " likelihood support interval")
+        interpretation = paste0("lambda, 1/", c_current, " support interval")
       ))
     )
   }
@@ -735,6 +941,7 @@ grim_aggregate <- function(
         upper = interval[2],
         assumptions = "A0, U, I, M",
         interpretation = paste0(
+          "lambda, ",
           percent,
           "% confidence interval (tail inversion)"
         )
@@ -753,7 +960,7 @@ grim_aggregate <- function(
           "E_A",
           E_A,
           assumptions = "B",
-          interpretation = "failures expected from authentic values"
+          interpretation = "GRIM inconsistencies expected from authentic values"
         ),
         grim_aggregate_row(
           9,
@@ -780,6 +987,64 @@ grim_aggregate <- function(
       settings = settings
     ),
     class = "grim_aggregate"
+  )
+}
+
+# Internal: the interval rows for R. With unequal q the exact interval costs
+# k^3 operations, hence the limit.
+MAX_K_EXACT_UNEQUAL <- 500
+
+grim_aggregate_inconsistent_rows <- function(f, q, support_c, conf_level) {
+  k <- length(f)
+  F <- sum(f)
+  rel_lik <- inconsistent_rel_lik(q[f == 0], k)
+  rows <- purrr::map(support_c, function(c_current) {
+    interval <- inconsistent_support(rel_lik, F, c_current)
+    grim_aggregate_row(
+      6,
+      paste0("R_support_", c_current),
+      lower = interval[1],
+      upper = interval[2],
+      assumptions = "A0, U, I, X",
+      interpretation = paste0(
+        "inconsistent values, 1/",
+        c_current,
+        " support interval"
+      )
+    )
+  })
+  percent <- format(100 * conf_level)
+  feasible <- k <= MAX_K_EXACT_UNEQUAL || max(q) - min(q) < TOLERANCE_TIGHT
+  interval <- if (feasible) {
+    inconsistent_exact(q, F, conf_level)
+  } else {
+    c(NA_real_, NA_real_)
+  }
+  interpretation <- if (!feasible) {
+    paste0("not computed: more than ", MAX_K_EXACT_UNEQUAL, " unequal values")
+  } else if (anyNA(interval)) {
+    "none: the model is rejected"
+  } else {
+    paste0("inconsistent values, exact ", percent, "% interval")
+  }
+  c(
+    rows,
+    list(grim_aggregate_row(
+      6,
+      paste0("R_exact_", percent),
+      lower = interval[1],
+      upper = interval[2],
+      assumptions = "A0, U, I, X",
+      interpretation = interpretation
+    ))
+  )
+}
+
+# Internal: is a summary quantity an interval (rather than a point)?
+grim_aggregate_is_interval <- function(quantity) {
+  grepl(
+    "^(N$|theta$|R_possible$|R_support_|R_exact_|lambda_support_|lambda_ci_)",
+    quantity
   )
 }
 
@@ -812,38 +1077,123 @@ grim_aggregate_check_dots <- function(
     call = rlang::caller_env()
   )
 }
+
+# Internal: a share or rate to two decimals. A value that would round to 0 or 1
+# without being it is shown as "<0.01" or ">0.99".
+format_share <- function(x) {
+  dplyr::case_when(
+    x > 0 & x < 0.005 ~ "<0.01",
+    x < 1 - TOLERANCE_TIGHT & x >= 0.995 ~ ">0.99",
+    TRUE ~ formatC(x, digits = 2, format = "f")
+  )
+}
+
+format_share_interval <- function(lower, upper) {
+  paste0("[", format_share(lower), ", ", format_share(upper), "]")
+}
+
+# Internal: print the quantities to compare between articles, in two tables:
+# observed, and predicted by the model.
+grim_aggregate_print_headline <- function(summary) {
+  row <- function(name) summary[summary$quantity == name, ]
+  n <- row("N")
+  n <- if (n$lower == n$upper) n$lower else paste(n$lower, "to", n$upper)
+  k <- row("k")$value
+  if (k == 0) {
+    cat("Observed\n")
+    cat("  Sample size, N  ", n, "\n", sep = "")
+    cat("  Not testable: no value here can fail GRIM\n")
+    return(invisible())
+  }
+  support <- summary[grepl("^lambda_support_", summary$quantity), ][1, ]
+  support_c <- sub("lambda_support_", "", support$quantity)
+  theta <- row("theta")
+  observed <- c(
+    "Sample size, N" = n,
+    "GRIM inconsistencies, F of k" = paste(row("F")$value, "of", k),
+    "Share GRIM-inconsistent, F/k" = format_share(theta$lower),
+    "Possible share of inconsistent values" = format_share_interval(
+      theta$lower,
+      theta$upper
+    )
+  )
+  predicted <- c(
+    formatC(row("E")$value, digits = 2, format = "f"),
+    format_share(row("lambda_mle")$value),
+    format_share_interval(support$lower, support$upper)
+  )
+  names(predicted) <- c(
+    "Expected GRIM inconsistencies if all inconsistent, E",
+    "Inconsistency rate, best fit",
+    paste0("Inconsistency rate, 1/", support_c, " support interval")
+  )
+  width <- max(nchar(names(c(observed, predicted))))
+  print_table <- function(title, values) {
+    cat(title, "\n", sep = "")
+    cat(
+      paste0("  ", formatC(names(values), width = -width), "  ", values),
+      sep = "\n"
+    )
+  }
+  print_table("Observed", observed)
+  cat("\n")
+  print_table("Model-predicted", predicted)
+  if (row("model_rejected")$value == 1) {
+    cat(
+      "  ! Model rejected: too many GRIM inconsistencies even if every value were ",
+      "inconsistent.\n    Use the observed results only, and check N, items, ",
+      "rounding and extraction.\n",
+      sep = ""
+    )
+  }
+}
+
 #' @export
 print.grim_aggregate <- function(x, digits = 3, ...) {
   summary <- x$summary
   counterfactual <- if (is.null(x$settings$g)) "uniform" else "custom g"
   cat(
-    "GRIM aggregation  (rounding = ",
+    "GRIM aggregation (experimental)\n",
+    "rounding = ",
     x$settings$rounding,
     ", counterfactual = ",
     counterfactual,
-    ")\n",
+    "\n\n",
     sep = ""
   )
+  grim_aggregate_print_headline(summary)
+  cat("\nAll quantities, by step and assumptions\n")
   format_value <- function(value) {
     formatC(value, digits = digits, format = "fg", flag = "#")
   }
-  shown <- dplyr::if_else(
-    is.na(summary$value),
-    paste0(
+  count <- summary$quantity %in%
+    c(
+      "n_values",
+      "N",
+      "n_uninformative",
+      "n_flagged_impossible",
+      "k",
+      "F",
+      "model_rejected"
+    ) |
+    grepl("^R_(possible|support_|exact_)", summary$quantity)
+  format_any <- function(value) {
+    dplyr::if_else(count, as.character(value), format_value(value))
+  }
+  interval <- grim_aggregate_is_interval(summary$quantity)
+  shown <- dplyr::case_when(
+    interval & is.na(summary$lower) ~ "none",
+    interval ~ paste0(
       "[",
-      format_value(summary$lower),
+      format_any(summary$lower),
       ", ",
-      format_value(summary$upper),
+      format_any(summary$upper),
       "]"
     ),
-    dplyr::if_else(
-      summary$quantity %in%
-        c("n_values", "n_uninformative", "n_flagged_impossible", "k", "F"),
-      as.character(summary$value),
-      format_value(summary$value)
-    )
+    TRUE ~ format_any(summary$value)
   )
   shown <- gsub("\\s+", "", shown)
+  shown <- gsub(",", ", ", shown, fixed = TRUE)
   width_quantity <- max(nchar(summary$quantity))
   width_value <- max(nchar(shown))
   width_assumptions <- max(nchar(summary$assumptions))
@@ -871,8 +1221,8 @@ print.grim_aggregate <- function(x, digits = 3, ...) {
   }
   if (any(summary$step == 8)) {
     cat(
-      "Note: lambda is a process parameter; prefer steps 0-6 as the ",
-      "headline for a single paper.\n",
+      "\ntheta and R describe the values in this article; lambda describes ",
+      "the process\nbehind them. See ?grim_aggregate.\n",
       sep = ""
     )
   }
@@ -883,7 +1233,7 @@ print.grim_aggregate <- function(x, digits = 3, ...) {
 # intervals as `quantity_lower` / `quantity_upper`.
 grim_aggregate_wide <- function(summary) {
   out <- list()
-  interval <- grepl("^(theta|lambda_support_|lambda_ci_)", summary$quantity)
+  interval <- grim_aggregate_is_interval(summary$quantity)
   for (i in seq_len(nrow(summary))) {
     if (interval[i]) {
       out[[paste0(summary$quantity[i], "_lower")]] <- summary$lower[i]
@@ -910,8 +1260,10 @@ grim_aggregate_wide <- function(summary) {
 #' @param ... Further arguments passed to [grim_aggregate()].
 #' @return A wide tibble with the grouping columns followed by one column per
 #'   point quantity and `_lower` / `_upper` columns per interval. Groups with
-#'   no informative values have `NA` for everything past `F`.
-#' @seealso [grim_aggregate()]
+#'   no informative values have `NA` for everything past `F`. To compare
+#'   articles, start with `F`, `k`, `E`, `lambda_mle` and
+#'   `lambda_support_8_lower` / `_upper`, and check `model_rejected`.
+#' @seealso [grim_aggregate()], and [grim_aggregate_plot()] to plot the result.
 #' @family GRIM aggregation
 #' @examples
 #' dat <- data.frame(
@@ -919,7 +1271,8 @@ grim_aggregate_wide <- function(summary) {
 #'   x = c(3.41, 2.87, 4.12, 3.05, 2.60, 3.93, 1.14, 2.29),
 #'   n = c(28, 31, 45, 22, 37, 19, 26, 33)
 #' )
-#' grim_aggregate_by(dat, by = "paper", digits_x = 2, items_averaged = 1)
+#' res <- grim_aggregate_by(dat, by = "paper", digits_x = 2, items_averaged = 1)
+#' res[, c("paper", "F", "k", "E", "lambda_mle", "model_rejected")]
 #' @export
 grim_aggregate_by <- function(data, by, ...) {
   if (!is.data.frame(data) || !is.character(by) || !all(by %in% names(data))) {
