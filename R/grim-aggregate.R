@@ -481,11 +481,14 @@ grim_aggregate_row <- function(
 #'   together. With large `n`, a few GRIM inconsistencies can point to a rate near
 #'   1: see the examples.
 #'
-#' \eqn{\theta} and \eqn{R} describe this article: how many of its tested
-#' values are inconsistent. \eqn{\lambda} describes the process that produced
-#' them, with the article as a sample of it. So the interval for \eqn{\lambda}
-#' can lie partly below \eqn{F/k}, or start above it. None of them says why
-#' values are inconsistent: ordinary mistakes and fabrication look alike.
+#' \eqn{\lambda} speaks to a latent variable: how prone the process behind the
+#' article is to producing inconsistent values. \eqn{\theta} and \eqn{R} speak
+#' to the values in the article itself. The article is a sample of what the
+#' process produces, so the interval for \eqn{\lambda} can reach below
+#' \eqn{F/k}, or start above it.
+#'
+#' None of these results says why values are inconsistent: ordinary mistakes
+#' and fabrication look alike.
 #'
 #' @section Assumptions:
 #' * **A0** (no authentic failures): correct values never fail GRIM. Holds
@@ -558,11 +561,9 @@ grim_aggregate_row <- function(
 #' 8. **Intervals for** \eqn{\lambda}: likelihood support intervals
 #'    \eqn{\{\lambda : \ell(\lambda) \ge \ell(\hat\lambda) - \log c\}} for each
 #'    `support_c` (Royall's 8 and 32); optionally (`ci = TRUE`) a confidence
-#'    interval from inverting Poisson-binomial tails. \eqn{\lambda} is a
-#'    *process* parameter: it treats the article as a sample of what its authors'
-#'    process produces. Inconsistencies with one shared cause, such as one wrong
-#'    `n`, count as several and make it look too certain. Assumptions: A0, U, I,
-#'    M.
+#'    interval from inverting Poisson-binomial tails. Inconsistencies with one
+#'    shared cause, such as one wrong `n`, count as several and make
+#'    \eqn{\lambda} look too certain. Assumptions: A0, U, I, M.
 #' 9. **Authentic baseline** (only with `eps`): \eqn{E_A = \sum
 #'    \varepsilon_i}, the standardized inconsistency ratio \eqn{SIR = F /
 #'    E_A}, and `p_vs_baseline` \eqn{= P(F' \ge F)} under
@@ -1221,8 +1222,8 @@ print.grim_aggregate <- function(x, digits = 3, ...) {
   }
   if (any(summary$step == 8)) {
     cat(
-      "\ntheta and R describe the values in this article; lambda describes ",
-      "the process\nbehind them. See ?grim_aggregate.\n",
+      "\nlambda speaks to the latent process behind the article; theta and R ",
+      "to its values.\nSee ?grim_aggregate.\n",
       sep = ""
     )
   }

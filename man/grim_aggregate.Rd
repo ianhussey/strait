@@ -134,11 +134,14 @@ together. With large \code{n}, a few GRIM inconsistencies can point to a rate ne
 1: see the examples.
 }
 
-\eqn{\theta} and \eqn{R} describe this article: how many of its tested
-values are inconsistent. \eqn{\lambda} describes the process that produced
-them, with the article as a sample of it. So the interval for \eqn{\lambda}
-can lie partly below \eqn{F/k}, or start above it. None of them says why
-values are inconsistent: ordinary mistakes and fabrication look alike.
+\eqn{\lambda} speaks to a latent variable: how prone the process behind the
+article is to producing inconsistent values. \eqn{\theta} and \eqn{R} speak
+to the values in the article itself. The article is a sample of what the
+process produces, so the interval for \eqn{\lambda} can reach below
+\eqn{F/k}, or start above it.
+
+None of these results says why values are inconsistent: ordinary mistakes
+and fabrication look alike.
 }
 
 \section{Assumptions}{
@@ -218,11 +221,9 @@ M.
 \item \strong{Intervals for} \eqn{\lambda}: likelihood support intervals
 \eqn{\{\lambda : \ell(\lambda) \ge \ell(\hat\lambda) - \log c\}} for each
 \code{support_c} (Royall's 8 and 32); optionally (\code{ci = TRUE}) a confidence
-interval from inverting Poisson-binomial tails. \eqn{\lambda} is a
-\emph{process} parameter: it treats the article as a sample of what its authors'
-process produces. Inconsistencies with one shared cause, such as one wrong
-\code{n}, count as several and make it look too certain. Assumptions: A0, U, I,
-M.
+interval from inverting Poisson-binomial tails. Inconsistencies with one
+shared cause, such as one wrong \code{n}, count as several and make
+\eqn{\lambda} look too certain. Assumptions: A0, U, I, M.
 \item \strong{Authentic baseline} (only with \code{eps}): \eqn{E_A = \sum
    \varepsilon_i}, the standardized inconsistency ratio \eqn{SIR = F /
    E_A}, and \code{p_vs_baseline} \eqn{= P(F' \ge F)} under

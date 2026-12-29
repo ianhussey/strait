@@ -243,20 +243,18 @@ grim_sensitivity(
 At `n = 90`, every impossible ending is a 5. If people who make up numbers favour
 0 and 5, more GRIM inconsistencies are expected, and 3 of 10 is less surprising.
 
-## This article, or the process behind it?
+## Observed values and the latent process
 
-Two questions are easily confused:
+`lambda` is meant to speak to a latent variable: how prone the process behind the
+article is to producing inconsistent values. `F`, `theta` and `R` speak to the
+values in the article itself. The article is a sample of what the process
+produces, so the interval for `lambda` can reach below `F/k`.
 
-- **How many values in this article are inconsistent?** That is `R`, a whole number
-  between `F` and `k`. `R_possible`, `R_est`, `R_support_8` and `R_exact_95`
-  describe it.
-- **How often does the process behind the article produce inconsistent values?**
-  That is `lambda`. The article is a sample of what the process produces, so its
-  interval can reach below `F/k`.
+`R` is the number of inconsistent values in the article, a whole number between
+`F` and `k`. `R_possible`, `R_est`, `R_support_8` and `R_exact_95` describe it.
 
-Use `lambda` to compare articles, and `R` to describe one. Inconsistencies with
-one shared cause count as several for `lambda`, and make it look more certain
-than it is.
+Inconsistencies with one shared cause count as several for `lambda`, and make it
+look more certain than it is.
 
 ## Why 1/8?
 
