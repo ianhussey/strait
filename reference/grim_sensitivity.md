@@ -47,7 +47,9 @@ of, or heaping on, final digits 0 and 5.
 
 Other GRIM aggregation:
 [`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md),
-[`grim_aggregate_by()`](https://ianhussey.github.io/strait/reference/grim_aggregate_by.md)
+[`grim_aggregate_by()`](https://ianhussey.github.io/strait/reference/grim_aggregate_by.md),
+[`grim_aggregate_plot()`](https://ianhussey.github.io/strait/reference/grim_aggregate_plot.md),
+[`grim_nearby_n()`](https://ianhussey.github.io/strait/reference/grim_nearby_n.md)
 
 ## Examples
 

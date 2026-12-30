@@ -62,8 +62,12 @@ named like the arguments and constants from `...`.
 deprecation period: the SD plausibility model
 ([`sd_plausibility()`](https://ianhussey.github.io/strait/reference/sd_plausibility.md)
 and its helpers), GRIM aggregation
-([`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md)
-and its helpers) and the alpha-conditional bounds
+([`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md),
+[`grim_aggregate_by()`](https://ianhussey.github.io/strait/reference/grim_aggregate_by.md),
+[`grim_sensitivity()`](https://ianhussey.github.io/strait/reference/grim_sensitivity.md),
+[`grim_aggregate_plot()`](https://ianhussey.github.io/strait/reference/grim_aggregate_plot.md),
+[`grim_nearby_n()`](https://ianhussey.github.io/strait/reference/grim_nearby_n.md))
+and the alpha-conditional bounds
 ([`sd_bounds_alpha()`](https://ianhussey.github.io/strait/reference/sd_bounds_alpha.md),
 [`v_max_alpha()`](https://ianhussey.github.io/strait/reference/v_max_alpha.md)).
 The GRIM aggregation functions keep scrutiny's argument names

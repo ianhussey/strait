@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.11</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,6 +52,23 @@
       <small>Source: <a href="https://github.com/ianhussey/strait/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.7.0" id="strait-070">strait 0.7.0<a class="anchor" aria-label="anchor" href="#strait-070"></a></h2>
+<div class="section level3">
+<h3 id="pooling-grim-results-experimental-0-7-0">Pooling GRIM results (experimental)<a class="anchor" aria-label="anchor" href="#pooling-grim-results-experimental-0-7-0"></a></h3>
+<p>All GRIM aggregation functions remain experimental: they may change without a deprecation period, or move to scrutiny. The printed output and the website’s reference index now say so too.</p>
+<ul><li>
+<code><a href="../reference/grim_aggregate.html">grim_aggregate()</a></code> prints two short tables first: what was <em>observed</em>, and what is <em>predicted by a model</em> in which inconsistent values have uniformly random decimal endings. The full ladder follows. The new column <code>basis</code> in <code>summary</code> makes the same split.</li>
+<li>
+<code><a href="../reference/grim_aggregate.html">grim_aggregate()</a></code> and <code><a href="../reference/grim_aggregate_by.html">grim_aggregate_by()</a></code> also report the number of inconsistent values in the article: its possible range (<code>R_possible</code>), an estimate (<code>R_est</code>), support intervals (<code>R_support_8</code>, <code>R_support_32</code>) and an exact interval (<code>R_exact_95</code>, level set by <code>conf_level_R</code>). <code>N</code> gives the smallest and largest sample size.</li>
+<li>
+<code>model_rejected</code> is 1 if there are more GRIM inconsistencies than the model can explain even if every value were inconsistent. This used to be checked only with <code>ci = TRUE</code>.</li>
+<li>New <code><a href="../reference/grim_aggregate_plot.html">grim_aggregate_plot()</a></code> compares articles.</li>
+<li>New <code><a href="../reference/grim_nearby_n.html">grim_nearby_n()</a></code> looks for one nearby sample size that makes every mean possible, and says how many would do so by chance.</li>
+<li>Values that do not match their data are called “inconsistent” instead of “non-genuine” or “random”, and those that GRIM detects “GRIM-inconsistent”. Existing quantities keep their names and values.</li>
+<li>The article on pooling GRIM tests is rewritten. It shows how 3 GRIM-inconsistent means in 10 at N = 90 can fit best with every value being inconsistent.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.11" id="strait-0611">strait 0.6.11<a class="anchor" aria-label="anchor" href="#strait-0611"></a></h2>
 <ul><li>The Shiny app is online at <a href="https://errors.shinyapps.io/brimmer/" class="external-link uri">https://errors.shinyapps.io/brimmer/</a>. The README, the website’s menu bar and <code><a href="../reference/run_app.html">?run_app</a></code> link to it.</li>

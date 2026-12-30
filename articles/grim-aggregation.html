@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.11</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,120 +82,353 @@
     
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/ianhussey/strait" class="external-link">strait</a></span><span class="op">)</span></span></code></pre></div>
-<p>These functions are <strong>experimental</strong>, and may move to
-the scrutiny package. Following scrutiny, they take <code>x</code> and
-<code>digits_x</code> rather than <code>mean</code> and
-<code>digits_mean</code>.</p>
-<p>One GRIM failure can be a typo. Many GRIM tests from one paper say
-more together, but how much more depends on how likely each test was to
-fail by chance, and that varies with <code>n</code> and the number of
-decimals. <code><a href="../reference/grim_aggregate.html">grim_aggregate()</a></code> pools the results into an
-<em>assumption ladder</em>: a short list of quantities, each shown next
-to the assumptions it rests on, so that you can stop at the rung you are
-willing to defend.</p>
+<p>These functions are <strong>experimental</strong>. They may change
+without a deprecation period, or move to the scrutiny package. Following
+scrutiny, they take <code>x</code> and <code>digits_x</code> rather than
+<code>mean</code> and <code>digits_mean</code>.</p>
+<div class="section level2">
+<h2 id="three-grim-inconsistencies-can-mean-different-things">Three GRIM inconsistencies can mean different things<a class="anchor" aria-label="anchor" href="#three-grim-inconsistencies-can-mean-different-things"></a>
+</h2>
+<p>Two articles each report ten means of single items, and three of the
+ten are GRIM-inconsistent. One article has <code>n = 20</code>, the
+other <code>n = 90</code>. Which gives more reason to worry?</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3.41</span>, <span class="fl">2.87</span>, <span class="fl">4.12</span>, <span class="fl">3.05</span>, <span class="fl">2.66</span>, <span class="fl">3.90</span><span class="op">)</span>,</span>
-<span>  n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">28</span>, <span class="fl">31</span>, <span class="fl">45</span>, <span class="fl">22</span>, <span class="fl">37</span>, <span class="fl">19</span><span class="op">)</span></span>
+<span>  article <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"n = 20"</span>, <span class="st">"n = 90"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
+<span>  x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="fl">3.15</span>, <span class="fl">2.80</span>, <span class="fl">4.05</span>, <span class="fl">3.60</span>, <span class="fl">2.95</span>, <span class="fl">3.30</span>, <span class="fl">4.20</span>, <span class="fl">3.42</span>, <span class="fl">2.87</span>, <span class="fl">3.71</span>,</span>
+<span>    <span class="fl">3.14</span>, <span class="fl">2.81</span>, <span class="fl">4.07</span>, <span class="fl">3.62</span>, <span class="fl">2.94</span>, <span class="fl">3.31</span>, <span class="fl">4.18</span>, <span class="fl">3.45</span>, <span class="fl">2.85</span>, <span class="fl">3.75</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">90</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grim_aggregate.html">grim_aggregate</a></span><span class="op">(</span><span class="va">dat</span>, digits_x <span class="op">=</span> <span class="fl">2</span>, items_averaged <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">res</span></span>
-<span><span class="co">#&gt; GRIM aggregation  (rounding = up_or_down, counterfactual = uniform)</span></span>
-<span><span class="co">#&gt;  0  n_values                         6  none         values GRIM-tested</span></span>
-<span><span class="co">#&gt;  1  mean_q                       0.697  none         mean fail rate q over tested values</span></span>
-<span><span class="co">#&gt;  2  n_uninformative                  0  none         values that cannot fail (q = 0); excluded</span></span>
-<span><span class="co">#&gt;     n_flagged_impossible             0  none         failures with q = 0: extraction errors; excluded</span></span>
-<span><span class="co">#&gt;     k                                6  none         informative values</span></span>
-<span><span class="co">#&gt;     F                                4  none         GRIM failures among informative values</span></span>
-<span><span class="co">#&gt;  3  theta                 [0.667,1.00]  A0           share of informative values that are non-genuine</span></span>
-<span><span class="co">#&gt;  4  E                             4.18  A0, U        failures expected if every value were random</span></span>
-<span><span class="co">#&gt;  5  O_E                          0.957  A0, U        0 none; &lt;1 fewer than random; 1 as random; &gt;1 misfit</span></span>
-<span><span class="co">#&gt;  6  var_F                         1.22  A0, U, I     variance of F if every value were random</span></span>
-<span><span class="co">#&gt;     p_fewer_than_random          0.591  A0, U, I     P(F' &lt;= F): evidence against all-random</span></span>
-<span><span class="co">#&gt;     p_more_than_random           0.742  A0, U, I     P(F' &gt;= F): misfit of the random model</span></span>
-<span><span class="co">#&gt;  7  lambda_moment                0.957  A0, U, I, M  non-genuine rate, moment estimate (unbounded)</span></span>
-<span><span class="co">#&gt;     lambda_mle                   0.900  A0, U, I, M  non-genuine rate, MLE on [0, 1]</span></span>
-<span><span class="co">#&gt;  8  lambda_support_8      [0.362,1.00]  A0, U, I, M  1/8 likelihood support interval</span></span>
-<span><span class="co">#&gt;     lambda_support_32     [0.242,1.00]  A0, U, I, M  1/32 likelihood support interval</span></span>
-<span><span class="co">#&gt; Note: lambda is a process parameter; prefer steps 0-6 as the headline for a single paper.</span></span></code></pre></div>
-<div class="section level2">
-<h2 id="reading-the-ladder">Reading the ladder<a class="anchor" aria-label="anchor" href="#reading-the-ladder"></a>
-</h2>
-<p>The first rungs need no assumptions: how many values were tested, how
-many could fail at all, and how many did. A value whose design cannot
-fail GRIM carries no information and is set aside.</p>
-<p>The middle rungs assume that correct values never fail (A0) and that
-a non-genuine value is equally likely to be any value on the reporting
-grid (U). <code>E</code> is the number of failures expected if every
-value were random, and <code>O_E</code> the ratio of observed to
-expected failures. Read <code>O_E</code> next to <code>E</code>: with
-few informative values it moves in large steps.</p>
-<p>The last rungs add independence (I) and a mixture model (M), and
-estimate the share of non-genuine values, <code>lambda</code>. That is a
-property of a process, and suits pooled analyses across papers better
-than a verdict on one.</p>
-<p>The ladder is also available as a tibble:</p>
+<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grim_aggregate_by.html">grim_aggregate_by</a></span><span class="op">(</span></span>
+<span>  <span class="va">dat</span>,</span>
+<span>  by <span class="op">=</span> <span class="st">"article"</span>,</span>
+<span>  digits_x <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  items_averaged <span class="op">=</span> <span class="fl">1</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/grim_aggregate_plot.html">grim_aggregate_plot</a></span><span class="op">(</span><span class="va">res</span>, label <span class="op">=</span> <span class="st">"article"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="grim-aggregation_files/figure-html/unnamed-chunk-2-1.png" class="r-plt" alt="" width="672"></p>
+<p>The blue bars are the same. At least 3 of 10 means are inconsistent
+in both articles, and up to 10 could be. The orange bars differ a
+lot:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span><span class="op">$</span><span class="va">summary</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"step"</span>, <span class="st">"quantity"</span>, <span class="st">"value"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>, <span class="st">"assumptions"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 16 × 6</span></span></span>
-<span><span class="co">#&gt;     step quantity              value  lower upper assumptions</span></span>
-<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>     0 n_values              6     <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> none       </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>     1 mean_q                0.697 <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> none       </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>     2 n_uninformative       0     <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> none       </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>     2 n_flagged_impossible  0     <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> none       </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>     2 k                     6     <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> none       </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>     2 F                     4     <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> none       </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>     3 theta                <span style="color: #BB0000;">NA</span>      0.667     1 A0         </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>     4 E                     4.18  <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> A0, U      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>     5 O_E                   0.957 <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> A0, U      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>     6 var_F                 1.22  <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> A0, U, I   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span>     6 p_fewer_than_random   0.591 <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> A0, U, I   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span>     6 p_more_than_random    0.742 <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> A0, U, I   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span>     7 lambda_moment         0.957 <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> A0, U, I, M</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span>     7 lambda_mle            0.900 <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> A0, U, I, M</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span>     8 lambda_support_8     <span style="color: #BB0000;">NA</span>      0.362     1 A0, U, I, M</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">16</span>     8 lambda_support_32    <span style="color: #BB0000;">NA</span>      0.242     1 A0, U, I, M</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="one-summary-per-paper">One summary per paper<a class="anchor" aria-label="anchor" href="#one-summary-per-paper"></a>
-</h2>
-<p><code><a href="../reference/grim_aggregate_by.html">grim_aggregate_by()</a></code> runs the ladder within groups.</p>
+<code class="sourceCode R"><span><span class="va">res</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="st">"article"</span>, <span class="st">"F"</span>, <span class="st">"k"</span>, <span class="st">"E"</span>,</span>
+<span>  <span class="st">"lambda_mle"</span>, <span class="st">"lambda_support_8_lower"</span>, <span class="st">"lambda_support_8_upper"</span></span>
+<span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 7</span></span></span>
+<span><span class="co">#&gt;   article     F     k     E lambda_mle lambda_support_8_lower</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> n = 20      3    10     8      0.375                 0.098<span style="text-decoration: underline;">9</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> n = 90      3    10     1      1                     0.434 </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: lambda_support_8_upper &lt;dbl&gt;</span></span></span></code></pre></div>
+<ul>
+<li>At <code>n = 20</code>, GRIM catches 80% of inconsistent values, if
+their decimal endings are uniformly random. If all ten means were
+inconsistent, we would expect 8 GRIM inconsistencies (<code>E</code>).
+Three is far fewer, so it is unlikely that all are inconsistent,
+detected or not. The best fit for the inconsistency rate is 0.38.</li>
+<li>At <code>n = 90</code>, GRIM catches only 10%. If all ten means were
+inconsistent, we would expect just 1 GRIM inconsistency, and there are
+3. The best fit is <strong>1.00</strong>, and rates below 0.43 fit much
+worse.</li>
+</ul>
+<p>So the same share of GRIM-inconsistent means can point to a low
+inconsistency rate or to one close to 100%. The share alone does not
+tell them apart.</p>
+<p>The pattern does not need a high share. Here, 4 of 40 means at
+<code>n = 90</code> are GRIM-inconsistent. That is only 10%, but it is
+exactly what we would expect if all 40 were inconsistent:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dat2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  paper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,</span>
-<span>  x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3.41</span>, <span class="fl">2.87</span>, <span class="fl">4.12</span>, <span class="fl">3.05</span>, <span class="fl">2.60</span>, <span class="fl">3.93</span>, <span class="fl">1.14</span>, <span class="fl">2.29</span><span class="op">)</span>,</span>
-<span>  n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">28</span>, <span class="fl">31</span>, <span class="fl">45</span>, <span class="fl">22</span>, <span class="fl">37</span>, <span class="fl">19</span>, <span class="fl">26</span>, <span class="fl">33</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/grim_aggregate_by.html">grim_aggregate_by</a></span><span class="op">(</span><span class="va">dat2</span>, by <span class="op">=</span> <span class="st">"paper"</span>, digits_x <span class="op">=</span> <span class="fl">2</span>, items_averaged <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 20</span></span></span>
-<span><span class="co">#&gt;   paper n_values mean_q n_uninformative n_flagged_impossible     k     F</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> A            4  0.685               0                    0     4     2</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> B            4  0.712               0                    0     4     4</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 13 more variables: theta_lower &lt;dbl&gt;, theta_upper &lt;dbl&gt;, E &lt;dbl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   O_E &lt;dbl&gt;, var_F &lt;dbl&gt;, p_fewer_than_random &lt;dbl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   p_more_than_random &lt;dbl&gt;, lambda_moment &lt;dbl&gt;, lambda_mle &lt;dbl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   lambda_support_8_lower &lt;dbl&gt;, lambda_support_8_upper &lt;dbl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   lambda_support_32_lower &lt;dbl&gt;, lambda_support_32_upper &lt;dbl&gt;</span></span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">passes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3.14</span>, <span class="fl">2.81</span>, <span class="fl">4.07</span>, <span class="fl">3.62</span>, <span class="fl">2.94</span>, <span class="fl">3.31</span>, <span class="fl">4.18</span>, <span class="fl">2.49</span>, <span class="fl">3.83</span><span class="op">)</span></span>
+<span><span class="va">large</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">passes</span>, <span class="fl">4</span><span class="op">)</span>, <span class="fl">3.45</span>, <span class="fl">2.85</span>, <span class="fl">3.75</span>, <span class="fl">4.15</span><span class="op">)</span>, n <span class="op">=</span> <span class="fl">90</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/grim_aggregate.html">grim_aggregate</a></span><span class="op">(</span><span class="va">large</span>, digits_x <span class="op">=</span> <span class="fl">2</span>, items_averaged <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span></span>
+<span>    <span class="va">quantity</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F"</span>, <span class="st">"k"</span>, <span class="st">"E"</span>, <span class="st">"lambda_mle"</span>, <span class="st">"lambda_support_8"</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">quantity</span>, <span class="va">value</span>, <span class="va">lower</span>, <span class="va">upper</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 4</span></span></span>
+<span><span class="co">#&gt;   quantity         value  lower upper</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> k                   40 <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> F                    4 <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> E                    4 <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> lambda_mle           1 <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> lambda_support_8    <span style="color: #BB0000;">NA</span>  0.304     1</span></span></code></pre></div>
+<p>This is not proof that every mean is inconsistent. The model-free
+statement is still “at least 4 of 40”. The interval is wide, and it
+depends on the uniform model and on <code>n</code>, the items and the
+rounding being right.</p>
 </div>
 <div class="section level2">
-<h2 id="how-much-the-counterfactual-matters">How much the counterfactual matters<a class="anchor" aria-label="anchor" href="#how-much-the-counterfactual-matters"></a>
+<h2 id="two-kinds-of-result">Two kinds of result<a class="anchor" aria-label="anchor" href="#two-kinds-of-result"></a>
 </h2>
-<p>The uniform counterfactual is a choice.
-<code><a href="../reference/grim_sensitivity.html">grim_sensitivity()</a></code> reruns the ladder under alternatives,
-given as weights on the decimal endings.</p>
+<p><code><a href="../reference/grim_aggregate.html">grim_aggregate()</a></code> summarises one set of means. It prints
+what was <em>observed</em> and what is <em>model-predicted</em> in
+separate tables, followed by every quantity with the assumptions it
+needs.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/grim_sensitivity.html">grim_sensitivity</a></span><span class="op">(</span><span class="va">dat</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  avoid_0_5 <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">d</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span>, <span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>  heap_0_5  <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">d</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span>, <span class="fl">3</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="op">)</span>, digits_x <span class="op">=</span> <span class="fl">2</span>, items_averaged <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/grim_aggregate.html">grim_aggregate</a></span><span class="op">(</span></span>
+<span>  <span class="va">dat</span><span class="op">[</span><span class="va">dat</span><span class="op">$</span><span class="va">article</span> <span class="op">==</span> <span class="st">"n = 90"</span>, <span class="op">]</span>,</span>
+<span>  digits_x <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  items_averaged <span class="op">=</span> <span class="fl">1</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; GRIM aggregation (experimental)</span></span>
+<span><span class="co">#&gt; rounding = up_or_down, counterfactual = uniform</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Observed</span></span>
+<span><span class="co">#&gt;   Sample size, N                                        90</span></span>
+<span><span class="co">#&gt;   GRIM inconsistencies, F of k                          3 of 10</span></span>
+<span><span class="co">#&gt;   Share GRIM-inconsistent, F/k                          0.30</span></span>
+<span><span class="co">#&gt;   Possible share of inconsistent values                 [0.30, 1.00]</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Model-predicted</span></span>
+<span><span class="co">#&gt;   Expected GRIM inconsistencies if all inconsistent, E  1.00</span></span>
+<span><span class="co">#&gt;   Inconsistency rate, best fit                          1.00</span></span>
+<span><span class="co">#&gt;   Inconsistency rate, 1/8 support interval              [0.43, 1.00]</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; All quantities, by step and assumptions</span></span>
+<span><span class="co">#&gt;  0  n_values                         10  none         values GRIM-tested</span></span>
+<span><span class="co">#&gt;     N                          [90, 90]  none         smallest and largest reported sample size</span></span>
+<span><span class="co">#&gt;  1  mean_q                        0.100  none         mean fail rate q over tested values</span></span>
+<span><span class="co">#&gt;  2  n_uninformative                   0  none         values that cannot fail (q = 0); excluded</span></span>
+<span><span class="co">#&gt;     n_flagged_impossible              0  none         GRIM-inconsistent with q = 0: extraction errors; excluded</span></span>
+<span><span class="co">#&gt;     k                                10  none         informative values</span></span>
+<span><span class="co">#&gt;     F                                 3  none         GRIM inconsistencies among informative values</span></span>
+<span><span class="co">#&gt;  3  theta                 [0.300, 1.00]  A0           possible share of inconsistent values</span></span>
+<span><span class="co">#&gt;     R_possible                  [3, 10]  A0           possible number of inconsistent values</span></span>
+<span><span class="co">#&gt;  4  E                              1.00  A0, U        expected GRIM inconsistencies if all inconsistent</span></span>
+<span><span class="co">#&gt;  5  O_E                            3.00  A0, U        observed / expected GRIM inconsistencies</span></span>
+<span><span class="co">#&gt;     R_est                          30.0  A0, U, X     estimated number of inconsistent values (unbounded)</span></span>
+<span><span class="co">#&gt;  6  var_F                         0.900  A0, U, I     variance of F if all inconsistent</span></span>
+<span><span class="co">#&gt;     p_fewer_than_random           0.987  A0, U, I     P(F' &lt;= F) if all inconsistent</span></span>
+<span><span class="co">#&gt;     p_more_than_random           0.0702  A0, U, I     P(F' &gt;= F) if all inconsistent: small = misfit</span></span>
+<span><span class="co">#&gt;     model_rejected                    0  A0, U, I     1 = more than the model can explain; use steps 0-3</span></span>
+<span><span class="co">#&gt;     R_support_8                 [5, 10]  A0, U, I, X  inconsistent values, 1/8 support interval</span></span>
+<span><span class="co">#&gt;     R_support_32                [4, 10]  A0, U, I, X  inconsistent values, 1/32 support interval</span></span>
+<span><span class="co">#&gt;     R_exact_95                  [7, 10]  A0, U, I, X  inconsistent values, exact 95% interval</span></span>
+<span><span class="co">#&gt;  7  lambda_moment                  3.00  A0, U, I, M  inconsistency rate, moment estimate (unbounded)</span></span>
+<span><span class="co">#&gt;     lambda_mle                     1.00  A0, U, I, M  inconsistency rate, best fit (MLE on [0, 1])</span></span>
+<span><span class="co">#&gt;  8  lambda_support_8      [0.434, 1.00]  A0, U, I, M  lambda, 1/8 support interval</span></span>
+<span><span class="co">#&gt;     lambda_support_32     [0.262, 1.00]  A0, U, I, M  lambda, 1/32 support interval</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; lambda speaks to the latent process behind the article; theta and R to its values.</span></span>
+<span><span class="co">#&gt; See ?grim_aggregate.</span></span></code></pre></div>
+<p>Two terms are kept apart:</p>
+<ul>
+<li>An <strong>inconsistent</strong> value does not match its data, for
+whatever reason, whether or not GRIM detects it.</li>
+<li>A <strong>GRIM-inconsistent</strong> value is one that GRIM detects:
+the reported mean is not possible given <code>n</code>, the items and
+the rounding. This is what scrutiny calls inconsistent.</li>
+</ul>
+<p><strong>Observed</strong> results need no model of how inconsistent
+values arise. The number of inconsistent values lies between
+<code>F</code>, those GRIM detected, and <code>k</code>, all values that
+it could have detected. <code>F/k</code> is a minimum, not an estimate.
+This relies on <code>n</code>, the items, the rounding and the
+extraction being right.</p>
+<p><strong>Model-predicted</strong> results also assume that an
+inconsistent value is equally likely to have any decimal ending. Then
+each test has a known chance of catching one, and three numbers
+summarise a set:</p>
+<ul>
+<li>
+<code>E</code>, the <strong>expected GRIM inconsistencies if all
+values were inconsistent</strong>. It does not depend on the results. It
+is comparable between articles with different <code>n</code>, decimals
+and numbers of tests.</li>
+<li>The <strong>inconsistency rate</strong>, <code>lambda</code>, with
+its best fit.</li>
+<li>A <strong>support interval</strong> for that rate.</li>
+</ul>
+<p>Neither kind says why values are inconsistent. Typing errors, a
+wrongly reported <code>n</code> and fabrication can look alike.</p>
+</div>
+<div class="section level2">
+<h2 id="more-tests-at-the-same-share">More tests at the same share<a class="anchor" aria-label="anchor" href="#more-tests-at-the-same-share"></a>
+</h2>
+<p>Four GRIM-inconsistent means of 8 say more than 2 of 4 at the same
+<code>n</code>:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">half</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  article <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2 of 4"</span>, <span class="st">"4 of 8"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="fl">3.15</span>, <span class="fl">2.80</span>, <span class="fl">3.42</span>, <span class="fl">2.87</span>,</span>
+<span>    <span class="fl">3.15</span>, <span class="fl">2.80</span>, <span class="fl">4.05</span>, <span class="fl">3.60</span>, <span class="fl">3.42</span>, <span class="fl">2.87</span>, <span class="fl">3.71</span>, <span class="fl">4.33</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  n <span class="op">=</span> <span class="fl">20</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">half_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grim_aggregate_by.html">grim_aggregate_by</a></span><span class="op">(</span></span>
+<span>  <span class="va">half</span>,</span>
+<span>  by <span class="op">=</span> <span class="st">"article"</span>,</span>
+<span>  digits_x <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  items_averaged <span class="op">=</span> <span class="fl">1</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">half_res</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="st">"article"</span>, <span class="st">"E"</span>, <span class="st">"lambda_mle"</span>,</span>
+<span>  <span class="st">"lambda_support_8_lower"</span>, <span class="st">"lambda_support_8_upper"</span></span>
+<span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 5</span></span></span>
+<span><span class="co">#&gt;   article     E lambda_mle lambda_support_8_lower lambda_support_8_upper</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 2 of 4    3.2      0.625                  0.122                      1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 4 of 8    6.4      0.625                  0.227                      1</span></span></code></pre></div>
+<p><code>E</code> doubles and the best fit stays the same, while the
+interval narrows from below: the lowest well-supported rate goes from
+0.12 to 0.23. The intervals still overlap, as they often do for small
+sets.</p>
+</div>
+<div class="section level2">
+<h2 id="when-sample-sizes-differ">When sample sizes differ<a class="anchor" aria-label="anchor" href="#when-sample-sizes-differ"></a>
+</h2>
+<p>Within an article, <code>n</code> often varies between means. It then
+matters <em>which</em> means are GRIM-inconsistent. In both sets below,
+4 of 8 are, and <code>E</code> is the same. In A, the GRIM-inconsistent
+means have <code>n = 90</code>, where GRIM rarely catches anything, and
+all means with <code>n = 20</code> pass. In B it is the other way
+round.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  article <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">8</span><span class="op">)</span>,</span>
+<span>  x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="fl">3.15</span>, <span class="fl">2.80</span>, <span class="fl">4.05</span>, <span class="fl">3.60</span>, <span class="fl">3.45</span>, <span class="fl">2.85</span>, <span class="fl">3.75</span>, <span class="fl">4.15</span>,</span>
+<span>    <span class="fl">3.42</span>, <span class="fl">2.87</span>, <span class="fl">3.71</span>, <span class="fl">4.33</span>, <span class="fl">3.14</span>, <span class="fl">2.81</span>, <span class="fl">4.07</span>, <span class="fl">3.62</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">90</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">4</span>, times <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">mixed_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grim_aggregate_by.html">grim_aggregate_by</a></span><span class="op">(</span></span>
+<span>  <span class="va">mixed</span>,</span>
+<span>  by <span class="op">=</span> <span class="st">"article"</span>,</span>
+<span>  digits_x <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  items_averaged <span class="op">=</span> <span class="fl">1</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">mixed_res</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="st">"article"</span>, <span class="st">"F"</span>, <span class="st">"k"</span>, <span class="st">"E"</span>,</span>
+<span>  <span class="st">"lambda_support_8_lower"</span>, <span class="st">"lambda_support_8_upper"</span></span>
+<span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 6</span></span></span>
+<span><span class="co">#&gt;   article     F     k     E lambda_support_8_lower lambda_support_8_upper</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> A           4     8   3.6                  0.227                      1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> B           4     8   3.6                  0.567                      1</span></span></code></pre></div>
+<p>The passes at <code>n = 20</code> in A are reassuring, because most
+inconsistent values would have been caught there. The passes at
+<code>n = 90</code> in B say very little.</p>
+</div>
+<div class="section level2">
+<h2 id="when-the-model-does-not-fit">When the model does not fit<a class="anchor" aria-label="anchor" href="#when-the-model-does-not-fit"></a>
+</h2>
+<p>Sometimes there are more GRIM inconsistencies than the model can
+explain, even if every value were inconsistent.
+<code>model_rejected</code> is then 1, and only the observed results
+should be used.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">too_many</span> <span class="op">&lt;-</span> <span class="va">dat</span><span class="op">[</span><span class="va">dat</span><span class="op">$</span><span class="va">article</span> <span class="op">==</span> <span class="st">"n = 90"</span>, <span class="op">]</span></span>
+<span><span class="va">too_many</span><span class="op">$</span><span class="va">x</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3.15</span>, <span class="fl">4.25</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/grim_aggregate.html">grim_aggregate</a></span><span class="op">(</span><span class="va">too_many</span>, digits_x <span class="op">=</span> <span class="fl">2</span>, items_averaged <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span></span>
+<span>    <span class="va">quantity</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F"</span>, <span class="st">"k"</span>, <span class="st">"E"</span>, <span class="st">"model_rejected"</span>, <span class="st">"R_exact_95"</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">quantity</span>, <span class="va">value</span>, <span class="va">lower</span>, <span class="va">upper</span>, <span class="va">interpretation</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 5</span></span></span>
+<span><span class="co">#&gt;   quantity       value lower upper interpretation                               </span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> k                 10    <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span> informative values                           </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> F                  5    <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span> GRIM inconsistencies among informative values</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> E                  1    <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span> expected GRIM inconsistencies if all inconsi…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> model_rejected     1    <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span> 1 = more than the model can explain; use ste…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> R_exact_95        <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span> none: the model is rejected</span></span></code></pre></div>
+<p>Check <code>n</code>, the number of items, the rounding, the
+extraction, and whether values are repeated or derived from each
+other.</p>
+<p>One wrong <code>n</code> shared by several means can be looked for
+directly. <code><a href="../reference/grim_nearby_n.html">grim_nearby_n()</a></code> tries the sample sizes around the
+reported one, and returns those that make every mean possible:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">shared</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3.41</span>, <span class="fl">2.89</span>, <span class="fl">4.15</span>, <span class="fl">3.04</span>, <span class="fl">2.63</span>, <span class="fl">3.93</span>, <span class="fl">4.48</span>, <span class="fl">1.96</span>, <span class="fl">3.70</span>, <span class="fl">2.22</span><span class="op">)</span>,</span>
+<span>  n <span class="op">=</span> <span class="fl">30</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">nearby</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grim_nearby_n.html">grim_nearby_n</a></span><span class="op">(</span><span class="va">shared</span>, digits_x <span class="op">=</span> <span class="fl">2</span>, items_averaged <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">nearby</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 6</span></span></span>
+<span><span class="co">#&gt;       n n_values n_inconsistent fits      expected_fits untestable</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>    30       10              7 <span style="color: #949494;">&lt;int [1]&gt;</span>       0.006<span style="text-decoration: underline;">40</span> <span style="color: #949494;">&lt;int [0]&gt;</span></span></span>
+<span><span class="va">nearby</span><span class="op">$</span><span class="va">fits</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="co">#&gt; [1] 27</span></span></code></pre></div>
+<p>Seven of these ten means are GRIM-inconsistent with
+<code>n = 30</code>, and all are possible with <code>n = 27</code>.
+<code>expected_fits</code> shows that a fit by luck would be rare here.
+With few means or a large <code>n</code> it is common, and a fit then
+says little. A fit is a lead to check against the article, not a
+correction.</p>
+</div>
+<div class="section level2">
+<h2 id="how-much-the-uniform-model-matters">How much the uniform model matters<a class="anchor" aria-label="anchor" href="#how-much-the-uniform-model-matters"></a>
+</h2>
+<p>Uniformly random endings are a choice.
+<code><a href="../reference/grim_sensitivity.html">grim_sensitivity()</a></code> repeats the calculation under others,
+given as weights on the final digit.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/grim_sensitivity.html">grim_sensitivity</a></span><span class="op">(</span></span>
+<span>  <span class="va">dat</span><span class="op">[</span><span class="va">dat</span><span class="op">$</span><span class="va">article</span> <span class="op">==</span> <span class="st">"n = 90"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    avoid_0_5 <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">d</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span>, <span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    heap_0_5 <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">d</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span>, <span class="fl">3</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  digits_x <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  items_averaged <span class="op">=</span> <span class="fl">1</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 7</span></span></span>
 <span><span class="co">#&gt;   counterfactual     k     F     E   O_E p_fewer_than_random p_more_than_random</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> uniform            6     4  4.18 0.957               0.591              0.742</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> avoid_0_5          6     4  4.16 0.963               0.600              0.734</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> heap_0_5           6     4  4.24 0.943               0.567              0.760</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> uniform           10     3 1      3                  0.987             0.070<span style="text-decoration: underline;">2</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> avoid_0_5         10     3 0.556  5.40               0.998             0.015<span style="text-decoration: underline;">3</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> heap_0_5          10     3 2.14   1.4                0.853             0.366</span></span></code></pre></div>
+<p>At <code>n = 90</code>, every impossible ending is a 5. If people who
+make up numbers favour 0 and 5, more GRIM inconsistencies are expected,
+and 3 of 10 is less surprising.</p>
+</div>
+<div class="section level2">
+<h2 id="observed-values-and-the-latent-process">Observed values and the latent process<a class="anchor" aria-label="anchor" href="#observed-values-and-the-latent-process"></a>
+</h2>
+<p><code>lambda</code> is meant to speak to a latent variable: how prone
+the process behind the article is to producing inconsistent values.
+<code>F</code>, <code>theta</code> and <code>R</code> speak to the
+values in the article itself. The article is a sample of what the
+process produces, so the interval for <code>lambda</code> can reach
+below <code>F/k</code>.</p>
+<p><code>R</code> is the number of inconsistent values in the article, a
+whole number between <code>F</code> and <code>k</code>.
+<code>R_possible</code>, <code>R_est</code>, <code>R_support_8</code>
+and <code>R_exact_95</code> describe it.</p>
+<p>Inconsistencies with one shared cause count as several for
+<code>lambda</code>, and make it look more certain than it is.</p>
+</div>
+<div class="section level2">
+<h2 id="why-18">Why 1/8?<a class="anchor" aria-label="anchor" href="#why-18"></a>
+</h2>
+<p>A 1/8 support interval holds every rate that makes the results at
+least one eighth as likely as the best-fitting rate does. A ratio of 8
+is Royall’s (1997) conventional benchmark for fairly strong evidence,
+and 32 for strong evidence. In large samples, a 1/8 interval is close to
+a 96% confidence interval. Here samples are small, so read it as a
+statement about relative fit, not as a probability of containing the
+true rate. <code>support_c</code> changes the cut-off.</p>
+<p><code>R_exact_95</code> works differently. It keeps every number of
+inconsistent values for which the observed <code>F</code> lies in
+neither 2.5% tail, and is missing when the model is rejected.</p>
+<p>The <a href="../reference/grim_aggregate.html">help page</a> lists
+every quantity with its formula and assumptions.</p>
+</div>
+<div class="section level2">
+<h2 id="reference">Reference<a class="anchor" aria-label="anchor" href="#reference"></a>
+</h2>
+<p>Royall, R. (1997). <em>Statistical evidence: A likelihood
+paradigm</em>. Chapman &amp; Hall.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -450,9 +450,10 @@ How likely a reported SD is under a beta-binomial model of the data.
 - [`bb_cumulants()`](https://ianhussey.github.io/strait/reference/bb_cumulants.md)
   **\[experimental\]** : Beta-binomial cumulants
 
-## Pooling GRIM results
+## Pooling GRIM results (experimental)
 
-What many GRIM tests from one paper say together.
+What many GRIM tests from one paper say together. Experimental: these
+functions may change or move to the scrutiny package.
 
 - [`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md)
   **\[experimental\]** : Pool many GRIM tests into quantities tagged
@@ -462,6 +463,11 @@ What many GRIM tests from one paper say together.
 - [`grim_sensitivity()`](https://ianhussey.github.io/strait/reference/grim_sensitivity.md)
   **\[experimental\]** : GRIM aggregation across counterfactual digit
   distributions
+- [`grim_aggregate_plot()`](https://ianhussey.github.io/strait/reference/grim_aggregate_plot.md)
+  **\[experimental\]** : Plot GRIM aggregation results
+- [`grim_nearby_n()`](https://ianhussey.github.io/strait/reference/grim_nearby_n.md)
+  **\[experimental\]** : Look for one nearby N that makes every mean
+  possible
 
 # Articles
 

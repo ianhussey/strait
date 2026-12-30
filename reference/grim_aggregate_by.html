@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.11</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,7 +84,9 @@ with the output columns (such as <code>k</code>, <code>F</code>, <code>E</code> 
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A wide tibble with the grouping columns followed by one column per
 point quantity and <code>_lower</code> / <code>_upper</code> columns per interval. Groups with
-no informative values have <code>NA</code> for everything past <code>F</code>.</p>
+no informative values have <code>NA</code> for everything past <code>F</code>. To compare
+articles, start with <code>F</code>, <code>k</code>, <code>E</code>, <code>lambda_mle</code> and
+<code>lambda_support_8_lower</code> / <code>_upper</code>, and check <code>model_rejected</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -94,9 +96,11 @@ its own group.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="grim_aggregate.html">grim_aggregate()</a></code></p>
+    <div class="dont-index"><p><code><a href="grim_aggregate.html">grim_aggregate()</a></code>, and <code><a href="grim_aggregate_plot.html">grim_aggregate_plot()</a></code> to plot the result.</p>
 <p>Other GRIM aggregation:
 <code><a href="grim_aggregate.html">grim_aggregate()</a></code>,
+<code><a href="grim_aggregate_plot.html">grim_aggregate_plot()</a></code>,
+<code><a href="grim_nearby_n.html">grim_nearby_n()</a></code>,
 <code><a href="grim_sensitivity.html">grim_sensitivity()</a></code></p></div>
     </div>
 
@@ -107,17 +111,13 @@ its own group.</p>
 <span class="r-in"><span>  x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3.41</span>, <span class="fl">2.87</span>, <span class="fl">4.12</span>, <span class="fl">3.05</span>, <span class="fl">2.60</span>, <span class="fl">3.93</span>, <span class="fl">1.14</span>, <span class="fl">2.29</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">28</span>, <span class="fl">31</span>, <span class="fl">45</span>, <span class="fl">22</span>, <span class="fl">37</span>, <span class="fl">19</span>, <span class="fl">26</span>, <span class="fl">33</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">grim_aggregate_by</span><span class="op">(</span><span class="va">dat</span>, by <span class="op">=</span> <span class="st">"paper"</span>, digits_x <span class="op">=</span> <span class="fl">2</span>, items_averaged <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 20</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   paper n_values mean_q n_uninformative n_flagged_impossible     k     F</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> A            4  0.685               0                    0     4     2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> B            4  0.712               0                    0     4     4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 13 more variables: theta_lower &lt;dbl&gt;, theta_upper &lt;dbl&gt;, E &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   O_E &lt;dbl&gt;, var_F &lt;dbl&gt;, p_fewer_than_random &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   p_more_than_random &lt;dbl&gt;, lambda_moment &lt;dbl&gt;, lambda_mle &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   lambda_support_8_lower &lt;dbl&gt;, lambda_support_8_upper &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   lambda_support_32_lower &lt;dbl&gt;, lambda_support_32_upper &lt;dbl&gt;</span></span>
+<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">grim_aggregate_by</span><span class="op">(</span><span class="va">dat</span>, by <span class="op">=</span> <span class="st">"paper"</span>, digits_x <span class="op">=</span> <span class="fl">2</span>, items_averaged <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">res</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"paper"</span>, <span class="st">"F"</span>, <span class="st">"k"</span>, <span class="st">"E"</span>, <span class="st">"lambda_mle"</span>, <span class="st">"model_rejected"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   paper     F     k     E lambda_mle model_rejected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> A         2     4  2.74      0.678              0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> B         4     4  2.85      1                  0</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

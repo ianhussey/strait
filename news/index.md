@@ -1,5 +1,43 @@
 # Changelog
 
+## strait 0.7.0
+
+### Pooling GRIM results (experimental)
+
+All GRIM aggregation functions remain experimental: they may change
+without a deprecation period, or move to scrutiny. The printed output
+and the website’s reference index now say so too.
+
+- [`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md)
+  prints two short tables first: what was *observed*, and what is
+  *predicted by a model* in which inconsistent values have uniformly
+  random decimal endings. The full ladder follows. The new column
+  `basis` in `summary` makes the same split.
+- [`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md)
+  and
+  [`grim_aggregate_by()`](https://ianhussey.github.io/strait/reference/grim_aggregate_by.md)
+  also report the number of inconsistent values in the article: its
+  possible range (`R_possible`), an estimate (`R_est`), support
+  intervals (`R_support_8`, `R_support_32`) and an exact interval
+  (`R_exact_95`, level set by `conf_level_R`). `N` gives the smallest
+  and largest sample size.
+- `model_rejected` is 1 if there are more GRIM inconsistencies than the
+  model can explain even if every value were inconsistent. This used to
+  be checked only with `ci = TRUE`.
+- New
+  [`grim_aggregate_plot()`](https://ianhussey.github.io/strait/reference/grim_aggregate_plot.md)
+  compares articles.
+- New
+  [`grim_nearby_n()`](https://ianhussey.github.io/strait/reference/grim_nearby_n.md)
+  looks for one nearby sample size that makes every mean possible, and
+  says how many would do so by chance.
+- Values that do not match their data are called “inconsistent” instead
+  of “non-genuine” or “random”, and those that GRIM detects
+  “GRIM-inconsistent”. Existing quantities keep their names and values.
+- The article on pooling GRIM tests is rewritten. It shows how 3
+  GRIM-inconsistent means in 10 at N = 90 can fit best with every value
+  being inconsistent.
+
 ## strait 0.6.11
 
 - The Shiny app is online at <https://errors.shinyapps.io/brimmer/>. The

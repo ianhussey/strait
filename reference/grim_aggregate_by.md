@@ -30,7 +30,9 @@ grim_aggregate_by(data, by, ...)
 
 A wide tibble with the grouping columns followed by one column per point
 quantity and `_lower` / `_upper` columns per interval. Groups with no
-informative values have `NA` for everything past `F`.
+informative values have `NA` for everything past `F`. To compare
+articles, start with `F`, `k`, `E`, `lambda_mle` and
+`lambda_support_8_lower` / `_upper`, and check `model_rejected`.
 
 ## Details
 
@@ -41,10 +43,15 @@ returns one row per group. A missing `by` value forms its own group.
 
 ## See also
 
-[`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md)
+[`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md),
+and
+[`grim_aggregate_plot()`](https://ianhussey.github.io/strait/reference/grim_aggregate_plot.md)
+to plot the result.
 
 Other GRIM aggregation:
 [`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md),
+[`grim_aggregate_plot()`](https://ianhussey.github.io/strait/reference/grim_aggregate_plot.md),
+[`grim_nearby_n()`](https://ianhussey.github.io/strait/reference/grim_nearby_n.md),
 [`grim_sensitivity()`](https://ianhussey.github.io/strait/reference/grim_sensitivity.md)
 
 ## Examples
@@ -55,15 +62,11 @@ dat <- data.frame(
   x = c(3.41, 2.87, 4.12, 3.05, 2.60, 3.93, 1.14, 2.29),
   n = c(28, 31, 45, 22, 37, 19, 26, 33)
 )
-grim_aggregate_by(dat, by = "paper", digits_x = 2, items_averaged = 1)
-#> # A tibble: 2 × 20
-#>   paper n_values mean_q n_uninformative n_flagged_impossible     k     F
-#>   <chr>    <dbl>  <dbl>           <dbl>                <dbl> <dbl> <dbl>
-#> 1 A            4  0.685               0                    0     4     2
-#> 2 B            4  0.712               0                    0     4     4
-#> # ℹ 13 more variables: theta_lower <dbl>, theta_upper <dbl>, E <dbl>,
-#> #   O_E <dbl>, var_F <dbl>, p_fewer_than_random <dbl>,
-#> #   p_more_than_random <dbl>, lambda_moment <dbl>, lambda_mle <dbl>,
-#> #   lambda_support_8_lower <dbl>, lambda_support_8_upper <dbl>,
-#> #   lambda_support_32_lower <dbl>, lambda_support_32_upper <dbl>
+res <- grim_aggregate_by(dat, by = "paper", digits_x = 2, items_averaged = 1)
+res[, c("paper", "F", "k", "E", "lambda_mle", "model_rejected")]
+#> # A tibble: 2 × 6
+#>   paper     F     k     E lambda_mle model_rejected
+#>   <chr> <dbl> <dbl> <dbl>      <dbl>          <dbl>
+#> 1 A         2     4  2.74      0.678              0
+#> 2 B         4     4  2.85      1                  0
 ```
