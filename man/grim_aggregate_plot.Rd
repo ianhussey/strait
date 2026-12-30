@@ -4,17 +4,14 @@
 \alias{grim_aggregate_plot}
 \title{Plot GRIM aggregation results}
 \usage{
-grim_aggregate_plot(x, label = NULL, support_c = 8)
+grim_aggregate_plot(x, label = NULL)
 }
 \arguments{
 \item{x}{Output of \code{\link[=grim_aggregate]{grim_aggregate()}} or \code{\link[=grim_aggregate_by]{grim_aggregate_by()}}.}
 
 \item{label}{For \code{\link[=grim_aggregate_by]{grim_aggregate_by()}} output, the name of the column that
-identifies the rows, such as \code{"paper"}. Its values must be unique. Rows are
+identifies the rows. Default: the first column. Its values must be unique. Rows are
 plotted in the order of the data.}
-
-\item{support_c}{Which support interval to plot; one of the values given to
-\code{\link[=grim_aggregate]{grim_aggregate()}} as \code{support_c}. Default 8.}
 }
 \value{
 A ggplot object. Rows without a value that can fail GRIM are kept,
@@ -29,7 +26,8 @@ Two bars per article, on one scale from 0 to 1.
 \item \strong{Observed} (blue): the share of GRIM-inconsistent values, \eqn{F/k}, and
 the possible share of inconsistent values, from \eqn{F/k} to 1.
 \item \strong{Model-predicted} (orange): the best fit for the inconsistency rate
-\eqn{\lambda}, and its support interval. A dashed, hollow bar without a
+\eqn{\lambda}, and its support interval (1/8, unless
+\code{support_c} was changed). A dashed, hollow bar without a
 point means that the model is rejected and the bar should not be used.
 }
 
@@ -46,7 +44,7 @@ dat <- data.frame(
   n = rep(c(20, 90), each = 10)
 )
 grim_aggregate_by(dat, by = "paper", digits_x = 2, items_averaged = 1) |>
-  grim_aggregate_plot(label = "paper")
+  grim_aggregate_plot()
 }
 \seealso{
 Other GRIM aggregation: 

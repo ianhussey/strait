@@ -197,18 +197,13 @@ lambda_support <- function(f, q, mle, c) {
 }
 
 # Internal: confidence interval for lambda by inverting Poisson-binomial tails
-# with rates lambda * q_i.
-lambda_ci <- function(f, q, conf_level, quiet = FALSE) {
+# with rates lambda * q_i. NA if even lambda = 1 is rejected, as for R.
+lambda_ci <- function(f, q, conf_level) {
   F <- sum(f)
   alpha_half <- (1 - conf_level) / 2
   upper_gap <- function(l) poisbinom_tails(l * q, F)[["upper"]] - alpha_half
   lower_gap <- function(l) poisbinom_tails(l * q, F)[["lower"]] - alpha_half
-  if (F > 0 && upper_gap(1) < 0) {
-    if (!quiet) cli::cli_warn(
-      "Even lambda = 1 makes {F} or more inconsistencies less likely than
-      (1 - conf_level) / 2: the mixture model is rejected, so the confidence
-      interval is NA."
-    )
+  if (F > 0 && upper_gap(1) <= 0) {
     return(c(NA_real_, NA_real_))
   }
   lower <- if (F == 0) {
@@ -426,6 +421,7 @@ grim_aggregate_row <- function(
   value = NA_real_,
   lower = NA_real_,
   upper = NA_real_,
+  level = NA_real_,
   assumptions,
   interpretation
 ) {
@@ -435,6 +431,7 @@ grim_aggregate_row <- function(
     value = value,
     lower = lower,
     upper = upper,
+    level = level,
     assumptions = assumptions,
     interpretation = interpretation,
     basis = if (step <= 3) "observed" else "model-predicted"
@@ -525,45 +522,46 @@ grim_aggregate_row <- function(
 #'    \eqn{\theta} in \eqn{[F/k, 1]}. Assumptions: A0.
 #' 4. **Expected GRIM inconsistencies** \eqn{E = \sum q_i} if every value were
 #'    inconsistent. Assumptions: A0, U.
-#' 5. **Observed-to-expected ratio** \eqn{O/E = F/E}. Needs no independence;
-#'    not capped. 0: no GRIM inconsistencies; below 1: fewer than if all values were
-#'    inconsistent; 1: as many; above 1: more, which can be chance or a
-#'    misfit of the uniform model (see step 6). With small E it moves in steps
-#'    of 1/E, so always read it next to E. The **estimated number of
-#'    inconsistent values** is `R_est` \eqn{= k F / E}, or \eqn{F/q} when all
-#'    \eqn{q_i} are equal; it can exceed \eqn{k}. Assumptions: A0, U (+ X for
-#'    `R_est`).
+#' 5. **Observed-to-expected ratio** \eqn{O/E = F/E}. Needs no independence; not
+#'    capped. 0: no GRIM inconsistencies; below 1: fewer than if all values were
+#'    inconsistent; 1: as many; above 1: more, which can be chance or a misfit of
+#'    the uniform model (see step 6). With small E it moves in steps of 1/E, so
+#'    always read it next to E. The **estimated number of inconsistent values**
+#'    is `R_est` \eqn{= k F / E}, or \eqn{F/q} when all \eqn{q_i} are equal; it
+#'    can exceed \eqn{k}. Assumptions: A0, U (+ X for `R_est`).
 #' 6. **Distribution of F if all values were inconsistent**:
-#'    Poisson-binomial\eqn{(q_1, \dots, q_k)}. `p_fewer_than_random`
+#'    Poisson-binomial\eqn{(q_1, \dots, q_k)}. `p_F_or_fewer`
 #'    \eqn{= P(F' \le F)} is evidence against "every value inconsistent";
-#'    `p_more_than_random` \eqn{= P(F' \ge F)} is a misfit diagnostic.
-#'    `model_rejected` is 1 if the latter is at most `(1 - conf_level_R) / 2`:
+#'    `p_F_or_more` \eqn{= P(F' \ge F)} is a misfit diagnostic.
+#'    `model_rejected` is 1 if the latter is at most `(1 - conf_level) / 2`:
 #'    even if every value were inconsistent, so many detections would be
 #'    unlikely. Then use only steps 0-3, and check `n`, items, rounding,
 #'    extraction and repeated values; [grim_nearby_n()] looks for one shared
 #'    wrong `n`. Assumptions: A0, U, I.
 #'
 #'    **Intervals for** \eqn{R}, the inconsistent values in this article:
-#'    `R_support_8` (and one per `support_c`) holds every \eqn{R} whose
-#'    likelihood is at least 1/8 of the largest; for equal \eqn{q},
-#'    \eqn{L(R) \propto {R \choose F} (1 - q)^{R - F}}. `R_exact_95` holds
-#'    every \eqn{R} for which the observed \eqn{F} lies in neither 2.5% tail;
+#'    `R_support` holds every \eqn{R} whose likelihood is at least 1 /
+#'    `support_c` of the largest; for equal \eqn{q},
+#'    \eqn{L(R) \propto {R \choose F} (1 - q)^{R - F}}. `R_ci` holds
+#'    every \eqn{R} for which the observed \eqn{F} lies in neither tail of
+#'    probability `(1 - conf_level) / 2`;
 #'    it is `NA` exactly when the model is rejected. With unequal \eqn{q_i} it
 #'    is computed for up to 500 informative values and is `NA` beyond that.
 #'    Assumptions: A0, U, I, X.
 #' 7. **Model-predicted inconsistency rate** \eqn{\lambda}, with
 #'    \eqn{P(f_i = 1) = \lambda q_i}. The moment estimator
-#'    \eqn{\tilde\lambda = F/E} is unbiased under M but unbounded. The MLE
-#'    \eqn{\hat\lambda} (best fit) is restricted to \eqn{[0, 1]}; when all
-#'    \eqn{q_i} are equal it is \eqn{\min(1, O/E)}. The cap biases
+#'    \eqn{\tilde\lambda = F/E} is unbiased under M but unbounded; it equals
+#'    `O_E`. The MLE \eqn{\hat\lambda} (best fit) is restricted to \eqn{[0, 1]};
+#'    when all \eqn{q_i} are equal it is \eqn{\min(1, O/E)}. The cap biases
 #'    \eqn{\hat\lambda} downward when \eqn{k q} is small. Assumptions: A0, U, I,
 #'    M.
 #' 8. **Intervals for** \eqn{\lambda}: likelihood support intervals
-#'    \eqn{\{\lambda : \ell(\lambda) \ge \ell(\hat\lambda) - \log c\}} for each
-#'    `support_c` (Royall's 8 and 32); optionally (`ci = TRUE`) a confidence
-#'    interval from inverting Poisson-binomial tails. Inconsistencies with one
-#'    shared cause, such as one wrong `n`, count as several and make
-#'    \eqn{\lambda} look too certain. Assumptions: A0, U, I, M.
+#'    \eqn{\{\lambda : \ell(\lambda) \ge \ell(\hat\lambda) - \log c\}},
+#'    `lambda_support`, with \eqn{c} = `support_c` (Royall's benchmarks are 8 and
+#'    32); and `lambda_ci`, a confidence interval from inverting Poisson-binomial
+#'    tails, `NA` when the model is rejected. Inconsistencies with one shared
+#'    cause, such as one wrong `n`, count as several and make \eqn{\lambda} look
+#'    too certain. Assumptions: A0, U, I, M.
 #' 9. **Authentic baseline** (only with `eps`): \eqn{E_A = \sum
 #'    \varepsilon_i}, the standardized inconsistency ratio \eqn{SIR = F /
 #'    E_A}, and `p_vs_baseline` \eqn{= P(F' \ge F)} under
@@ -596,26 +594,22 @@ grim_aggregate_row <- function(
 #' @param eps Optional authentic-baseline failure probabilities for step 9: a
 #'   single probability, one per row of `data`, or a `function(q, n, d)`
 #'   returning either.
-#' @param support_c Likelihood ratios (each > 1) defining the support
-#'   intervals for \eqn{\lambda} and \eqn{R}. Default `c(8, 32)`. The printed
-#'   headline uses the first.
-#' @param ci Logical; also report a confidence interval for \eqn{\lambda}.
-#'   Default `FALSE`. If even \eqn{\lambda = 1} makes the observed `F`
-#'   implausibly large, the model is rejected: the interval is `NA`, with a
-#'   warning.
-#' @param conf_level Confidence level for that interval, in (0, 1). Default
-#'   0.90.
-#' @param conf_level_R Level of the exact interval for \eqn{R}, in (0, 1).
-#'   Default 0.95. Also sets when `model_rejected` is 1.
+#' @param support_c Likelihood ratio (> 1) defining the support intervals for
+#'   \eqn{\lambda} and \eqn{R}. A single number. Default 8, for 1/8 support
+#'   intervals.
+#' @param conf_level Confidence level of `R_ci` and `lambda_ci`, a single number
+#'   in (0, 1). Default 0.95. Also sets when the model is rejected.
 #' @param quiet If `TRUE`, suppress the warnings about values that fail GRIM
-#'   although every ending is consistent, and about a rejected mixture model.
+#'   although every ending is consistent.
 #'   Default `FALSE`.
 #'
 #' @return An object of class `grim_aggregate`: a list with
 #'   * `summary`: a long tibble, one row per quantity in ladder order, with
 #'     columns `step`, `quantity`, `value` (point quantities), `lower` and
-#'     `upper` (intervals), `assumptions`, `interpretation` and `basis`
-#'     (`"observed"` or `"model-predicted"`);
+#'     `upper` (intervals), `level`, `assumptions`, `interpretation` and
+#'     `basis` (`"observed"` or `"model-predicted"`). `level` is the likelihood
+#'     ratio of a support interval (8 means 1/8) and the confidence level of
+#'     the others (such as 0.95). Names of quantities do not depend on it;
 #'   * `data`: the input as a tibble with columns `digits_x`,
 #'     `items_averaged`, `consistency`, `f`, `p_pass`, `q`, `informative`,
 #'     `flag_impossible` and, with `eps`, `eps`;
@@ -659,21 +653,21 @@ grim_aggregate <- function(
   symmetric = FALSE,
   g = NULL,
   eps = NULL,
-  support_c = c(8, 32),
-  ci = FALSE,
-  conf_level = 0.90,
-  conf_level_R = 0.95,
+  support_c = 8,
+  conf_level = 0.95,
   quiet = FALSE
 ) {
   grim_aggregate_check_dots(...)
   if (
     !is.numeric(support_c) ||
-      length(support_c) == 0 ||
+      length(support_c) != 1 ||
       anyNA(support_c) ||
-      any(support_c <= 1) ||
-      any(!is.finite(support_c))
+      support_c <= 1 ||
+      !is.finite(support_c)
   ) {
-    cli::cli_abort("{.arg support_c} must be finite likelihood ratios > 1.")
+    cli::cli_abort(
+      "{.arg support_c} must be a single finite likelihood ratio > 1."
+    )
   }
   if (
     !is.numeric(conf_level) ||
@@ -683,15 +677,6 @@ grim_aggregate <- function(
       conf_level >= 1
   ) {
     cli::cli_abort("{.arg conf_level} must be a single number in (0, 1).")
-  }
-  if (
-    !is.numeric(conf_level_R) ||
-      length(conf_level_R) != 1 ||
-      is.na(conf_level_R) ||
-      conf_level_R <= 0 ||
-      conf_level_R >= 1
-  ) {
-    cli::cli_abort("{.arg conf_level_R} must be a single number in (0, 1).")
   }
   input <- grim_aggregate_input(data, digits_x, items_averaged)
   x <- input$x
@@ -765,7 +750,7 @@ grim_aggregate <- function(
     ),
     grim_aggregate_row(
       0,
-      "N",
+      "n",
       lower = min(n),
       upper = max(n),
       assumptions = "none",
@@ -873,14 +858,14 @@ grim_aggregate <- function(
       ),
       grim_aggregate_row(
         6,
-        "p_fewer_than_random",
+        "p_F_or_fewer",
         tails[["lower"]],
         assumptions = "A0, U, I",
         interpretation = "P(F' <= F) if all inconsistent"
       ),
       grim_aggregate_row(
         6,
-        "p_more_than_random",
+        "p_F_or_more",
         tails[["upper"]],
         assumptions = "A0, U, I",
         interpretation = "P(F' >= F) if all inconsistent: small = misfit"
@@ -888,7 +873,7 @@ grim_aggregate <- function(
       grim_aggregate_row(
         6,
         "model_rejected",
-        as.numeric(tails[["upper"]] <= (1 - conf_level_R) / 2),
+        as.numeric(tails[["upper"]] <= (1 - conf_level) / 2),
         assumptions = "A0, U, I",
         interpretation = "1 = more than the model can explain; use steps 0-3"
       )
@@ -897,16 +882,9 @@ grim_aggregate <- function(
       f_informative,
       q_informative,
       support_c,
-      conf_level_R
+      conf_level
     ),
     list(
-      grim_aggregate_row(
-        7,
-        "lambda_moment",
-        F / E,
-        assumptions = "A0, U, I, M",
-        interpretation = "inconsistency rate, moment estimate (unbounded)"
-      ),
       grim_aggregate_row(
         7,
         "lambda_mle",
@@ -916,39 +894,40 @@ grim_aggregate <- function(
       )
     )
   )
-  for (c_current in support_c) {
-    interval <- lambda_support(f_informative, q_informative, mle, c_current)
-    rows <- c(
-      rows,
-      list(grim_aggregate_row(
-        8,
-        paste0("lambda_support_", c_current),
-        lower = interval[1],
-        upper = interval[2],
-        assumptions = "A0, U, I, M",
-        interpretation = paste0("lambda, 1/", c_current, " support interval")
-      ))
-    )
-  }
-  if (isTRUE(ci)) {
-    interval <- lambda_ci(f_informative, q_informative, conf_level, quiet)
-    percent <- format(100 * conf_level)
-    rows <- c(
-      rows,
-      list(grim_aggregate_row(
-        8,
-        paste0("lambda_ci_", percent),
-        lower = interval[1],
-        upper = interval[2],
-        assumptions = "A0, U, I, M",
-        interpretation = paste0(
+  interval <- lambda_support(f_informative, q_informative, mle, support_c)
+  rows <- c(
+    rows,
+    list(grim_aggregate_row(
+      8,
+      "lambda_support",
+      lower = interval[1],
+      upper = interval[2],
+      level = support_c,
+      assumptions = "A0, U, I, M",
+      interpretation = paste0("lambda, 1/", support_c, " support interval")
+    ))
+  )
+  interval <- lambda_ci(f_informative, q_informative, conf_level)
+  rows <- c(
+    rows,
+    list(grim_aggregate_row(
+      8,
+      "lambda_ci",
+      lower = interval[1],
+      upper = interval[2],
+      level = conf_level,
+      assumptions = "A0, U, I, M",
+      interpretation = if (anyNA(interval)) {
+        "none: the model is rejected"
+      } else {
+        paste0(
           "lambda, ",
-          percent,
+          format(100 * conf_level),
           "% confidence interval (tail inversion)"
         )
-      ))
-    )
-  }
+      }
+    ))
+  )
 
   if (!is.null(eps)) {
     eps_informative <- eps_all[informative]
@@ -999,21 +978,20 @@ grim_aggregate_inconsistent_rows <- function(f, q, support_c, conf_level) {
   k <- length(f)
   F <- sum(f)
   rel_lik <- inconsistent_rel_lik(q[f == 0], k)
-  rows <- purrr::map(support_c, function(c_current) {
-    interval <- inconsistent_support(rel_lik, F, c_current)
-    grim_aggregate_row(
-      6,
-      paste0("R_support_", c_current),
-      lower = interval[1],
-      upper = interval[2],
-      assumptions = "A0, U, I, X",
-      interpretation = paste0(
-        "inconsistent values, 1/",
-        c_current,
-        " support interval"
-      )
+  interval <- inconsistent_support(rel_lik, F, support_c)
+  support <- grim_aggregate_row(
+    6,
+    "R_support",
+    lower = interval[1],
+    upper = interval[2],
+    level = support_c,
+    assumptions = "A0, U, I, X",
+    interpretation = paste0(
+      "inconsistent values, 1/",
+      support_c,
+      " support interval"
     )
-  })
+  )
   percent <- format(100 * conf_level)
   feasible <- k <= MAX_K_EXACT_UNEQUAL || max(q) - min(q) < TOLERANCE_TIGHT
   interval <- if (feasible) {
@@ -1028,32 +1006,39 @@ grim_aggregate_inconsistent_rows <- function(f, q, support_c, conf_level) {
   } else {
     paste0("inconsistent values, exact ", percent, "% interval")
   }
-  c(
-    rows,
-    list(grim_aggregate_row(
+  list(
+    support,
+    grim_aggregate_row(
       6,
-      paste0("R_exact_", percent),
+      "R_ci",
       lower = interval[1],
       upper = interval[2],
+      level = conf_level,
       assumptions = "A0, U, I, X",
       interpretation = interpretation
-    ))
+    )
   )
 }
 
 # Internal: is a summary quantity an interval (rather than a point)?
 grim_aggregate_is_interval <- function(quantity) {
-  grepl(
-    "^(N$|theta$|R_possible$|R_support_|R_exact_|lambda_support_|lambda_ci_)",
-    quantity
-  )
+  quantity %in%
+    c(
+      "n",
+      "theta",
+      "R_possible",
+      "R_support",
+      "R_ci",
+      "lambda_support",
+      "lambda_ci"
+    )
 }
 
 # Internal: stop if `...` is not empty, pointing renamed arguments to their
 # new names.
 grim_aggregate_check_dots <- function(
   ...,
-  .renamed = c(items = "items_averaged", percent = "")
+  .renamed = c(items = "items_averaged", percent = "", ci = "")
 ) {
   if (...length() == 0) {
     return(invisible())
@@ -1097,7 +1082,7 @@ format_share_interval <- function(lower, upper) {
 # observed, and predicted by the model.
 grim_aggregate_print_headline <- function(summary) {
   row <- function(name) summary[summary$quantity == name, ]
-  n <- row("N")
+  n <- row("n")
   n <- if (n$lower == n$upper) n$lower else paste(n$lower, "to", n$upper)
   k <- row("k")$value
   if (k == 0) {
@@ -1106,8 +1091,7 @@ grim_aggregate_print_headline <- function(summary) {
     cat("  Not testable: no value here can fail GRIM\n")
     return(invisible())
   }
-  support <- summary[grepl("^lambda_support_", summary$quantity), ][1, ]
-  support_c <- sub("lambda_support_", "", support$quantity)
+  support <- row("lambda_support")
   theta <- row("theta")
   observed <- c(
     "Sample size, N" = n,
@@ -1126,7 +1110,7 @@ grim_aggregate_print_headline <- function(summary) {
   names(predicted) <- c(
     "Expected GRIM inconsistencies if all inconsistent, E",
     "Inconsistency rate, best fit",
-    paste0("Inconsistency rate, 1/", support_c, " support interval")
+    paste0("Inconsistency rate, 1/", support$level, " support interval")
   )
   width <- max(nchar(names(c(observed, predicted))))
   print_table <- function(title, values) {
@@ -1170,14 +1154,14 @@ print.grim_aggregate <- function(x, digits = 3, ...) {
   count <- summary$quantity %in%
     c(
       "n_values",
-      "N",
+      "n",
       "n_uninformative",
       "n_flagged_impossible",
       "k",
       "F",
       "model_rejected"
     ) |
-    grepl("^R_(possible|support_|exact_)", summary$quantity)
+    summary$quantity %in% c("R_possible", "R_support", "R_ci")
   format_any <- function(value) {
     dplyr::if_else(count, as.character(value), format_value(value))
   }
@@ -1239,9 +1223,15 @@ grim_aggregate_wide <- function(summary) {
     if (interval[i]) {
       out[[paste0(summary$quantity[i], "_lower")]] <- summary$lower[i]
       out[[paste0(summary$quantity[i], "_upper")]] <- summary$upper[i]
+      if (!is.na(summary$level[i])) {
+        out[[paste0(summary$quantity[i], "_level")]] <- summary$level[i]
+      }
     } else {
       out[[summary$quantity[i]]] <- summary$value[i]
     }
+  }
+  if (!is.null(out$model_rejected)) {
+    out$model_rejected <- out$model_rejected == 1
   }
   tibble::as_tibble(out)
 }
@@ -1260,10 +1250,11 @@ grim_aggregate_wide <- function(summary) {
 #'   with the output columns (such as `k`, `F`, `E` or `O_E`).
 #' @param ... Further arguments passed to [grim_aggregate()].
 #' @return A wide tibble with the grouping columns followed by one column per
-#'   point quantity and `_lower` / `_upper` columns per interval. Groups with
+#'   point quantity and `_lower` / `_upper` columns per interval, with
+#'   `_level` where the interval has one (see [grim_aggregate()]). Groups with
 #'   no informative values have `NA` for everything past `F`. To compare
 #'   articles, start with `F`, `k`, `E`, `lambda_mle` and
-#'   `lambda_support_8_lower` / `_upper`, and check `model_rejected`.
+#'   `lambda_support_lower` / `_upper`, and check `model_rejected`.
 #' @seealso [grim_aggregate()], and [grim_aggregate_plot()] to plot the result.
 #' @family GRIM aggregation
 #' @examples
@@ -1319,8 +1310,9 @@ grim_aggregate_by <- function(data, by, ...) {
 #'   added first unless one is already present.
 #' @param ... Further arguments passed to [grim_aggregate()].
 #' @return A tibble with one row per counterfactual and columns
-#'   `counterfactual`, `k`, `F`, `E`, `O_E`, `p_fewer_than_random` and
-#'   `p_more_than_random`.
+#'   `counterfactual`, `k`, `F`, `E`, `O_E`, `p_F_or_fewer`, `p_F_or_more`,
+#'   `model_rejected`, `lambda_mle`, `lambda_support_lower` and
+#'   `lambda_support_upper`, as in [grim_aggregate_by()].
 #' @seealso [grim_aggregate()]
 #' @family GRIM aggregation
 #' @examples
@@ -1340,15 +1332,26 @@ grim_sensitivity <- function(data, g_list, ...) {
   if (!"uniform" %in% names(g_list)) {
     g_list <- c(list(uniform = NULL), g_list)
   }
-  keep <- c("k", "F", "E", "O_E", "p_fewer_than_random", "p_more_than_random")
+  keep <- c(
+    "k",
+    "F",
+    "E",
+    "O_E",
+    "p_F_or_fewer",
+    "p_F_or_more",
+    "model_rejected",
+    "lambda_mle",
+    "lambda_support_lower",
+    "lambda_support_upper"
+  )
   names(g_list) |>
     purrr::map(function(name) {
-      summary <- grim_aggregate(data, g = g_list[[name]], ...)$summary
-      values <- stats::setNames(
-        summary$value[match(keep, summary$quantity)],
-        keep
+      wide <- grim_aggregate_wide(
+        grim_aggregate(data, g = g_list[[name]], ...)$summary
       )
-      tibble::as_tibble(c(list(counterfactual = name), as.list(values)))
+      # without informative values, only k and F exist
+      wide[setdiff(keep, names(wide))] <- NA
+      dplyr::bind_cols(tibble::tibble(counterfactual = name), wide[keep])
     }) |>
     dplyr::bind_rows()
 }

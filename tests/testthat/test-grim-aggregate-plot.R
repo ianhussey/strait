@@ -11,8 +11,8 @@ test_that("bars and points match the results, and points lie in their bars", {
   bars <- p$data
   b <- bars[bars$label == "B", ]
   row <- by[by$paper == "B", ]
-  expect_equal(b$lower, c(row$theta_lower, row$lambda_support_8_lower))
-  expect_equal(b$upper, c(1, row$lambda_support_8_upper))
+  expect_equal(b$lower, c(row$theta_lower, row$lambda_support_lower))
+  expect_equal(b$upper, c(1, row$lambda_support_upper))
   expect_equal(b$point, c(row$theta_lower, row$lambda_mle))
   ok <- !is.na(bars$point)
   expect_true(all(bars$point[ok] >= bars$lower[ok] - 1e-9))
@@ -43,8 +43,11 @@ test_that("untestable rows stay visible, and one result works without a label", 
 })
 
 test_that("bad input stops", {
-  expect_error(grim_aggregate_plot(by), "label")
-  expect_error(grim_aggregate_plot(by, "paper", support_c = 20), "support_c")
+  expect_error(grim_aggregate_plot(by, "journal"), "label")
+  expect_equal(grim_aggregate_plot(by)$data, grim_aggregate_plot(by, "paper")$data)
+  mixed <- by
+  mixed$lambda_support_level[1] <- 32
+  expect_error(grim_aggregate_plot(mixed, "paper"), "lambda_support_level")
   expect_error(grim_aggregate_plot(rbind(by, by), "paper"), "unique")
   expect_error(grim_aggregate_plot(dat, "paper"), "grim_aggregate")
 })

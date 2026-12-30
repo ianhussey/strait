@@ -6,7 +6,8 @@
 #' * **Observed** (blue): the share of GRIM-inconsistent values, \eqn{F/k}, and
 #'   the possible share of inconsistent values, from \eqn{F/k} to 1.
 #' * **Model-predicted** (orange): the best fit for the inconsistency rate
-#'   \eqn{\lambda}, and its support interval. A dashed, hollow bar without a
+#'   \eqn{\lambda}, and its support interval (1/8, unless
+#'   `support_c` was changed). A dashed, hollow bar without a
 #'   point means that the model is rejected and the bar should not be used.
 #'
 #' The two bars answer different questions, so they need not overlap: see
@@ -14,10 +15,8 @@
 #'
 #' @param x Output of [grim_aggregate()] or [grim_aggregate_by()].
 #' @param label For [grim_aggregate_by()] output, the name of the column that
-#'   identifies the rows, such as `"paper"`. Its values must be unique. Rows are
+#'   identifies the rows. Default: the first column. Its values must be unique. Rows are
 #'   plotted in the order of the data.
-#' @param support_c Which support interval to plot; one of the values given to
-#'   [grim_aggregate()] as `support_c`. Default 8.
 #' @return A ggplot object. Rows without a value that can fail GRIM are kept,
 #'   labelled "not testable".
 #' @family GRIM aggregation
@@ -31,9 +30,9 @@
 #'   n = rep(c(20, 90), each = 10)
 #' )
 #' grim_aggregate_by(dat, by = "paper", digits_x = 2, items_averaged = 1) |>
-#'   grim_aggregate_plot(label = "paper")
+#'   grim_aggregate_plot()
 #' @export
-grim_aggregate_plot <- function(x, label = NULL, support_c = 8) {
+grim_aggregate_plot <- function(x, label = NULL) {
   if (inherits(x, "grim_aggregate")) {
     wide <- grim_aggregate_wide(x$summary)
     labels <- "All values"
@@ -43,6 +42,9 @@ grim_aggregate_plot <- function(x, label = NULL, support_c = 8) {
         "{.arg x} must be output of {.fn grim_aggregate} or
         {.fn grim_aggregate_by}."
       )
+    }
+    if (is.null(label)) {
+      label <- names(x)[1]
     }
     if (!is.character(label) || length(label) != 1 || !label %in% names(x)) {
       cli::cli_abort(
@@ -58,11 +60,10 @@ grim_aggregate_plot <- function(x, label = NULL, support_c = 8) {
     }
   }
   testable <- wide$k > 0
-  support <- paste0("lambda_support_", support_c, c("_lower", "_upper"))
-  if (any(testable) && !all(support %in% names(wide))) {
+  support_c <- unique(wide$lambda_support_level[testable])
+  if (length(support_c) > 1) {
     cli::cli_abort(
-      "{.arg x} has no 1/{support_c} support interval. Give {.arg support_c}
-      a value that {.fn grim_aggregate} was run with."
+      "All rows of {.arg x} must have the same {.field lambda_support_level}."
     )
   }
   row_labels <- factor(labels, levels = labels)
@@ -71,8 +72,8 @@ grim_aggregate_plot <- function(x, label = NULL, support_c = 8) {
   bars <- tibble::tibble(
     label = rep(row_labels[testable], 2),
     basis = factor(rep(bases, each = nrow(bars)), levels = bases),
-    lower = c(bars$theta_lower, bars[[support[1]]]),
-    upper = c(bars$theta_upper, bars[[support[2]]]),
+    lower = c(bars$theta_lower, bars$lambda_support_lower),
+    upper = c(bars$theta_upper, bars$lambda_support_upper),
     point = c(bars$theta_lower, bars$lambda_mle),
     rejected = c(rep(FALSE, nrow(bars)), bars$model_rejected == 1),
     y = 3 - as.integer(.data$basis)
@@ -137,9 +138,9 @@ grim_aggregate_plot <- function(x, label = NULL, support_c = 8) {
       y = NULL,
       caption = paste0(
         "Observed: share GRIM-inconsistent, F/k, and possible share.\n",
-        "Model-predicted: best fit and 1/",
-        support_c,
-        " support interval."
+        "Model-predicted: best fit and ",
+        if (length(support_c) == 1) paste0("1/", support_c, " "),
+        "support interval."
       )
     ) +
     ggplot2::theme_minimal() +

@@ -17,8 +17,9 @@ added first unless one is already present.}
 }
 \value{
 A tibble with one row per counterfactual and columns
-\code{counterfactual}, \code{k}, \code{F}, \code{E}, \code{O_E}, \code{p_fewer_than_random} and
-\code{p_more_than_random}.
+\code{counterfactual}, \code{k}, \code{F}, \code{E}, \code{O_E}, \code{p_F_or_fewer}, \code{p_F_or_more},
+\code{model_rejected}, \code{lambda_mle}, \code{lambda_support_lower} and
+\code{lambda_support_upper}, as in \code{\link[=grim_aggregate_by]{grim_aggregate_by()}}.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
