@@ -43,7 +43,7 @@ res <- grim_aggregate_by(
   digits_x = 2,
   items_averaged = 1
 )
-grim_aggregate_plot(res, label = "article")
+grim_aggregate_plot(res)
 ```
 
 The blue bars are the same. At least 3 of 10 means are inconsistent in both
@@ -52,7 +52,7 @@ articles, and up to 10 could be. The orange bars differ a lot:
 ```{r}
 res[, c(
   "article", "F", "k", "E",
-  "lambda_mle", "lambda_support_8_lower", "lambda_support_8_upper"
+  "lambda_mle", "lambda_support_lower", "lambda_support_upper"
 )]
 ```
 
@@ -76,7 +76,7 @@ passes <- c(3.14, 2.81, 4.07, 3.62, 2.94, 3.31, 4.18, 2.49, 3.83)
 large <- data.frame(x = c(rep(passes, 4), 3.45, 2.85, 3.75, 4.15), n = 90)
 grim_aggregate(large, digits_x = 2, items_averaged = 1)$summary |>
   subset(
-    quantity %in% c("F", "k", "E", "lambda_mle", "lambda_support_8"),
+    quantity %in% c("F", "k", "E", "lambda_mle", "lambda_support"),
     c(quantity, value, lower, upper)
   )
 ```
@@ -146,7 +146,7 @@ half_res <- grim_aggregate_by(
 )
 half_res[, c(
   "article", "E", "lambda_mle",
-  "lambda_support_8_lower", "lambda_support_8_upper"
+  "lambda_support_lower", "lambda_support_upper"
 )]
 ```
 
@@ -178,7 +178,7 @@ mixed_res <- grim_aggregate_by(
 )
 mixed_res[, c(
   "article", "F", "k", "E",
-  "lambda_support_8_lower", "lambda_support_8_upper"
+  "lambda_support_lower", "lambda_support_upper"
 )]
 ```
 
@@ -196,7 +196,7 @@ too_many <- dat[dat$article == "n = 90", ]
 too_many$x[1:2] <- c(3.15, 4.25)
 grim_aggregate(too_many, digits_x = 2, items_averaged = 1)$summary |>
   subset(
-    quantity %in% c("F", "k", "E", "model_rejected", "R_exact_95"),
+    quantity %in% c("F", "k", "E", "model_rejected", "R_ci"),
     c(quantity, value, lower, upper, interpretation)
   )
 ```
@@ -251,7 +251,7 @@ values in the article itself. The article is a sample of what the process
 produces, so the interval for `lambda` can reach below `F/k`.
 
 `R` is the number of inconsistent values in the article, a whole number between
-`F` and `k`. `R_possible`, `R_est`, `R_support_8` and `R_exact_95` describe it.
+`F` and `k`. `R_possible`, `R_est`, `R_support` and `R_ci` describe it.
 
 Inconsistencies with one shared cause count as several for `lambda`, and make it
 look more certain than it is.
@@ -265,9 +265,9 @@ In large samples, a 1/8 interval is close to a 96% confidence interval. Here
 samples are small, so read it as a statement about relative fit, not as a
 probability of containing the true rate. `support_c` changes the cut-off.
 
-`R_exact_95` works differently. It keeps every number of inconsistent values for
-which the observed `F` lies in neither 2.5% tail, and is missing when the model is
-rejected.
+`R_ci` and `lambda_ci` work differently. They keep every number, or rate, of
+inconsistent values for which the observed `F` lies in neither 2.5% tail, and are
+missing when the model is rejected. `conf_level` changes the 95%.
 
 The [help page](../reference/grim_aggregate.html) lists every quantity with its
 formula and assumptions.

@@ -17,10 +17,11 @@ with the output columns (such as \code{k}, \code{F}, \code{E} or \code{O_E}).}
 }
 \value{
 A wide tibble with the grouping columns followed by one column per
-point quantity and \verb{_lower} / \verb{_upper} columns per interval. Groups with
+point quantity and \verb{_lower} / \verb{_upper} columns per interval, with
+\verb{_level} where the interval has one (see \code{\link[=grim_aggregate]{grim_aggregate()}}). Groups with
 no informative values have \code{NA} for everything past \code{F}. To compare
 articles, start with \code{F}, \code{k}, \code{E}, \code{lambda_mle} and
-\code{lambda_support_8_lower} / \verb{_upper}, and check \code{model_rejected}.
+\code{lambda_support_lower} / \verb{_upper}, and check \code{model_rejected}.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

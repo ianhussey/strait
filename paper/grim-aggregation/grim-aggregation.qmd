@@ -239,10 +239,10 @@ $$
 
 Two one-sided tail probabilities follow:
 
-- `p_fewer_than_random` $= P(F' \le F)$. Small values mean more passes than
+- `p_F_or_fewer` $= P(F' \le F)$. Small values mean more passes than
   random values would produce, which is evidence against "every value is
   random".
-- `p_more_than_random` $= P(F' \ge F)$. Small values mean more failures than
+- `p_F_or_more` $= P(F' \ge F)$. Small values mean more failures than
   random values would produce, which is a misfit diagnostic (see rung 5).
 
 These are randomisation-test statements about a *specified mechanism*, not
@@ -250,7 +250,7 @@ inferences about a population.
 
 ```{r}
 #| label: fig-null
-#| fig-cap: "Distribution of the number of GRIM failures if every informative value in the example were uniform-random (Poisson binomial). The observed F is marked. The left tail up to it is `p_fewer_than_random`."
+#| fig-cap: "Distribution of the number of GRIM failures if every informative value in the example were uniform-random (Poisson binomial). The observed F is marked. The left tail up to it is `p_F_or_fewer`."
 #| fig-height: 3.2
 qi <- res$data$q[res$data$informative]
 F_obs <- sum(res$data$f[res$data$informative])
@@ -301,12 +301,12 @@ The default is a **likelihood support interval** (Royall, 1997):
 
 $$
 \big\{ \lambda \in [0, 1] : \ell(\lambda) \ge \ell(\hat\lambda) - \log c \big\},
-\qquad c \in \{8, 32\}.
+\qquad c = 8 \text{ by default}.
 $$
 
 These are the values of $\lambda$ that are no more than $c$ times less
-likely than $\hat\lambda$. When $F = 0$ the lower end is 0. Optionally
-(`ci = TRUE`), a confidence interval inverts the Poisson-binomial tails with
+likely than $\hat\lambda$. When $F = 0$ the lower end is 0. A confidence
+interval, `lambda_ci`, inverts the Poisson-binomial tails with
 rates $\lambda q_i$. The lower bound solves $P(F' \ge F \mid \lambda) =
 \alpha/2$ and the upper bound solves $P(F' \le F \mid \lambda) = \alpha/2$.
 
@@ -317,14 +317,16 @@ rates $\lambda q_i$. The lower bound solves $P(F' \ge F \mid \lambda) =
 fi <- res$data$f[res$data$informative]
 lam <- seq(0.001, 1, length.out = 400)
 ll <- vapply(lam, strait:::lambda_loglik, 0, f = fi, q = qi)
-s <- res$summary
-si <- function(nm) unlist(s[s$quantity == nm, c("lower", "upper")])
+si <- function(support_c) {
+  s <- grim_aggregate(paper, support_c = support_c)$summary
+  unlist(s[s$quantity == "lambda_support", c("lower", "upper")])
+}
 ggplot(data.frame(lam, rl = exp(ll - max(ll))), aes(lam, rl)) +
-  annotate("rect", xmin = si("lambda_support_32")[1],
-           xmax = si("lambda_support_32")[2], ymin = -Inf, ymax = Inf,
+  annotate("rect", xmin = si(32)[1],
+           xmax = si(32)[2], ymin = -Inf, ymax = Inf,
            alpha = 0.12, fill = "#2c7fb8") +
-  annotate("rect", xmin = si("lambda_support_8")[1],
-           xmax = si("lambda_support_8")[2], ymin = -Inf, ymax = Inf,
+  annotate("rect", xmin = si(8)[1],
+           xmax = si(8)[2], ymin = -Inf, ymax = Inf,
            alpha = 0.2, fill = "#2c7fb8") +
   geom_line() +
   geom_hline(yintercept = c(1 / 8, 1 / 32), linetype = 3) +
@@ -419,12 +421,12 @@ lit <- do.call(rbind, Map(make_paper, LETTERS[1:6],
                           lambda = c(0, 0, 0.1, 0, 0.6, 1)))
 by_paper <- grim_aggregate_by(lit, by = "paper")
 by_paper[, c("paper", "k", "F", "theta_lower", "E", "O_E",
-             "p_fewer_than_random", "lambda_mle")]
+             "p_F_or_fewer", "lambda_mle")]
 ```
 
 These are simulated papers with true $\lambda$ = 0, 0, 0.1, 0, 0.6 and 1.
 Paper F, with every value random, shows $O/E$ near 1 and a large
-`p_fewer_than_random`. Paper E shows the intermediate signature. The genuine
+`p_F_or_fewer`. Paper E shows the intermediate signature. The genuine
 papers show $O/E = 0$. So does paper C: its one or two non-genuine values
 happened to pass. A low rate of non-genuine values is often invisible in a
 single paper, which is one reason $\lambda$ belongs to pooled analyses.
@@ -484,7 +486,7 @@ ggplot(cal, aes(lambda, mean, colour = estimator)) +
 
 | Function | Returns |
 |---|---|
-| `grim_aggregate(data, digits_x, items_averaged, rounding, threshold, symmetric, g, eps, support_c, ci, conf_level)` | `summary` (long tibble, one row per quantity, in ladder order, with `assumptions` and `interpretation`) and `data` (input plus `consistency`, `f`, `p_pass`, `q`, `informative`, `flag_impossible`) |
+| `grim_aggregate(data, digits_x, items_averaged, rounding, threshold, symmetric, g, eps, support_c, conf_level, quiet)` | `summary` (long tibble, one row per quantity, in ladder order, with `assumptions` and `interpretation`) and `data` (input plus `consistency`, `f`, `p_pass`, `q`, `informative`, `flag_impossible`) |
 | `grim_aggregate_by(data, by, ...)` | one wide row per group |
 | `grim_sensitivity(data, g_list, ...)` | $k$, $F$, $E$, $O/E$ and both tail probabilities under each counterfactual |
 
