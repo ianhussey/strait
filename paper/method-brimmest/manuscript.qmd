@@ -56,7 +56,7 @@ passes GRIM, and passes GRIMMER. No sample of nine integers between 1 and 5
 produces it:
 
 ```{r}
-brimmest(l = 1, u = 5, n = 9, mean = 1.3, sd = 0.9, digits_mean = 1, digits_sd = 1)
+brimmest(scale_min = 1, scale_max = 5, n = 9, mean = 1.3, sd = 0.9, digits_mean = 1, digits_sd = 1)
 ```
 
 This paper introduces the test that settles such cases. BRIMMEST (Bounds-Related
@@ -121,11 +121,11 @@ screen-passers into the truly possible and the blind spot.
 #| fig-cap: 'The blind spot of the closed-form screens. Every reportable (mean, SD) cell for a 1--5 scale, n = 9, one decimal place. Grey cells fail at least one closed-form test (bounds, GRIM, or GRIMMER). Blue cells pass the screens and are certified possible. Red cells pass every closed-form screen and are certified impossible: no sample of nine integers on 1--5 rounds to them. The annotated cell is the example from the introduction.'
 #| fig-width: 7
 #| fig-height: 4.5
-um <- umbrella_data(n = 9, l = 1, u = 5, digits = 1, granularity = "integer")
-cert <- brimmest(l = 1, u = 5, n = 9, mean = um$mean, sd = um$sd, digits_mean = 1, digits_sd = 1)
+um <- umbrella_data(n = 9, scale_min = 1, scale_max = 5, digits_mean = 1, granularity = "integer")
+cert <- brimmest(scale_min = 1, scale_max = 5, n = 9, mean = um$mean, sd = um$sd, digits_mean = 1, digits_sd = 1)
 
 um$status <- ifelse(!um$consistent, "fails a screen",
-             ifelse(cert$possible, "possible", "blind spot"))
+             ifelse(cert$consistent, "possible", "blind spot"))
 
 ggplot(um, aes(mean, sd, fill = status)) +
   geom_tile(width = 0.1, height = 0.1, colour = "white", linewidth = 0.15) +
@@ -144,9 +144,9 @@ ggplot(um, aes(mean, sd, fill = status)) +
 ```{r}
 c(cells            = nrow(um),
   passes_screen    = sum(um$consistent),
-  certified        = sum(cert$possible),
-  blind_spot       = sum(um$consistent & !cert$possible),
-  wrongly_screened = sum(!um$consistent & cert$possible))
+  certified        = sum(cert$consistent),
+  blind_spot       = sum(um$consistent & !cert$consistent),
+  wrongly_screened = sum(!um$consistent & cert$consistent))
 ```
 
 Two numbers matter. The blind spot count is the price of using closed forms:
@@ -672,7 +672,7 @@ entirely. The verdict is returned per report, together with the rounding rules
 under which it is reachable:
 
 ```{r}
-brimmest(l = 1, u = 5, n = 9, digits_mean = 1, digits_sd = 1,
+brimmest(scale_min = 1, scale_max = 5, n = 9, digits_mean = 1, digits_sd = 1,
          mean = c(3.0, 1.3, 2.5, 2.0),
          sd   = c(1.0, 0.9, 1.2, 1.1))
 ```
@@ -696,8 +696,8 @@ and the nearest lattice point: inside every closed-form bound, yet empty.
 #| fig-cap: 'Why closed-form screens must leak. One 0--3 item, n = 7. Points are the complete attainable (mean, SD) lattice; the shaded band is the closed-form quasi-integer envelope that the bounds tests check against. Near the ceiling the lattice thins, and a reporting grid laid over this picture has cells that lie inside the band but contain no attainable point. Those cells are the blind spot.'
 #| fig-width: 6
 #| fig-height: 3.8
-lat  <- sd_region_data(l = 0, u = 3, n = 7, rule = "attainable")
-band <- sd_region_data(l = 0, u = 3, n = 7, rule = "quasi")
+lat  <- sd_region_data(scale_min = 0, scale_max = 3, n = 7, rule = "attainable")
+band <- sd_region_data(scale_min = 0, scale_max = 3, n = 7, rule = "quasi")
 
 ggplot() +
   geom_ribbon(data = band, aes(x = mean, ymin = min_sd, ymax = max_sd),
@@ -736,8 +736,8 @@ closure_says <- vapply(seq_len(nrow(um)), function(i) {
 }, logical(1))
 
 c(cells = nrow(um),
-  agree = sum(closure_says == cert$possible),
-  disagree = sum(closure_says != cert$possible))
+  agree = sum(closure_says == cert$consistent),
+  disagree = sum(closure_says != cert$consistent))
 ```
 
 **Internally.** The grid builder used in the sweeps (`umbrella_data()`) was
@@ -766,7 +766,7 @@ of narrowing is concrete:
 x <- c(rep(0, 9), 1, 1, 1)
 c(mean = mean(x), sd = sd(x))
 
-brimmest(l = 0, u = 6, n = 12, mean = 0.2, sd = 0.5, digits_mean = 1, digits_sd = 1)
+brimmest(scale_min = 0, scale_max = 6, n = 12, mean = 0.2, sd = 0.5, digits_mean = 1, digits_sd = 1)
 ```
 
 The exact mean is 0.25, which becomes "0.2" only when halves round down. A
@@ -830,7 +830,7 @@ design. Reports sharing scale limits, $n$, and precision share a lattice, and
 the function vectorises over the reports:
 
 ```{r}
-brimmest(l = 1, u = 5, n = 9, digits_mean = 1, digits_sd = 1,
+brimmest(scale_min = 1, scale_max = 5, n = 9, digits_mean = 1, digits_sd = 1,
          mean = c(3.0, 1.3, 2.5), sd = c(1.0, 0.9, 1.2))
 ```
 

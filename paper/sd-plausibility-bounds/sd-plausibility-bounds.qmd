@@ -99,7 +99,7 @@ and its sampling variance is $\operatorname{Var}(S^2)/[m(m - 1)\mu(1 -
 corpus average upward.
 
 ```{r}
-rho_from_summary(l = 0, u = 63, n = 50, mean = 25, sd = 8)
+rho_from_summary(scale_min = 0, scale_max = 63, n = 50, mean = 25, sd = 8)
 ```
 
 Using a paper's own SD to set $\rho$ and then checking that same SD is
@@ -134,8 +134,8 @@ positive. The approximation reproduces the reference table exactly:
 
 ```{r}
 ref <- sd_plausibility(0, 63, n = c(20, 50, 100, 500), mean = 25, sd = 8,
-                       p = c(0.01, 0.001), condition_on_mean = FALSE)
-ref[, c("n", "p", "rho", "sigma", "hard_min", "hard_max", "lower", "upper")]
+                       tail_prob = c(0.01, 0.001), condition_on_mean = FALSE)
+ref[, c("n", "tail_prob", "rho", "sigma", "hard_min", "hard_max", "lower", "upper")]
 ```
 
 ## Three moments
@@ -201,7 +201,7 @@ Averaging per-node quantiles would be wrong, because the quantile of a
 mixture is not the mixture of quantiles.
 
 ```{r}
-sd_plausibility(0, 63, n = 50, mean = 25, rho = 0.052, p = 0.001,
+sd_plausibility(0, 63, n = 50, mean = 25, rho = 0.052, tail_prob = 0.001,
                 tau = c(0, 0.01, 0.02, 0.04), condition_on_mean = FALSE)[, c("tau", "lower", "upper")]
 ```
 
@@ -413,7 +413,7 @@ because it never exceeds $0.5\sqrt{N/(N-1)}$. It binds on short scales at
 tiny $N$:
 
 ```{r}
-sd_plausibility(0, 2, n = 4, mean = 0.5, rho = 0, p = 0.01, method = "chisq2",
+sd_plausibility(0, 2, n = 4, mean = 0.5, rho = 0, tail_prob = 0.01, method = "chisq2",
                 condition_on_mean = FALSE)[
   , c("sigma", "hard_min", "lower", "upper", "clipped")]
 ```
@@ -517,7 +517,7 @@ SD_i <- vapply(seq_len(k), function(i) {
   x <- sample(0:63, N_i[i], replace = TRUE, prob = pr)
   sd(x)
 }, 0)
-corpus <- data.frame(l = 0, u = 63, n = N_i, mean = 63 * mu_i, sd = SD_i)
+corpus <- data.frame(scale_min = 0, scale_max = 63, n = N_i, mean = 63 * mu_i, sd = SD_i)
 fit <- rho_corpus_fit(corpus)
 fit
 ```
@@ -546,10 +546,10 @@ the example report (M = 25, SD = 8, N = 50):
 ```{r}
 p25 <- predict(fit, 25 / 63)
 p25
-sd_plausibility(0, 63, n = 50, mean = 25, p = c(0.01, 0.001),
+sd_plausibility(0, 63, n = 50, mean = 25, tail_prob = c(0.01, 0.001),
                 rho = p25$rho, tau = p25$tau_total,
                 condition_on_mean = TRUE)[
-  , c("p", "rho", "tau", "sigma", "lower", "upper")]
+  , c("tail_prob", "rho", "tau", "sigma", "lower", "upper")]
 ```
 
 # Recommendations
@@ -579,16 +579,16 @@ sd_plausibility(0, 63, n = 50, mean = 25, p = c(0.01, 0.001),
 
 | Function | Purpose |
 |---|---|
-| `sd_plausibility(l, u, n, mean, sd, rho, tau, p, method, condition_on_mean, digits_mean, K)` | Plausibility bounds, with hard bounds, clipping and notes. Vectorised over `M`, `N`, `rho`, `tau`, `sd` (recycled together) and `p` (crossed). |
+| `sd_plausibility(scale_min, scale_max, n, mean, sd, rho, tau, tail_prob, method, condition_on_mean, digits_mean, n_nodes)` | Plausibility bounds, with hard bounds, clipping and notes. Vectorised over `mean`, `n`, `rho`, `tau`, `sd` (recycled together) and `tail_prob` (crossed). |
 | `s2_exact(m, mu, rho, n, sums)` | Exact distribution of $S^2$ by dynamic programming, optionally conditional on the sum. |
 | `bb_cumulants(m, mu, rho)` | Mean, cumulants $\kappa_2$–$\kappa_6$, $\gamma_1$ and $\gamma_2$ from the pmf. |
-| `rho_from_summary(l, u, n, mean, sd)` | Method-of-moments $\hat\mu$, $\hat\rho$ and $\operatorname{Var}(\hat\rho)$. |
-| `rho_corpus_fit(corpus, df)` / `predict(fit, mu)` | Corpus meta-regression of $\hat\rho$ on $\hat\mu$; predicted $\rho$, SE, $\tau$ and $\tau_{\text{total}}$. |
+| `rho_from_summary(scale_min, scale_max, n, mean, sd, rho_var)` | Method-of-moments $\hat\mu$, $\hat\rho$ and $\operatorname{Var}(\hat\rho)$. |
+| `rho_corpus_fit(corpus, df, iterate)` / `predict(fit, mu)` | Corpus meta-regression of $\hat\rho$ on $\hat\mu$; predicted $\rho$, SE, $\tau$ and $\tau_{\text{total}}$. |
 
 Edge cases: a mean at a scale limit returns zero bounds with a note. A mean
 outside the scale, $N < 2$, or a missing input returns `NA` with a note.
 $\rho < 0$ (under-dispersed) is computed at the binomial, with a note.
-$\rho \ge 1$ uses the endpoint-only limit. `U - L` must be a whole number,
+$\rho \ge 1$ uses the endpoint-only limit. `scale_max - scale_min` must be a whole number,
 so a mean-scored scale must be converted to sum scores first.
 
 # References {.unnumbered}
