@@ -133,13 +133,24 @@ um_c <- umbrella_data(n = n_c, scale_min = l_c, scale_max = u_c, digits_mean = d
 cert_c <- brimmest(scale_min = l_c, scale_max = u_c, n = n_c, mean = um_c$mean, sd = um_c$sd,
                   digits_mean = d_c, digits_sd = d_c)
 
+# unsum after 0.3.0 requires `items_averaged`, which 0.3.0 calls `items` and
+# sets to 1. This gives a single item under either version.
+closure_single <- function(...) {
+  item <- if ("items_averaged" %in% names(formals(unsum::closure_generate))) {
+    list(items_averaged = 1)
+  }
+  # it warns when no sample fits
+  suppressWarnings(suppressMessages(
+    do.call(unsum::closure_generate, c(list(...), item))
+  ))
+}
+
 closure_says <- cached("closure_n9_1to5.rds", {
   vapply(seq_len(nrow(um_c)), function(i) {
-    r <- try(suppressWarnings(unsum::closure_generate(
+    r <- closure_single(
       mean = sprintf("%.1f", um_c$mean[i]), sd = sprintf("%.1f", um_c$sd[i]),
-      n = n_c, scale_min = l_c, scale_max = u_c, rounding = "up_or_down")),
-      silent = TRUE)
-    if (inherits(r, "try-error")) FALSE else nrow(r$results) > 0
+      n = n_c, scale_min = l_c, scale_max = u_c, rounding = "up_or_down")
+    nrow(r$results) > 0
   }, logical(1))
 })
 

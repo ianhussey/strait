@@ -2815,19 +2815,30 @@ Figure 8: Why closed-form screens must leak. One 0–3 item, n = 7. Points are 
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>closure_says <span class="ot">&lt;-</span> <span class="fu">vapply</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(um)), <span class="cf">function</span>(i) {</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">try</span>(<span class="fu">suppressWarnings</span>(unsum<span class="sc">::</span><span class="fu">closure_generate</span>(</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean =</span> <span class="fu">sprintf</span>(<span class="st">&quot;%.1f&quot;</span>, um<span class="sc">$</span>mean[i]), <span class="at">sd =</span> <span class="fu">sprintf</span>(<span class="st">&quot;%.1f&quot;</span>, um<span class="sc">$</span>sd[i]),</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="dv">9</span>, <span class="at">scale_min =</span> <span class="dv">1</span>, <span class="at">scale_max =</span> <span class="dv">5</span>, <span class="at">rounding =</span> <span class="st">&quot;up_or_down&quot;</span>)),</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">silent =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">inherits</span>(r, <span class="st">&quot;try-error&quot;</span>)) <span class="cn">FALSE</span> <span class="cf">else</span> <span class="fu">nrow</span>(r<span class="sc">$</span>results) <span class="sc">&gt;</span> <span class="dv">0</span></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>}, <span class="fu">logical</span>(<span class="dv">1</span>))</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">cells =</span> <span class="fu">nrow</span>(um),</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">agree =</span> <span class="fu">sum</span>(closure_says <span class="sc">==</span> cert<span class="sc">$</span>consistent),</span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">disagree =</span> <span class="fu">sum</span>(closure_says <span class="sc">!=</span> cert<span class="sc">$</span>consistent))</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    cells    agree disagree </span></span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;      609      609        0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># unsum after 0.3.0 requires `items_averaged`, which 0.3.0 calls `items` and</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># sets to 1. This gives a single item under either version.</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>closure_single <span class="ot">&lt;-</span> <span class="cf">function</span>(...) {</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  item <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="st">&quot;items_averaged&quot;</span> <span class="sc">%in%</span> <span class="fu">names</span>(<span class="fu">formals</span>(unsum<span class="sc">::</span>closure_generate))) {</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">items_averaged =</span> <span class="dv">1</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># it warns when no sample fits</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">suppressWarnings</span>(<span class="fu">suppressMessages</span>(</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">do.call</span>(unsum<span class="sc">::</span>closure_generate, <span class="fu">c</span>(<span class="fu">list</span>(...), item))</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  ))</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>closure_says <span class="ot">&lt;-</span> <span class="fu">vapply</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(um)), <span class="cf">function</span>(i) {</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">closure_single</span>(</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean =</span> <span class="fu">sprintf</span>(<span class="st">&quot;%.1f&quot;</span>, um<span class="sc">$</span>mean[i]), <span class="at">sd =</span> <span class="fu">sprintf</span>(<span class="st">&quot;%.1f&quot;</span>, um<span class="sc">$</span>sd[i]),</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="dv">9</span>, <span class="at">scale_min =</span> <span class="dv">1</span>, <span class="at">scale_max =</span> <span class="dv">5</span>, <span class="at">rounding =</span> <span class="st">&quot;up_or_down&quot;</span>)</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">nrow</span>(r<span class="sc">$</span>results) <span class="sc">&gt;</span> <span class="dv">0</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>}, <span class="fu">logical</span>(<span class="dv">1</span>))</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">cells =</span> <span class="fu">nrow</span>(um),</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">agree =</span> <span class="fu">sum</span>(closure_says <span class="sc">==</span> cert<span class="sc">$</span>consistent),</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">disagree =</span> <span class="fu">sum</span>(closure_says <span class="sc">!=</span> cert<span class="sc">$</span>consistent))</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    cells    agree disagree </span></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;      609      609        0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p><strong>Internally.</strong> The grid builder used in the sweeps (<code>umbrella_data()</code>) was verified equivalent to the scalar screen (<code>brimmer()</code>) on every one of 300 randomly drawn cells, so the sweep’s screen verdicts are the package’s screen verdicts and the blind-spot counts of section 2 are attributable.</p>

@@ -727,12 +727,23 @@ is an independent implementation of an independent algorithm in a separate
 package, so agreement here is informative rather than circular.
 
 ```{r eval=has_unsum}
+# unsum after 0.3.0 requires `items_averaged`, which 0.3.0 calls `items` and
+# sets to 1. This gives a single item under either version.
+closure_single <- function(...) {
+  item <- if ("items_averaged" %in% names(formals(unsum::closure_generate))) {
+    list(items_averaged = 1)
+  }
+  # it warns when no sample fits
+  suppressWarnings(suppressMessages(
+    do.call(unsum::closure_generate, c(list(...), item))
+  ))
+}
+
 closure_says <- vapply(seq_len(nrow(um)), function(i) {
-  r <- try(suppressWarnings(unsum::closure_generate(
+  r <- closure_single(
     mean = sprintf("%.1f", um$mean[i]), sd = sprintf("%.1f", um$sd[i]),
-    n = 9, scale_min = 1, scale_max = 5, rounding = "up_or_down")),
-    silent = TRUE)
-  if (inherits(r, "try-error")) FALSE else nrow(r$results) > 0
+    n = 9, scale_min = 1, scale_max = 5, rounding = "up_or_down")
+  nrow(r$results) > 0
 }, logical(1))
 
 c(cells = nrow(um),

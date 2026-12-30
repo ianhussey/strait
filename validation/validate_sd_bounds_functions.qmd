@@ -595,11 +595,22 @@ ladder_threshold <- function(mean, n, l, u, digits, C = 3) {
 ```{r}
 #| label: closure-cert
 fmt <- function(x, d = 2) formatC(x, format = "f", digits = d)
+# unsum after 0.3.0 requires `items_averaged`, which 0.3.0 calls `items` and
+# sets to 1. This gives a single item under either version.
+closure_single <- function(...) {
+  item <- if ("items_averaged" %in% names(formals(unsum::closure_generate))) {
+    list(items_averaged = 1)
+  }
+  # it warns when no sample fits
+  suppressWarnings(suppressMessages(
+    do.call(unsum::closure_generate, c(list(...), item))
+  ))
+}
+
 closure_samples <- function(m, s) {
-  # unsum >= 0.3 warns when no sample fits, and returns an S7 object
-  d <- suppressWarnings(unsum::closure_generate(
+  d <- closure_single(
     mean = fmt(m), sd = fmt(s), n = n_u, scale_min = l_u, scale_max = u_u,
-    rounding = "up_or_down"))
+    rounding = "up_or_down")
   d@metrics_main$samples_all
 }
 
@@ -726,11 +737,10 @@ um_cl <- umbrella_data(n = 9, scale_min = 1, scale_max = 5, digits_mean = 1, gra
 cert_cl <- brimmest(scale_min = 1, scale_max = 5, n = 9, mean = um_cl$mean, sd = um_cl$sd,
                    digits_mean = 1, digits_sd = 1)
 closure_cl <- vapply(seq_len(nrow(um_cl)), function(i) {
-  r <- try(suppressWarnings(unsum::closure_generate(
+  r <- closure_single(
     mean = sprintf("%.1f", um_cl$mean[i]), sd = sprintf("%.1f", um_cl$sd[i]),
-    n = 9, scale_min = 1, scale_max = 5, rounding = "up_or_down")),
-    silent = TRUE)
-  if (inherits(r, "try-error")) FALSE else nrow(r$results) > 0
+    n = 9, scale_min = 1, scale_max = 5, rounding = "up_or_down")
+  nrow(r$results) > 0
 }, logical(1))
 res_cert[["brimmest() == unsum::CLOSURE, cell for cell"]] <-
   identical(cert_cl$consistent, closure_cl)
