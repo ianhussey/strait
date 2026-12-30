@@ -29,10 +29,12 @@ grim_aggregate_by(data, by, ...)
 ## Value
 
 A wide tibble with the grouping columns followed by one column per point
-quantity and `_lower` / `_upper` columns per interval. Groups with no
-informative values have `NA` for everything past `F`. To compare
-articles, start with `F`, `k`, `E`, `lambda_mle` and
-`lambda_support_8_lower` / `_upper`, and check `model_rejected`.
+quantity and `_lower` / `_upper` columns per interval, with `_level`
+where the interval has one (see
+[`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md)).
+Groups with no informative values have `NA` for everything past `F`. To
+compare articles, start with `F`, `k`, `E`, `lambda_mle` and
+`lambda_support_lower` / `_upper`, and check `model_rejected`.
 
 ## Details
 
@@ -66,7 +68,7 @@ res <- grim_aggregate_by(dat, by = "paper", digits_x = 2, items_averaged = 1)
 res[, c("paper", "F", "k", "E", "lambda_mle", "model_rejected")]
 #> # A tibble: 2 × 6
 #>   paper     F     k     E lambda_mle model_rejected
-#>   <chr> <dbl> <dbl> <dbl>      <dbl>          <dbl>
-#> 1 A         2     4  2.74      0.678              0
-#> 2 B         4     4  2.85      1                  0
+#>   <chr> <dbl> <dbl> <dbl>      <dbl> <lgl>         
+#> 1 A         2     4  2.74      0.678 FALSE         
+#> 2 B         4     4  2.85      1     FALSE         
 ```

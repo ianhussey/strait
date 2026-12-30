@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,7 +59,7 @@
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">grim_aggregate_plot</span><span class="op">(</span><span class="va">x</span>, label <span class="op">=</span> <span class="cn">NULL</span>, support_c <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">grim_aggregate_plot</span><span class="op">(</span><span class="va">x</span>, label <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -72,13 +72,8 @@
 
 <dt id="arg-label">label<a class="anchor" aria-label="anchor" href="#arg-label"></a></dt>
 <dd><p>For <code><a href="grim_aggregate_by.html">grim_aggregate_by()</a></code> output, the name of the column that
-identifies the rows, such as <code>"paper"</code>. Its values must be unique. Rows are
+identifies the rows. Default: the first column. Its values must be unique. Rows are
 plotted in the order of the data.</p></dd>
-
-
-<dt id="arg-support-c">support_c<a class="anchor" aria-label="anchor" href="#arg-support-c"></a></dt>
-<dd><p>Which support interval to plot; one of the values given to
-<code><a href="grim_aggregate.html">grim_aggregate()</a></code> as <code>support_c</code>. Default 8.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -91,7 +86,8 @@ labelled "not testable".</p>
     <p>Two bars per article, on one scale from 0 to 1.</p><ul><li><p><strong>Observed</strong> (blue): the share of GRIM-inconsistent values, \(F/k\), and
 the possible share of inconsistent values, from \(F/k\) to 1.</p></li>
 <li><p><strong>Model-predicted</strong> (orange): the best fit for the inconsistency rate
-\(\lambda\), and its support interval. A dashed, hollow bar without a
+\(\lambda\), and its support interval (1/8, unless
+<code>support_c</code> was changed). A dashed, hollow bar without a
 point means that the model is rejected and the bar should not be used.</p></li>
 </ul><p>The two bars answer different questions, so they need not overlap: see
 <code><a href="grim_aggregate.html">grim_aggregate()</a></code>.</p>
@@ -116,7 +112,7 @@ point means that the model is rejected and the bar should not be used.</p></li>
 <span class="r-in"><span>  n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">90</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="grim_aggregate_by.html">grim_aggregate_by</a></span><span class="op">(</span><span class="va">dat</span>, by <span class="op">=</span> <span class="st">"paper"</span>, digits_x <span class="op">=</span> <span class="fl">2</span>, items_averaged <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">grim_aggregate_plot</span><span class="op">(</span>label <span class="op">=</span> <span class="st">"paper"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">grim_aggregate_plot</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="grim_aggregate_plot-1.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>

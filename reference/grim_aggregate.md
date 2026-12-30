@@ -15,10 +15,8 @@ grim_aggregate(
   symmetric = FALSE,
   g = NULL,
   eps = NULL,
-  support_c = c(8, 32),
-  ci = FALSE,
-  conf_level = 0.9,
-  conf_level_R = 0.95,
+  support_c = 8,
+  conf_level = 0.95,
   quiet = FALSE
 )
 ```
@@ -73,30 +71,18 @@ grim_aggregate(
 
 - support_c:
 
-  Likelihood ratios (each \> 1) defining the support intervals for
-  \\\lambda\\ and \\R\\. Default `c(8, 32)`. The printed headline uses
-  the first.
-
-- ci:
-
-  Logical; also report a confidence interval for \\\lambda\\. Default
-  `FALSE`. If even \\\lambda = 1\\ makes the observed `F` implausibly
-  large, the model is rejected: the interval is `NA`, with a warning.
+  Likelihood ratio (\> 1) defining the support intervals for \\\lambda\\
+  and \\R\\. A single number. Default 8, for 1/8 support intervals.
 
 - conf_level:
 
-  Confidence level for that interval, in (0, 1). Default 0.90.
-
-- conf_level_R:
-
-  Level of the exact interval for \\R\\, in (0, 1). Default 0.95. Also
-  sets when `model_rejected` is 1.
+  Confidence level of `R_ci` and `lambda_ci`, a single number in (0, 1).
+  Default 0.95. Also sets when the model is rejected.
 
 - quiet:
 
   If `TRUE`, suppress the warnings about values that fail GRIM although
-  every ending is consistent, and about a rejected mixture model.
-  Default `FALSE`.
+  every ending is consistent. Default `FALSE`.
 
 ## Value
 
@@ -104,8 +90,11 @@ An object of class `grim_aggregate`: a list with
 
 - `summary`: a long tibble, one row per quantity in ladder order, with
   columns `step`, `quantity`, `value` (point quantities), `lower` and
-  `upper` (intervals), `assumptions`, `interpretation` and `basis`
-  (`"observed"` or `"model-predicted"`);
+  `upper` (intervals), `level`, `assumptions`, `interpretation` and
+  `basis` (`"observed"` or `"model-predicted"`). `level` is the
+  likelihood ratio of a support interval (8 means 1/8) and the
+  confidence level of the others (such as 0.95). Names of quantities do
+  not depend on it;
 
 - `data`: the input as a tibble with columns `digits_x`,
   `items_averaged`, `consistency`, `f`, `p_pass`, `q`, `informative`,
@@ -226,36 +215,39 @@ mistakes and fabrication look alike.
     Assumptions: A0, U (+ X for `R_est`).
 
 6.  **Distribution of F if all values were inconsistent**:
-    Poisson-binomial\\(q_1, \dots, q_k)\\. `p_fewer_than_random` \\=
-    P(F' \le F)\\ is evidence against "every value inconsistent";
-    `p_more_than_random` \\= P(F' \ge F)\\ is a misfit diagnostic.
-    `model_rejected` is 1 if the latter is at most
-    `(1 - conf_level_R) / 2`: even if every value were inconsistent, so
-    many detections would be unlikely. Then use only steps 0-3, and
-    check `n`, items, rounding, extraction and repeated values;
+    Poisson-binomial\\(q_1, \dots, q_k)\\. `p_F_or_fewer` \\= P(F' \le
+    F)\\ is evidence against "every value inconsistent"; `p_F_or_more`
+    \\= P(F' \ge F)\\ is a misfit diagnostic. `model_rejected` is 1 if
+    the latter is at most `(1 - conf_level) / 2`: even if every value
+    were inconsistent, so many detections would be unlikely. Then use
+    only steps 0-3, and check `n`, items, rounding, extraction and
+    repeated values;
     [`grim_nearby_n()`](https://ianhussey.github.io/strait/reference/grim_nearby_n.md)
     looks for one shared wrong `n`. Assumptions: A0, U, I.
 
     **Intervals for** \\R\\, the inconsistent values in this article:
-    `R_support_8` (and one per `support_c`) holds every \\R\\ whose
-    likelihood is at least 1/8 of the largest; for equal \\q\\, \\L(R)
-    \propto {R \choose F} (1 - q)^{R - F}\\. `R_exact_95` holds every
-    \\R\\ for which the observed \\F\\ lies in neither 2.5% tail; it is
-    `NA` exactly when the model is rejected. With unequal \\q_i\\ it is
-    computed for up to 500 informative values and is `NA` beyond that.
-    Assumptions: A0, U, I, X.
+    `R_support` holds every \\R\\ whose likelihood is at least 1 /
+    `support_c` of the largest; for equal \\q\\, \\L(R) \propto {R
+    \choose F} (1 - q)^{R - F}\\. `R_ci` holds every \\R\\ for which the
+    observed \\F\\ lies in neither tail of probability
+    `(1 - conf_level) / 2`; it is `NA` exactly when the model is
+    rejected. With unequal \\q_i\\ it is computed for up to 500
+    informative values and is `NA` beyond that. Assumptions: A0, U, I,
+    X.
 
 7.  **Model-predicted inconsistency rate** \\\lambda\\, with \\P(f_i
     = 1) = \lambda q_i\\. The moment estimator \\\tilde\lambda = F/E\\
-    is unbiased under M but unbounded. The MLE \\\hat\lambda\\ (best
-    fit) is restricted to \\\[0, 1\]\\; when all \\q_i\\ are equal it is
-    \\\min(1, O/E)\\. The cap biases \\\hat\lambda\\ downward when \\k
-    q\\ is small. Assumptions: A0, U, I, M.
+    is unbiased under M but unbounded; it equals `O_E`. The MLE
+    \\\hat\lambda\\ (best fit) is restricted to \\\[0, 1\]\\; when all
+    \\q_i\\ are equal it is \\\min(1, O/E)\\. The cap biases
+    \\\hat\lambda\\ downward when \\k q\\ is small. Assumptions: A0, U,
+    I, M.
 
 8.  **Intervals for** \\\lambda\\: likelihood support intervals
-    \\\\\lambda : \ell(\lambda) \ge \ell(\hat\lambda) - \log c\\\\ for
-    each `support_c` (Royall's 8 and 32); optionally (`ci = TRUE`) a
-    confidence interval from inverting Poisson-binomial tails.
+    \\\\\lambda : \ell(\lambda) \ge \ell(\hat\lambda) - \log c\\\\,
+    `lambda_support`, with \\c\\ = `support_c` (Royall's benchmarks are
+    8 and 32); and `lambda_ci`, a confidence interval from inverting
+    Poisson-binomial tails, `NA` when the model is rejected.
     Inconsistencies with one shared cause, such as one wrong `n`, count
     as several and make \\\lambda\\ look too certain. Assumptions: A0,
     U, I, M.
@@ -310,7 +302,7 @@ res
 #> 
 #> All quantities, by step and assumptions
 #>  0  n_values                          6  none         values GRIM-tested
-#>     N                          [19, 45]  none         smallest and largest reported sample size
+#>     n                          [19, 45]  none         smallest and largest reported sample size
 #>  1  mean_q                        0.697  none         mean fail rate q over tested values
 #>  2  n_uninformative                   0  none         values that cannot fail (q = 0); excluded
 #>     n_flagged_impossible              0  none         GRIM-inconsistent with q = 0: extraction errors; excluded
@@ -322,34 +314,32 @@ res
 #>  5  O_E                           0.957  A0, U        observed / expected GRIM inconsistencies
 #>     R_est                          5.74  A0, U, X     estimated number of inconsistent values (unbounded)
 #>  6  var_F                          1.22  A0, U, I     variance of F if all inconsistent
-#>     p_fewer_than_random           0.591  A0, U, I     P(F' <= F) if all inconsistent
-#>     p_more_than_random            0.742  A0, U, I     P(F' >= F) if all inconsistent: small = misfit
+#>     p_F_or_fewer                  0.591  A0, U, I     P(F' <= F) if all inconsistent
+#>     p_F_or_more                   0.742  A0, U, I     P(F' >= F) if all inconsistent: small = misfit
 #>     model_rejected                    0  A0, U, I     1 = more than the model can explain; use steps 0-3
-#>     R_support_8                  [4, 6]  A0, U, I, X  inconsistent values, 1/8 support interval
-#>     R_support_32                 [4, 6]  A0, U, I, X  inconsistent values, 1/32 support interval
-#>     R_exact_95                   [4, 6]  A0, U, I, X  inconsistent values, exact 95% interval
-#>  7  lambda_moment                 0.957  A0, U, I, M  inconsistency rate, moment estimate (unbounded)
-#>     lambda_mle                    0.900  A0, U, I, M  inconsistency rate, best fit (MLE on [0, 1])
-#>  8  lambda_support_8      [0.362, 1.00]  A0, U, I, M  lambda, 1/8 support interval
-#>     lambda_support_32     [0.242, 1.00]  A0, U, I, M  lambda, 1/32 support interval
+#>     R_support                    [4, 6]  A0, U, I, X  inconsistent values, 1/8 support interval
+#>     R_ci                         [4, 6]  A0, U, I, X  inconsistent values, exact 95% interval
+#>  7  lambda_mle                    0.900  A0, U, I, M  inconsistency rate, best fit (MLE on [0, 1])
+#>  8  lambda_support        [0.362, 1.00]  A0, U, I, M  lambda, 1/8 support interval
+#>     lambda_ci             [0.321, 1.00]  A0, U, I, M  lambda, 95% confidence interval (tail inversion)
 #> 
 #> lambda speaks to the latent process behind the article; theta and R to its values.
 #> See ?grim_aggregate.
 res$summary
-#> # A tibble: 23 × 8
-#>     step quantity            value  lower upper assumptions interpretation basis
-#>    <dbl> <chr>               <dbl>  <dbl> <dbl> <chr>       <chr>          <chr>
-#>  1     0 n_values            6     NA        NA none        values GRIM-t… obse…
-#>  2     0 N                  NA     19        45 none        smallest and … obse…
-#>  3     1 mean_q              0.697 NA        NA none        mean fail rat… obse…
-#>  4     2 n_uninformative     0     NA        NA none        values that c… obse…
-#>  5     2 n_flagged_impossi…  0     NA        NA none        GRIM-inconsis… obse…
-#>  6     2 k                   6     NA        NA none        informative v… obse…
-#>  7     2 F                   4     NA        NA none        GRIM inconsis… obse…
-#>  8     3 theta              NA      0.667     1 A0          possible shar… obse…
-#>  9     3 R_possible         NA      4         6 A0          possible numb… obse…
-#> 10     4 E                   4.18  NA        NA A0, U       expected GRIM… mode…
-#> # ℹ 13 more rows
+#> # A tibble: 21 × 9
+#>     step quantity      value  lower upper level assumptions interpretation basis
+#>    <dbl> <chr>         <dbl>  <dbl> <dbl> <dbl> <chr>       <chr>          <chr>
+#>  1     0 n_values      6     NA        NA    NA none        values GRIM-t… obse…
+#>  2     0 n            NA     19        45    NA none        smallest and … obse…
+#>  3     1 mean_q        0.697 NA        NA    NA none        mean fail rat… obse…
+#>  4     2 n_uninforma…  0     NA        NA    NA none        values that c… obse…
+#>  5     2 n_flagged_i…  0     NA        NA    NA none        GRIM-inconsis… obse…
+#>  6     2 k             6     NA        NA    NA none        informative v… obse…
+#>  7     2 F             4     NA        NA    NA none        GRIM inconsis… obse…
+#>  8     3 theta        NA      0.667     1    NA A0          possible shar… obse…
+#>  9     3 R_possible   NA      4         6    NA A0          possible numb… obse…
+#> 10     4 E             4.18  NA        NA    NA A0, U       expected GRIM… mode…
+#> # ℹ 11 more rows
 
 # 3 of 10 values are GRIM-inconsistent, at n = 20 and at n = 90. GRIM catches 80%
 # of inconsistent values at n = 20 but only 10% at n = 90, assuming uniformly
@@ -380,7 +370,7 @@ grim_aggregate(n20, digits_x = 2, items_averaged = 1)
 #> 
 #> All quantities, by step and assumptions
 #>  0  n_values                           10  none         values GRIM-tested
-#>     N                            [20, 20]  none         smallest and largest reported sample size
+#>     n                            [20, 20]  none         smallest and largest reported sample size
 #>  1  mean_q                          0.800  none         mean fail rate q over tested values
 #>  2  n_uninformative                     0  none         values that cannot fail (q = 0); excluded
 #>     n_flagged_impossible                0  none         GRIM-inconsistent with q = 0: extraction errors; excluded
@@ -392,16 +382,14 @@ grim_aggregate(n20, digits_x = 2, items_averaged = 1)
 #>  5  O_E                             0.375  A0, U        observed / expected GRIM inconsistencies
 #>     R_est                            3.75  A0, U, X     estimated number of inconsistent values (unbounded)
 #>  6  var_F                            1.60  A0, U, I     variance of F if all inconsistent
-#>     p_fewer_than_random          0.000864  A0, U, I     P(F' <= F) if all inconsistent
-#>     p_more_than_random               1.00  A0, U, I     P(F' >= F) if all inconsistent: small = misfit
+#>     p_F_or_fewer                 0.000864  A0, U, I     P(F' <= F) if all inconsistent
+#>     p_F_or_more                      1.00  A0, U, I     P(F' >= F) if all inconsistent: small = misfit
 #>     model_rejected                      0  A0, U, I     1 = more than the model can explain; use steps 0-3
-#>     R_support_8                    [3, 6]  A0, U, I, X  inconsistent values, 1/8 support interval
-#>     R_support_32                   [3, 7]  A0, U, I, X  inconsistent values, 1/32 support interval
-#>     R_exact_95                     [3, 7]  A0, U, I, X  inconsistent values, exact 95% interval
-#>  7  lambda_moment                   0.375  A0, U, I, M  inconsistency rate, moment estimate (unbounded)
-#>     lambda_mle                      0.375  A0, U, I, M  inconsistency rate, best fit (MLE on [0, 1])
-#>  8  lambda_support_8      [0.0989, 0.773]  A0, U, I, M  lambda, 1/8 support interval
-#>     lambda_support_32     [0.0573, 0.880]  A0, U, I, M  lambda, 1/32 support interval
+#>     R_support                      [3, 6]  A0, U, I, X  inconsistent values, 1/8 support interval
+#>     R_ci                           [3, 7]  A0, U, I, X  inconsistent values, exact 95% interval
+#>  7  lambda_mle                      0.375  A0, U, I, M  inconsistency rate, best fit (MLE on [0, 1])
+#>  8  lambda_support        [0.0989, 0.773]  A0, U, I, M  lambda, 1/8 support interval
+#>     lambda_ci             [0.0834, 0.816]  A0, U, I, M  lambda, 95% confidence interval (tail inversion)
 #> 
 #> lambda speaks to the latent process behind the article; theta and R to its values.
 #> See ?grim_aggregate.
@@ -422,7 +410,7 @@ grim_aggregate(n90, digits_x = 2, items_averaged = 1)
 #> 
 #> All quantities, by step and assumptions
 #>  0  n_values                         10  none         values GRIM-tested
-#>     N                          [90, 90]  none         smallest and largest reported sample size
+#>     n                          [90, 90]  none         smallest and largest reported sample size
 #>  1  mean_q                        0.100  none         mean fail rate q over tested values
 #>  2  n_uninformative                   0  none         values that cannot fail (q = 0); excluded
 #>     n_flagged_impossible              0  none         GRIM-inconsistent with q = 0: extraction errors; excluded
@@ -434,16 +422,14 @@ grim_aggregate(n90, digits_x = 2, items_averaged = 1)
 #>  5  O_E                            3.00  A0, U        observed / expected GRIM inconsistencies
 #>     R_est                          30.0  A0, U, X     estimated number of inconsistent values (unbounded)
 #>  6  var_F                         0.900  A0, U, I     variance of F if all inconsistent
-#>     p_fewer_than_random           0.987  A0, U, I     P(F' <= F) if all inconsistent
-#>     p_more_than_random           0.0702  A0, U, I     P(F' >= F) if all inconsistent: small = misfit
+#>     p_F_or_fewer                  0.987  A0, U, I     P(F' <= F) if all inconsistent
+#>     p_F_or_more                  0.0702  A0, U, I     P(F' >= F) if all inconsistent: small = misfit
 #>     model_rejected                    0  A0, U, I     1 = more than the model can explain; use steps 0-3
-#>     R_support_8                 [5, 10]  A0, U, I, X  inconsistent values, 1/8 support interval
-#>     R_support_32                [4, 10]  A0, U, I, X  inconsistent values, 1/32 support interval
-#>     R_exact_95                  [7, 10]  A0, U, I, X  inconsistent values, exact 95% interval
-#>  7  lambda_moment                  3.00  A0, U, I, M  inconsistency rate, moment estimate (unbounded)
-#>     lambda_mle                     1.00  A0, U, I, M  inconsistency rate, best fit (MLE on [0, 1])
-#>  8  lambda_support_8      [0.434, 1.00]  A0, U, I, M  lambda, 1/8 support interval
-#>     lambda_support_32     [0.262, 1.00]  A0, U, I, M  lambda, 1/32 support interval
+#>     R_support                   [5, 10]  A0, U, I, X  inconsistent values, 1/8 support interval
+#>     R_ci                        [7, 10]  A0, U, I, X  inconsistent values, exact 95% interval
+#>  7  lambda_mle                     1.00  A0, U, I, M  inconsistency rate, best fit (MLE on [0, 1])
+#>  8  lambda_support        [0.434, 1.00]  A0, U, I, M  lambda, 1/8 support interval
+#>     lambda_ci             [0.667, 1.00]  A0, U, I, M  lambda, 95% confidence interval (tail inversion)
 #> 
 #> lambda speaks to the latent process behind the article; theta and R to its values.
 #> See ?grim_aggregate.

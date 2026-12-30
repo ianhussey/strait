@@ -31,7 +31,7 @@ res <- grim_aggregate_by(
   digits_x = 2,
   items_averaged = 1
 )
-grim_aggregate_plot(res, label = "article")
+grim_aggregate_plot(res)
 ```
 
 ![](grim-aggregation_files/figure-html/unnamed-chunk-2-1.png)
@@ -43,14 +43,13 @@ both articles, and up to 10 could be. The orange bars differ a lot:
 
 res[, c(
   "article", "F", "k", "E",
-  "lambda_mle", "lambda_support_8_lower", "lambda_support_8_upper"
+  "lambda_mle", "lambda_support_lower", "lambda_support_upper"
 )]
 #> # A tibble: 2 × 7
-#>   article     F     k     E lambda_mle lambda_support_8_lower
-#>   <chr>   <dbl> <dbl> <dbl>      <dbl>                  <dbl>
-#> 1 n = 20      3    10     8      0.375                 0.0989
-#> 2 n = 90      3    10     1      1                     0.434 
-#> # ℹ 1 more variable: lambda_support_8_upper <dbl>
+#>   article     F     k     E lambda_mle lambda_support_lower lambda_support_upper
+#>   <chr>   <dbl> <dbl> <dbl>      <dbl>                <dbl>                <dbl>
+#> 1 n = 20      3    10     8      0.375               0.0989                0.773
+#> 2 n = 90      3    10     1      1                   0.434                 1
 ```
 
 - At `n = 20`, GRIM catches 80% of inconsistent values, if their decimal
@@ -76,17 +75,17 @@ passes <- c(3.14, 2.81, 4.07, 3.62, 2.94, 3.31, 4.18, 2.49, 3.83)
 large <- data.frame(x = c(rep(passes, 4), 3.45, 2.85, 3.75, 4.15), n = 90)
 grim_aggregate(large, digits_x = 2, items_averaged = 1)$summary |>
   subset(
-    quantity %in% c("F", "k", "E", "lambda_mle", "lambda_support_8"),
+    quantity %in% c("F", "k", "E", "lambda_mle", "lambda_support"),
     c(quantity, value, lower, upper)
   )
 #> # A tibble: 5 × 4
-#>   quantity         value  lower upper
-#>   <chr>            <dbl>  <dbl> <dbl>
-#> 1 k                   40 NA        NA
-#> 2 F                    4 NA        NA
-#> 3 E                    4 NA        NA
-#> 4 lambda_mle           1 NA        NA
-#> 5 lambda_support_8    NA  0.304     1
+#>   quantity       value  lower upper
+#>   <chr>          <dbl>  <dbl> <dbl>
+#> 1 k                 40 NA        NA
+#> 2 F                  4 NA        NA
+#> 3 E                  4 NA        NA
+#> 4 lambda_mle         1 NA        NA
+#> 5 lambda_support    NA  0.304     1
 ```
 
 This is not proof that every mean is inconsistent. The model-free
@@ -124,7 +123,7 @@ grim_aggregate(
 #> 
 #> All quantities, by step and assumptions
 #>  0  n_values                         10  none         values GRIM-tested
-#>     N                          [90, 90]  none         smallest and largest reported sample size
+#>     n                          [90, 90]  none         smallest and largest reported sample size
 #>  1  mean_q                        0.100  none         mean fail rate q over tested values
 #>  2  n_uninformative                   0  none         values that cannot fail (q = 0); excluded
 #>     n_flagged_impossible              0  none         GRIM-inconsistent with q = 0: extraction errors; excluded
@@ -136,16 +135,14 @@ grim_aggregate(
 #>  5  O_E                            3.00  A0, U        observed / expected GRIM inconsistencies
 #>     R_est                          30.0  A0, U, X     estimated number of inconsistent values (unbounded)
 #>  6  var_F                         0.900  A0, U, I     variance of F if all inconsistent
-#>     p_fewer_than_random           0.987  A0, U, I     P(F' <= F) if all inconsistent
-#>     p_more_than_random           0.0702  A0, U, I     P(F' >= F) if all inconsistent: small = misfit
+#>     p_F_or_fewer                  0.987  A0, U, I     P(F' <= F) if all inconsistent
+#>     p_F_or_more                  0.0702  A0, U, I     P(F' >= F) if all inconsistent: small = misfit
 #>     model_rejected                    0  A0, U, I     1 = more than the model can explain; use steps 0-3
-#>     R_support_8                 [5, 10]  A0, U, I, X  inconsistent values, 1/8 support interval
-#>     R_support_32                [4, 10]  A0, U, I, X  inconsistent values, 1/32 support interval
-#>     R_exact_95                  [7, 10]  A0, U, I, X  inconsistent values, exact 95% interval
-#>  7  lambda_moment                  3.00  A0, U, I, M  inconsistency rate, moment estimate (unbounded)
-#>     lambda_mle                     1.00  A0, U, I, M  inconsistency rate, best fit (MLE on [0, 1])
-#>  8  lambda_support_8      [0.434, 1.00]  A0, U, I, M  lambda, 1/8 support interval
-#>     lambda_support_32     [0.262, 1.00]  A0, U, I, M  lambda, 1/32 support interval
+#>     R_support                   [5, 10]  A0, U, I, X  inconsistent values, 1/8 support interval
+#>     R_ci                        [7, 10]  A0, U, I, X  inconsistent values, exact 95% interval
+#>  7  lambda_mle                     1.00  A0, U, I, M  inconsistency rate, best fit (MLE on [0, 1])
+#>  8  lambda_support        [0.434, 1.00]  A0, U, I, M  lambda, 1/8 support interval
+#>     lambda_ci             [0.667, 1.00]  A0, U, I, M  lambda, 95% confidence interval (tail inversion)
 #> 
 #> lambda speaks to the latent process behind the article; theta and R to its values.
 #> See ?grim_aggregate.
@@ -200,13 +197,13 @@ half_res <- grim_aggregate_by(
 )
 half_res[, c(
   "article", "E", "lambda_mle",
-  "lambda_support_8_lower", "lambda_support_8_upper"
+  "lambda_support_lower", "lambda_support_upper"
 )]
 #> # A tibble: 2 × 5
-#>   article     E lambda_mle lambda_support_8_lower lambda_support_8_upper
-#>   <chr>   <dbl>      <dbl>                  <dbl>                  <dbl>
-#> 1 2 of 4    3.2      0.625                  0.122                      1
-#> 2 4 of 8    6.4      0.625                  0.227                      1
+#>   article     E lambda_mle lambda_support_lower lambda_support_upper
+#>   <chr>   <dbl>      <dbl>                <dbl>                <dbl>
+#> 1 2 of 4    3.2      0.625                0.122                    1
+#> 2 4 of 8    6.4      0.625                0.227                    1
 ```
 
 `E` doubles and the best fit stays the same, while the interval narrows
@@ -239,13 +236,13 @@ mixed_res <- grim_aggregate_by(
 )
 mixed_res[, c(
   "article", "F", "k", "E",
-  "lambda_support_8_lower", "lambda_support_8_upper"
+  "lambda_support_lower", "lambda_support_upper"
 )]
 #> # A tibble: 2 × 6
-#>   article     F     k     E lambda_support_8_lower lambda_support_8_upper
-#>   <chr>   <dbl> <dbl> <dbl>                  <dbl>                  <dbl>
-#> 1 A           4     8   3.6                  0.227                      1
-#> 2 B           4     8   3.6                  0.567                      1
+#>   article     F     k     E lambda_support_lower lambda_support_upper
+#>   <chr>   <dbl> <dbl> <dbl>                <dbl>                <dbl>
+#> 1 A           4     8   3.6                0.227                    1
+#> 2 B           4     8   3.6                0.567                    1
 ```
 
 The passes at `n = 20` in A are reassuring, because most inconsistent
@@ -264,7 +261,7 @@ too_many <- dat[dat$article == "n = 90", ]
 too_many$x[1:2] <- c(3.15, 4.25)
 grim_aggregate(too_many, digits_x = 2, items_averaged = 1)$summary |>
   subset(
-    quantity %in% c("F", "k", "E", "model_rejected", "R_exact_95"),
+    quantity %in% c("F", "k", "E", "model_rejected", "R_ci"),
     c(quantity, value, lower, upper, interpretation)
   )
 #> # A tibble: 5 × 5
@@ -274,7 +271,7 @@ grim_aggregate(too_many, digits_x = 2, items_averaged = 1)$summary |>
 #> 2 F                  5    NA    NA GRIM inconsistencies among informative values
 #> 3 E                  1    NA    NA expected GRIM inconsistencies if all inconsi…
 #> 4 model_rejected     1    NA    NA 1 = more than the model can explain; use ste…
-#> 5 R_exact_95        NA    NA    NA none: the model is rejected
+#> 5 R_ci              NA    NA    NA none: the model is rejected
 ```
 
 Check `n`, the number of items, the rounding, the extraction, and
@@ -325,12 +322,14 @@ grim_sensitivity(
   digits_x = 2,
   items_averaged = 1
 )
-#> # A tibble: 3 × 7
-#>   counterfactual     k     F     E   O_E p_fewer_than_random p_more_than_random
-#>   <chr>          <dbl> <dbl> <dbl> <dbl>               <dbl>              <dbl>
-#> 1 uniform           10     3 1      3                  0.987             0.0702
-#> 2 avoid_0_5         10     3 0.556  5.40               0.998             0.0153
-#> 3 heap_0_5          10     3 2.14   1.4                0.853             0.366
+#> # A tibble: 3 × 11
+#>   counterfactual     k     F     E   O_E p_F_or_fewer p_F_or_more model_rejected
+#>   <chr>          <dbl> <dbl> <dbl> <dbl>        <dbl>       <dbl> <lgl>         
+#> 1 uniform           10     3 1      3           0.987      0.0702 FALSE         
+#> 2 avoid_0_5         10     3 0.556  5.40        0.998      0.0153 TRUE          
+#> 3 heap_0_5          10     3 2.14   1.4         0.853      0.366  FALSE         
+#> # ℹ 3 more variables: lambda_mle <dbl>, lambda_support_lower <dbl>,
+#> #   lambda_support_upper <dbl>
 ```
 
 At `n = 90`, every impossible ending is a 5. If people who make up
@@ -346,8 +345,8 @@ of what the process produces, so the interval for `lambda` can reach
 below `F/k`.
 
 `R` is the number of inconsistent values in the article, a whole number
-between `F` and `k`. `R_possible`, `R_est`, `R_support_8` and
-`R_exact_95` describe it.
+between `F` and `k`. `R_possible`, `R_est`, `R_support` and `R_ci`
+describe it.
 
 Inconsistencies with one shared cause count as several for `lambda`, and
 make it look more certain than it is.
@@ -362,9 +361,10 @@ Royall’s (1997) conventional benchmark for fairly strong evidence, and
 statement about relative fit, not as a probability of containing the
 true rate. `support_c` changes the cut-off.
 
-`R_exact_95` works differently. It keeps every number of inconsistent
-values for which the observed `F` lies in neither 2.5% tail, and is
-missing when the model is rejected.
+`R_ci` and `lambda_ci` work differently. They keep every number, or
+rate, of inconsistent values for which the observed `F` lies in neither
+2.5% tail, and are missing when the model is rejected. `conf_level`
+changes the 95%.
 
 The [help
 page](https://ianhussey.github.io/strait/reference/grim_aggregate.md)

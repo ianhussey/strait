@@ -31,7 +31,9 @@ grim_sensitivity(data, g_list, ...)
 ## Value
 
 A tibble with one row per counterfactual and columns `counterfactual`,
-`k`, `F`, `E`, `O_E`, `p_fewer_than_random` and `p_more_than_random`.
+`k`, `F`, `E`, `O_E`, `p_F_or_fewer`, `p_F_or_more`, `model_rejected`,
+`lambda_mle`, `lambda_support_lower` and `lambda_support_upper`, as in
+[`grim_aggregate_by()`](https://ianhussey.github.io/strait/reference/grim_aggregate_by.md).
 
 ## Details
 
@@ -62,10 +64,12 @@ grim_sensitivity(dat, list(
   avoid_0_5 = function(d) ifelse(d %in% c(0, 5), 0.5, 1),
   heap_0_5  = function(d) ifelse(d %in% c(0, 5), 3, 1)
 ), digits_x = 2, items_averaged = 1)
-#> # A tibble: 3 × 7
-#>   counterfactual     k     F     E   O_E p_fewer_than_random p_more_than_random
-#>   <chr>          <dbl> <dbl> <dbl> <dbl>               <dbl>              <dbl>
-#> 1 uniform            6     4  4.18 0.957               0.591              0.742
-#> 2 avoid_0_5          6     4  4.16 0.963               0.600              0.734
-#> 3 heap_0_5           6     4  4.24 0.943               0.567              0.760
+#> # A tibble: 3 × 11
+#>   counterfactual     k     F     E   O_E p_F_or_fewer p_F_or_more model_rejected
+#>   <chr>          <dbl> <dbl> <dbl> <dbl>        <dbl>       <dbl> <lgl>         
+#> 1 uniform            6     4  4.18 0.957        0.591       0.742 FALSE         
+#> 2 avoid_0_5          6     4  4.16 0.963        0.600       0.734 FALSE         
+#> 3 heap_0_5           6     4  4.24 0.943        0.567       0.760 FALSE         
+#> # ℹ 3 more variables: lambda_mle <dbl>, lambda_support_lower <dbl>,
+#> #   lambda_support_upper <dbl>
 ```

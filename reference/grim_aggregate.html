@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,10 +69,8 @@
 <span>  symmetric <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  g <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  eps <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  support_c <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">32</span><span class="op">)</span>,</span>
-<span>  ci <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  conf_level <span class="op">=</span> <span class="fl">0.9</span>,</span>
-<span>  conf_level_R <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  support_c <span class="op">=</span> <span class="fl">8</span>,</span>
+<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  quiet <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -127,31 +125,19 @@ returning either.</p></dd>
 
 
 <dt id="arg-support-c">support_c<a class="anchor" aria-label="anchor" href="#arg-support-c"></a></dt>
-<dd><p>Likelihood ratios (each &gt; 1) defining the support
-intervals for \(\lambda\) and \(R\). Default <code>c(8, 32)</code>. The printed
-headline uses the first.</p></dd>
-
-
-<dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
-<dd><p>Logical; also report a confidence interval for \(\lambda\).
-Default <code>FALSE</code>. If even \(\lambda = 1\) makes the observed <code>F</code>
-implausibly large, the model is rejected: the interval is <code>NA</code>, with a
-warning.</p></dd>
+<dd><p>Likelihood ratio (&gt; 1) defining the support intervals for
+\(\lambda\) and \(R\). A single number. Default 8, for 1/8 support
+intervals.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for that interval, in (0, 1). Default
-0.90.</p></dd>
-
-
-<dt id="arg-conf-level-r">conf_level_R<a class="anchor" aria-label="anchor" href="#arg-conf-level-r"></a></dt>
-<dd><p>Level of the exact interval for \(R\), in (0, 1).
-Default 0.95. Also sets when <code>model_rejected</code> is 1.</p></dd>
+<dd><p>Confidence level of <code>R_ci</code> and <code>lambda_ci</code>, a single number
+in (0, 1). Default 0.95. Also sets when the model is rejected.</p></dd>
 
 
 <dt id="arg-quiet">quiet<a class="anchor" aria-label="anchor" href="#arg-quiet"></a></dt>
 <dd><p>If <code>TRUE</code>, suppress the warnings about values that fail GRIM
-although every ending is consistent, and about a rejected mixture model.
+although every ending is consistent.
 Default <code>FALSE</code>.</p></dd>
 
 </dl></div>
@@ -159,8 +145,10 @@ Default <code>FALSE</code>.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>grim_aggregate</code>: a list with</p><ul><li><p><code>summary</code>: a long tibble, one row per quantity in ladder order, with
 columns <code>step</code>, <code>quantity</code>, <code>value</code> (point quantities), <code>lower</code> and
-<code>upper</code> (intervals), <code>assumptions</code>, <code>interpretation</code> and <code>basis</code>
-(<code>"observed"</code> or <code>"model-predicted"</code>);</p></li>
+<code>upper</code> (intervals), <code>level</code>, <code>assumptions</code>, <code>interpretation</code> and
+<code>basis</code> (<code>"observed"</code> or <code>"model-predicted"</code>). <code>level</code> is the likelihood
+ratio of a support interval (8 means 1/8) and the confidence level of
+the others (such as 0.95). Names of quantities do not depend on it;</p></li>
 <li><p><code>data</code>: the input as a tibble with columns <code>digits_x</code>,
 <code>items_averaged</code>, <code>consistency</code>, <code>f</code>, <code>p_pass</code>, <code>q</code>, <code>informative</code>,
 <code>flag_impossible</code> and, with <code>eps</code>, <code>eps</code>;</p></li>
@@ -253,44 +241,45 @@ informative values lies in \([F, k]\) (<code>R_possible</code>) and their share
 \(\theta\) in \([F/k, 1]\). Assumptions: A0.</p></li>
 <li><p><strong>Expected GRIM inconsistencies</strong> \(E = \sum q_i\) if every value were
 inconsistent. Assumptions: A0, U.</p></li>
-<li><p><strong>Observed-to-expected ratio</strong> \(O/E = F/E\). Needs no independence;
-not capped. 0: no GRIM inconsistencies; below 1: fewer than if all values were
-inconsistent; 1: as many; above 1: more, which can be chance or a
-misfit of the uniform model (see step 6). With small E it moves in steps
-of 1/E, so always read it next to E. The <strong>estimated number of
-inconsistent values</strong> is <code>R_est</code> \(= k F / E\), or \(F/q\) when all
-\(q_i\) are equal; it can exceed \(k\). Assumptions: A0, U (+ X for
-<code>R_est</code>).</p></li>
+<li><p><strong>Observed-to-expected ratio</strong> \(O/E = F/E\). Needs no independence; not
+capped. 0: no GRIM inconsistencies; below 1: fewer than if all values were
+inconsistent; 1: as many; above 1: more, which can be chance or a misfit of
+the uniform model (see step 6). With small E it moves in steps of 1/E, so
+always read it next to E. The <strong>estimated number of inconsistent values</strong>
+is <code>R_est</code> \(= k F / E\), or \(F/q\) when all \(q_i\) are equal; it
+can exceed \(k\). Assumptions: A0, U (+ X for <code>R_est</code>).</p></li>
 <li><p><strong>Distribution of F if all values were inconsistent</strong>:
-Poisson-binomial\((q_1, \dots, q_k)\). <code>p_fewer_than_random</code>
+Poisson-binomial\((q_1, \dots, q_k)\). <code>p_F_or_fewer</code>
 \(= P(F' \le F)\) is evidence against "every value inconsistent";
-<code>p_more_than_random</code> \(= P(F' \ge F)\) is a misfit diagnostic.
-<code>model_rejected</code> is 1 if the latter is at most <code>(1 - conf_level_R) / 2</code>:
+<code>p_F_or_more</code> \(= P(F' \ge F)\) is a misfit diagnostic.
+<code>model_rejected</code> is 1 if the latter is at most <code>(1 - conf_level) / 2</code>:
 even if every value were inconsistent, so many detections would be
 unlikely. Then use only steps 0-3, and check <code>n</code>, items, rounding,
 extraction and repeated values; <code><a href="grim_nearby_n.html">grim_nearby_n()</a></code> looks for one shared
 wrong <code>n</code>. Assumptions: A0, U, I.</p>
 <p><strong>Intervals for</strong> \(R\), the inconsistent values in this article:
-<code>R_support_8</code> (and one per <code>support_c</code>) holds every \(R\) whose
-likelihood is at least 1/8 of the largest; for equal \(q\),
-\(L(R) \propto {R \choose F} (1 - q)^{R - F}\). <code>R_exact_95</code> holds
-every \(R\) for which the observed \(F\) lies in neither 2.5% tail;
+<code>R_support</code> holds every \(R\) whose likelihood is at least 1 /
+<code>support_c</code> of the largest; for equal \(q\),
+\(L(R) \propto {R \choose F} (1 - q)^{R - F}\). <code>R_ci</code> holds
+every \(R\) for which the observed \(F\) lies in neither tail of
+probability <code>(1 - conf_level) / 2</code>;
 it is <code>NA</code> exactly when the model is rejected. With unequal \(q_i\) it
 is computed for up to 500 informative values and is <code>NA</code> beyond that.
 Assumptions: A0, U, I, X.</p></li>
 <li><p><strong>Model-predicted inconsistency rate</strong> \(\lambda\), with
 \(P(f_i = 1) = \lambda q_i\). The moment estimator
-\(\tilde\lambda = F/E\) is unbiased under M but unbounded. The MLE
-\(\hat\lambda\) (best fit) is restricted to \([0, 1]\); when all
-\(q_i\) are equal it is \(\min(1, O/E)\). The cap biases
+\(\tilde\lambda = F/E\) is unbiased under M but unbounded; it equals
+<code>O_E</code>. The MLE \(\hat\lambda\) (best fit) is restricted to \([0, 1]\);
+when all \(q_i\) are equal it is \(\min(1, O/E)\). The cap biases
 \(\hat\lambda\) downward when \(k q\) is small. Assumptions: A0, U, I,
 M.</p></li>
 <li><p><strong>Intervals for</strong> \(\lambda\): likelihood support intervals
-\(\{\lambda : \ell(\lambda) \ge \ell(\hat\lambda) - \log c\}\) for each
-<code>support_c</code> (Royall's 8 and 32); optionally (<code>ci = TRUE</code>) a confidence
-interval from inverting Poisson-binomial tails. Inconsistencies with one
-shared cause, such as one wrong <code>n</code>, count as several and make
-\(\lambda\) look too certain. Assumptions: A0, U, I, M.</p></li>
+\(\{\lambda : \ell(\lambda) \ge \ell(\hat\lambda) - \log c\}\),
+<code>lambda_support</code>, with \(c\) = <code>support_c</code> (Royall's benchmarks are 8 and
+32); and <code>lambda_ci</code>, a confidence interval from inverting Poisson-binomial
+tails, <code>NA</code> when the model is rejected. Inconsistencies with one shared
+cause, such as one wrong <code>n</code>, count as several and make \(\lambda\) look
+too certain. Assumptions: A0, U, I, M.</p></li>
 <li><p><strong>Authentic baseline</strong> (only with <code>eps</code>): \(E_A = \sum
    \varepsilon_i\), the standardized inconsistency ratio \(SIR = F /
    E_A\), and <code>p_vs_baseline</code> \(= P(F' \ge F)\) under
@@ -336,7 +325,7 @@ B (+ I for the tail probability). No \(\varepsilon\) enters steps
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> All quantities, by step and assumptions</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0  n_values                          6  none         values GRIM-tested</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     N                          [19, 45]  none         smallest and largest reported sample size</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     n                          [19, 45]  none         smallest and largest reported sample size</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  1  mean_q                        0.697  none         mean fail rate q over tested values</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  2  n_uninformative                   0  none         values that cannot fail (q = 0); excluded</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     n_flagged_impossible              0  none         GRIM-inconsistent with q = 0: extraction errors; excluded</span>
@@ -348,34 +337,32 @@ B (+ I for the tail probability). No \(\varepsilon\) enters steps
 <span class="r-out co"><span class="r-pr">#&gt;</span>  5  O_E                           0.957  A0, U        observed / expected GRIM inconsistencies</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     R_est                          5.74  A0, U, X     estimated number of inconsistent values (unbounded)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  6  var_F                          1.22  A0, U, I     variance of F if all inconsistent</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     p_fewer_than_random           0.591  A0, U, I     P(F' &lt;= F) if all inconsistent</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     p_more_than_random            0.742  A0, U, I     P(F' &gt;= F) if all inconsistent: small = misfit</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     p_F_or_fewer                  0.591  A0, U, I     P(F' &lt;= F) if all inconsistent</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     p_F_or_more                   0.742  A0, U, I     P(F' &gt;= F) if all inconsistent: small = misfit</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     model_rejected                    0  A0, U, I     1 = more than the model can explain; use steps 0-3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     R_support_8                  [4, 6]  A0, U, I, X  inconsistent values, 1/8 support interval</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     R_support_32                 [4, 6]  A0, U, I, X  inconsistent values, 1/32 support interval</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     R_exact_95                   [4, 6]  A0, U, I, X  inconsistent values, exact 95% interval</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  7  lambda_moment                 0.957  A0, U, I, M  inconsistency rate, moment estimate (unbounded)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     lambda_mle                    0.900  A0, U, I, M  inconsistency rate, best fit (MLE on [0, 1])</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  8  lambda_support_8      [0.362, 1.00]  A0, U, I, M  lambda, 1/8 support interval</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     lambda_support_32     [0.242, 1.00]  A0, U, I, M  lambda, 1/32 support interval</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     R_support                    [4, 6]  A0, U, I, X  inconsistent values, 1/8 support interval</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     R_ci                         [4, 6]  A0, U, I, X  inconsistent values, exact 95% interval</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  7  lambda_mle                    0.900  A0, U, I, M  inconsistency rate, best fit (MLE on [0, 1])</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  8  lambda_support        [0.362, 1.00]  A0, U, I, M  lambda, 1/8 support interval</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     lambda_ci             [0.321, 1.00]  A0, U, I, M  lambda, 95% confidence interval (tail inversion)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> lambda speaks to the latent process behind the article; theta and R to its values.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> See ?grim_aggregate.</span>
 <span class="r-in"><span><span class="va">res</span><span class="op">$</span><span class="va">summary</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 23 × 8</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     step quantity            value  lower upper assumptions interpretation basis</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span>     0 n_values            6     <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> none        values GRIM-t… obse…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span>     0 N                  <span style="color: #BB0000;">NA</span>     19        45 none        smallest and … obse…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span>     1 mean_q              0.697 <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> none        mean fail rat… obse…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span>     2 n_uninformative     0     <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> none        values that c… obse…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span>     2 n_flagged_impossi…  0     <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> none        GRIM-inconsis… obse…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span>     2 k                   6     <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> none        informative v… obse…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span>     2 F                   4     <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> none        GRIM inconsis… obse…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span>     3 theta              <span style="color: #BB0000;">NA</span>      0.667     1 A0          possible shar… obse…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span>     3 R_possible         <span style="color: #BB0000;">NA</span>      4         6 A0          possible numb… obse…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span>     4 E                   4.18  <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span> A0, U       expected GRIM… mode…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 13 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 21 × 9</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     step quantity      value  lower upper level assumptions interpretation basis</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span>     0 n_values      6     <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span> none        values GRIM-t… obse…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span>     0 n            <span style="color: #BB0000;">NA</span>     19        45    <span style="color: #BB0000;">NA</span> none        smallest and … obse…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span>     1 mean_q        0.697 <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span> none        mean fail rat… obse…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span>     2 n_uninforma…  0     <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span> none        values that c… obse…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span>     2 n_flagged_i…  0     <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span> none        GRIM-inconsis… obse…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span>     2 k             6     <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span> none        informative v… obse…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span>     2 F             4     <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span> none        GRIM inconsis… obse…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span>     3 theta        <span style="color: #BB0000;">NA</span>      0.667     1    <span style="color: #BB0000;">NA</span> A0          possible shar… obse…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span>     3 R_possible   <span style="color: #BB0000;">NA</span>      4         6    <span style="color: #BB0000;">NA</span> A0          possible numb… obse…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span>     4 E             4.18  <span style="color: #BB0000;">NA</span>        <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span> A0, U       expected GRIM… mode…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 11 more rows</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 3 of 10 values are GRIM-inconsistent, at n = 20 and at n = 90. GRIM catches 80%</span></span></span>
 <span class="r-in"><span><span class="co"># of inconsistent values at n = 20 but only 10% at n = 90, assuming uniformly</span></span></span>
@@ -406,7 +393,7 @@ B (+ I for the tail probability). No \(\varepsilon\) enters steps
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> All quantities, by step and assumptions</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0  n_values                           10  none         values GRIM-tested</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     N                            [20, 20]  none         smallest and largest reported sample size</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     n                            [20, 20]  none         smallest and largest reported sample size</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  1  mean_q                          0.800  none         mean fail rate q over tested values</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  2  n_uninformative                     0  none         values that cannot fail (q = 0); excluded</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     n_flagged_impossible                0  none         GRIM-inconsistent with q = 0: extraction errors; excluded</span>
@@ -418,16 +405,14 @@ B (+ I for the tail probability). No \(\varepsilon\) enters steps
 <span class="r-out co"><span class="r-pr">#&gt;</span>  5  O_E                             0.375  A0, U        observed / expected GRIM inconsistencies</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     R_est                            3.75  A0, U, X     estimated number of inconsistent values (unbounded)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  6  var_F                            1.60  A0, U, I     variance of F if all inconsistent</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     p_fewer_than_random          0.000864  A0, U, I     P(F' &lt;= F) if all inconsistent</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     p_more_than_random               1.00  A0, U, I     P(F' &gt;= F) if all inconsistent: small = misfit</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     p_F_or_fewer                 0.000864  A0, U, I     P(F' &lt;= F) if all inconsistent</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     p_F_or_more                      1.00  A0, U, I     P(F' &gt;= F) if all inconsistent: small = misfit</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     model_rejected                      0  A0, U, I     1 = more than the model can explain; use steps 0-3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     R_support_8                    [3, 6]  A0, U, I, X  inconsistent values, 1/8 support interval</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     R_support_32                   [3, 7]  A0, U, I, X  inconsistent values, 1/32 support interval</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     R_exact_95                     [3, 7]  A0, U, I, X  inconsistent values, exact 95% interval</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  7  lambda_moment                   0.375  A0, U, I, M  inconsistency rate, moment estimate (unbounded)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     lambda_mle                      0.375  A0, U, I, M  inconsistency rate, best fit (MLE on [0, 1])</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  8  lambda_support_8      [0.0989, 0.773]  A0, U, I, M  lambda, 1/8 support interval</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     lambda_support_32     [0.0573, 0.880]  A0, U, I, M  lambda, 1/32 support interval</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     R_support                      [3, 6]  A0, U, I, X  inconsistent values, 1/8 support interval</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     R_ci                           [3, 7]  A0, U, I, X  inconsistent values, exact 95% interval</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  7  lambda_mle                      0.375  A0, U, I, M  inconsistency rate, best fit (MLE on [0, 1])</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  8  lambda_support        [0.0989, 0.773]  A0, U, I, M  lambda, 1/8 support interval</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     lambda_ci             [0.0834, 0.816]  A0, U, I, M  lambda, 95% confidence interval (tail inversion)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> lambda speaks to the latent process behind the article; theta and R to its values.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> See ?grim_aggregate.</span>
@@ -448,7 +433,7 @@ B (+ I for the tail probability). No \(\varepsilon\) enters steps
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> All quantities, by step and assumptions</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0  n_values                         10  none         values GRIM-tested</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     N                          [90, 90]  none         smallest and largest reported sample size</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     n                          [90, 90]  none         smallest and largest reported sample size</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  1  mean_q                        0.100  none         mean fail rate q over tested values</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  2  n_uninformative                   0  none         values that cannot fail (q = 0); excluded</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     n_flagged_impossible              0  none         GRIM-inconsistent with q = 0: extraction errors; excluded</span>
@@ -460,16 +445,14 @@ B (+ I for the tail probability). No \(\varepsilon\) enters steps
 <span class="r-out co"><span class="r-pr">#&gt;</span>  5  O_E                            3.00  A0, U        observed / expected GRIM inconsistencies</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     R_est                          30.0  A0, U, X     estimated number of inconsistent values (unbounded)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  6  var_F                         0.900  A0, U, I     variance of F if all inconsistent</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     p_fewer_than_random           0.987  A0, U, I     P(F' &lt;= F) if all inconsistent</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     p_more_than_random           0.0702  A0, U, I     P(F' &gt;= F) if all inconsistent: small = misfit</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     p_F_or_fewer                  0.987  A0, U, I     P(F' &lt;= F) if all inconsistent</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     p_F_or_more                  0.0702  A0, U, I     P(F' &gt;= F) if all inconsistent: small = misfit</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     model_rejected                    0  A0, U, I     1 = more than the model can explain; use steps 0-3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     R_support_8                 [5, 10]  A0, U, I, X  inconsistent values, 1/8 support interval</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     R_support_32                [4, 10]  A0, U, I, X  inconsistent values, 1/32 support interval</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     R_exact_95                  [7, 10]  A0, U, I, X  inconsistent values, exact 95% interval</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  7  lambda_moment                  3.00  A0, U, I, M  inconsistency rate, moment estimate (unbounded)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     lambda_mle                     1.00  A0, U, I, M  inconsistency rate, best fit (MLE on [0, 1])</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  8  lambda_support_8      [0.434, 1.00]  A0, U, I, M  lambda, 1/8 support interval</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     lambda_support_32     [0.262, 1.00]  A0, U, I, M  lambda, 1/32 support interval</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     R_support                   [5, 10]  A0, U, I, X  inconsistent values, 1/8 support interval</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     R_ci                        [7, 10]  A0, U, I, X  inconsistent values, exact 95% interval</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  7  lambda_mle                     1.00  A0, U, I, M  inconsistency rate, best fit (MLE on [0, 1])</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  8  lambda_support        [0.434, 1.00]  A0, U, I, M  lambda, 1/8 support interval</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     lambda_ci             [0.667, 1.00]  A0, U, I, M  lambda, 95% confidence interval (tail inversion)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> lambda speaks to the latent process behind the article; theta and R to its values.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> See ?grim_aggregate.</span>

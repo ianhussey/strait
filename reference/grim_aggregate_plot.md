@@ -5,7 +5,7 @@
 ## Usage
 
 ``` r
-grim_aggregate_plot(x, label = NULL, support_c = 8)
+grim_aggregate_plot(x, label = NULL)
 ```
 
 ## Arguments
@@ -21,15 +21,9 @@ grim_aggregate_plot(x, label = NULL, support_c = 8)
 
   For
   [`grim_aggregate_by()`](https://ianhussey.github.io/strait/reference/grim_aggregate_by.md)
-  output, the name of the column that identifies the rows, such as
-  `"paper"`. Its values must be unique. Rows are plotted in the order of
-  the data.
-
-- support_c:
-
-  Which support interval to plot; one of the values given to
-  [`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md)
-  as `support_c`. Default 8.
+  output, the name of the column that identifies the rows. Default: the
+  first column. Its values must be unique. Rows are plotted in the order
+  of the data.
 
 ## Value
 
@@ -44,8 +38,9 @@ Two bars per article, on one scale from 0 to 1.
   and the possible share of inconsistent values, from \\F/k\\ to 1.
 
 - **Model-predicted** (orange): the best fit for the inconsistency rate
-  \\\lambda\\, and its support interval. A dashed, hollow bar without a
-  point means that the model is rejected and the bar should not be used.
+  \\\lambda\\, and its support interval (1/8, unless `support_c` was
+  changed). A dashed, hollow bar without a point means that the model is
+  rejected and the bar should not be used.
 
 The two bars answer different questions, so they need not overlap: see
 [`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md).
@@ -70,5 +65,5 @@ dat <- data.frame(
   n = rep(c(20, 90), each = 10)
 )
 grim_aggregate_by(dat, by = "paper", digits_x = 2, items_averaged = 1) |>
-  grim_aggregate_plot(label = "paper")
+  grim_aggregate_plot()
 ```

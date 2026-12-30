@@ -1,5 +1,39 @@
 # Changelog
 
+## strait 0.7.1
+
+### Pooling GRIM results (experimental)
+
+The names and arguments of the GRIM aggregation functions are more
+consistent. Code that uses the old names must change:
+
+- Interval names no longer contain their level, so changing the level
+  does not rename them. The new column `level` holds the likelihood
+  ratio (8) or confidence level (0.95), and
+  [`grim_aggregate_by()`](https://ianhussey.github.io/strait/reference/grim_aggregate_by.md)
+  has matching `_level` columns. `lambda_support_8` is now
+  `lambda_support`, `lambda_ci_90` is `lambda_ci`, `R_support_8` is
+  `R_support` and `R_exact_95` is `R_ci`.
+- `support_c` takes one number (default 8) instead of `c(8, 32)`. Run
+  [`grim_aggregate()`](https://ianhussey.github.io/strait/reference/grim_aggregate.md)
+  twice to compare two likelihood ratios.
+- One `conf_level` (default 0.95) sets both confidence intervals and
+  when the model is rejected. `lambda_ci` is always reported and used to
+  be a 90% interval. The arguments `ci` and `conf_level_R` are gone.
+- `p_fewer_than_random` and `p_more_than_random` are now `p_F_or_fewer`
+  and `p_F_or_more`, which is what they are: both include the observed
+  `F`.
+- `N` is now `n`, like the input column.
+- `lambda_moment` is gone, because it always equalled `O_E`.
+- `model_rejected` is `TRUE` or `FALSE` in the output of
+  [`grim_aggregate_by()`](https://ianhussey.github.io/strait/reference/grim_aggregate_by.md).
+- [`grim_sensitivity()`](https://ianhussey.github.io/strait/reference/grim_sensitivity.md)
+  also returns the inconsistency rate, its support interval and
+  `model_rejected`.
+- [`grim_aggregate_plot()`](https://ianhussey.github.io/strait/reference/grim_aggregate_plot.md)
+  uses the first column as labels unless told otherwise, and loses its
+  own `support_c` argument.
+
 ## strait 0.7.0
 
 ### Pooling GRIM results (experimental)
