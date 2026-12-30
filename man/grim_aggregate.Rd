@@ -17,6 +17,7 @@ grim_aggregate(
   support_c = c(8, 32),
   ci = FALSE,
   conf_level = 0.9,
+  conf_level_R = 0.95,
   quiet = FALSE
 )
 }
@@ -39,7 +40,7 @@ argument or a column of \code{data}, like \code{digits_x}.}
 \code{\link[scrutiny:grim_map]{scrutiny::grim_map()}} and used identically for observed consistency
 and for pass rates. Defaults as in scrutiny.}
 
-\item{g}{Counterfactual distribution of non-genuine values over the
+\item{g}{Counterfactual distribution of inconsistent values over the
 reporting grid, for sensitivity analyses. \code{NULL} (default) is uniform.
 Either a \strong{function of the final digit}, called once on \code{0:9} and
 returning 10 non-negative weights (grid value \eqn{j/10^d} gets the
@@ -53,7 +54,8 @@ single probability, one per row of \code{data}, or a \verb{function(q, n, d)}
 returning either.}
 
 \item{support_c}{Likelihood ratios (each > 1) defining the support
-intervals for \eqn{\lambda}. Default \code{c(8, 32)}.}
+intervals for \eqn{\lambda} and \eqn{R}. Default \code{c(8, 32)}. The printed
+headline uses the first.}
 
 \item{ci}{Logical; also report a confidence interval for \eqn{\lambda}.
 Default \code{FALSE}. If even \eqn{\lambda = 1} makes the observed \code{F}
@@ -62,6 +64,9 @@ warning.}
 
 \item{conf_level}{Confidence level for that interval, in (0, 1). Default
 0.90.}
+
+\item{conf_level_R}{Level of the exact interval for \eqn{R}, in (0, 1).
+Default 0.95. Also sets when \code{model_rejected} is 1.}
 
 \item{quiet}{If \code{TRUE}, suppress the warnings about values that fail GRIM
 although every ending is consistent, and about a rejected mixture model.
@@ -72,7 +77,8 @@ An object of class \code{grim_aggregate}: a list with
 \itemize{
 \item \code{summary}: a long tibble, one row per quantity in ladder order, with
 columns \code{step}, \code{quantity}, \code{value} (point quantities), \code{lower} and
-\code{upper} (intervals), \code{assumptions} and \code{interpretation};
+\code{upper} (intervals), \code{assumptions}, \code{interpretation} and \code{basis}
+(\code{"observed"} or \code{"model-predicted"});
 \item \code{data}: the input as a tibble with columns \code{digits_x},
 \code{items_averaged}, \code{consistency}, \code{f}, \code{p_pass}, \code{q}, \code{informative},
 \code{flag_impossible} and, with \code{eps}, \code{eps};
@@ -86,21 +92,71 @@ columns \code{step}, \code{quantity}, \code{value} (point quantities), \code{low
 \code{grim_aggregate()} GRIM-tests every reported mean in \code{data} and pools the
 results into an \emph{assumption ladder}: a short list of quantities, each
 reported next to the assumptions it rests on, so that you can stop at
-whichever rung you are willing to defend. The deterministic and
-assumption-light quantities are the headline; the model-based ones are
-secondary.
+whichever rung you are willing to defend.
 }
+\section{Terms}{
+
+\itemize{
+\item An \strong{inconsistent} value is a reported mean that does not match its data,
+for whatever reason, whether or not GRIM detects it.
+\item A \strong{GRIM-inconsistent} value is one that GRIM detects: the reported mean
+is not possible given \code{n}, the items and the rounding. This is what
+scrutiny calls inconsistent. Other inconsistent values are
+GRIM-consistent by luck.
+}
+}
+
+\section{Observed and model-predicted results}{
+
+Printing the result starts with two short tables to compare articles by.
+The \code{basis} column of \code{summary} makes the same split for every quantity.
+
+\strong{Observed} (steps 0-3) results need only that \code{n}, \code{items_averaged}, the
+rounding rule and the extraction are right (A0). They assume nothing about
+how inconsistent values arise.
+\itemize{
+\item \strong{GRIM inconsistencies}, \code{F} of the \code{k} values that GRIM could detect, and
+their share, \eqn{F/k}.
+\item \strong{Possible share of inconsistent values}, \code{theta}, from \eqn{F/k} to 1.
+\eqn{F/k} is a minimum, not an estimate, because passes can hide
+inconsistent values.
+}
+
+\strong{Model-predicted} (steps 4-8) results also assume that inconsistent
+values have uniformly random decimal endings (U), and some assume more.
+\itemize{
+\item \strong{Expected GRIM inconsistencies if all values are inconsistent}, \code{E}. It
+is fixed by the design and ignores the results. Higher means that the tests could reveal
+more, so 4 of 8 GRIM inconsistencies outweigh 2 of 4 at the same \code{n}.
+\item \strong{Inconsistency rate}, \eqn{\lambda}, with its best fit and support
+interval. This is where observed and expected inconsistencies come
+together. With large \code{n}, a few GRIM inconsistencies can point to a rate near
+1: see the examples.
+}
+
+\eqn{\lambda} speaks to a latent variable: how prone the process behind the
+article is to producing inconsistent values. \eqn{\theta} and \eqn{R} speak
+to the values in the article itself. The article is a sample of what the
+process produces, so the interval for \eqn{\lambda} can reach below
+\eqn{F/k}, or start above it.
+
+None of these results says why values are inconsistent: ordinary mistakes
+and fabrication look alike.
+}
+
 \section{Assumptions}{
 
 \itemize{
 \item \strong{A0} (no authentic failures): correct values never fail GRIM. Holds
 only if the rounding convention, items and extraction are right.
-\item \strong{U} (uniform counterfactual): a non-genuine value is equally likely to
-be any value on the reporting grid (or distributed as \code{g}), so it fails
+\item \strong{U} (uniform counterfactual): an inconsistent value is equally likely
+to be any value on the reporting grid (or distributed as \code{g}), so it fails
 with probability \eqn{q_i}.
 \item \strong{I} (independence): values pass or fail independently. Violated by a
 shared wrong N, or by copied or derived values.
-\item \strong{M} (mixture): each value is independently non-genuine with
+\item \strong{X} (exchangeability): which values are inconsistent is unrelated to
+their \eqn{q_i}. Only matters when the \eqn{q_i} differ.
+\item \strong{M} (mixture): each value is independently inconsistent with
 probability \eqn{\lambda}, otherwise correct.
 \item \strong{B} (authentic baseline): an authentic value fails with probability
 \eqn{\varepsilon_i}, supplied by you through \code{eps}.
@@ -121,40 +177,53 @@ none.
 rest cannot fail and are excluded from everything below (their count is
 reported). A value that fails although \eqn{q_i = 0} is impossible — an
 extraction or reporting error — and is warned about, flagged and
-excluded. \eqn{F} is the number of failures among informative values.
-Assumptions: none.
-\item \strong{Partial identification}: every failure is non-genuine and any pass
-could be either, so the share \eqn{\theta} of non-genuine informative
-values satisfies \eqn{\theta \in [F/k, 1]}. The upper bound is always
-\enumerate{
-\item Assumptions: A0.
-}
-\item \strong{Expected failures} \eqn{E = \sum q_i} if every value were random: how
-much information the set carries. Assumptions: A0, U.
+excluded. \eqn{F} is the number of informative values that are
+GRIM-inconsistent. Assumptions: none.
+\item \strong{Possible range}: every GRIM-inconsistent value is inconsistent and any
+GRIM-consistent one could be either, so the number \eqn{R} of inconsistent
+informative values lies in \eqn{[F, k]} (\code{R_possible}) and their share
+\eqn{\theta} in \eqn{[F/k, 1]}. Assumptions: A0.
+\item \strong{Expected GRIM inconsistencies} \eqn{E = \sum q_i} if every value were
+inconsistent. Assumptions: A0, U.
 \item \strong{Observed-to-expected ratio} \eqn{O/E = F/E}. Needs no independence;
-not capped. 0: no failures; below 1: fewer failures than random values
-produce; 1: as many; above 1: more than random values can produce, i.e.
-the uniform model misfits (shared wrong N, wrong rounding or items,
-extraction errors). With small E it moves in steps of 1/E, so always
-read it next to E. Assumptions: A0, U.
-\item \strong{Distribution of F under all-random}: Poisson-binomial\eqn{(q_1,
-   \dots, q_k)}. \code{p_fewer_than_random} \eqn{= P(F' \le F)} is evidence
-against "every value random"; \code{p_more_than_random} \eqn{= P(F' \ge F)}
-is a misfit diagnostic. These are randomisation-test statements about a
-specified mechanism, not about a population. Assumptions: A0, U, I.
-\item \strong{Mixture rate} \eqn{\lambda}, with \eqn{P(f_i = 1) = \lambda q_i}.
-The moment estimator \eqn{\tilde\lambda = F/E} is unbiased under M but
-unbounded. The MLE \eqn{\hat\lambda} is restricted to \eqn{[0, 1]}; when
-all \eqn{q_i} are equal it is \eqn{\min(1, O/E)}. The cap biases
-\eqn{\hat\lambda} downward when \eqn{k q} is small. Assumptions: A0, U,
-I, M.
-\item \strong{Intervals for} \eqn{\lambda}: likelihood support intervals
-\eqn{\{\lambda : \ell(\lambda) \ge \ell(\hat\lambda) - \log c\}} for
-each \code{support_c} (Royall's 8 and 32); optionally (\code{ci = TRUE}) a
-confidence interval from inverting Poisson-binomial tails. \eqn{\lambda}
-is a \emph{process} parameter: suited to pooled analyses across papers, not
-recommended as the headline for a single paper. Assumptions: A0, U, I,
+not capped. 0: no GRIM inconsistencies; below 1: fewer than if all values were
+inconsistent; 1: as many; above 1: more, which can be chance or a
+misfit of the uniform model (see step 6). With small E it moves in steps
+of 1/E, so always read it next to E. The \strong{estimated number of
+inconsistent values} is \code{R_est} \eqn{= k F / E}, or \eqn{F/q} when all
+\eqn{q_i} are equal; it can exceed \eqn{k}. Assumptions: A0, U (+ X for
+\code{R_est}).
+\item \strong{Distribution of F if all values were inconsistent}:
+Poisson-binomial\eqn{(q_1, \dots, q_k)}. \code{p_fewer_than_random}
+\eqn{= P(F' \le F)} is evidence against "every value inconsistent";
+\code{p_more_than_random} \eqn{= P(F' \ge F)} is a misfit diagnostic.
+\code{model_rejected} is 1 if the latter is at most \code{(1 - conf_level_R) / 2}:
+even if every value were inconsistent, so many detections would be
+unlikely. Then use only steps 0-3, and check \code{n}, items, rounding,
+extraction and repeated values; \code{\link[=grim_nearby_n]{grim_nearby_n()}} looks for one shared
+wrong \code{n}. Assumptions: A0, U, I.
+
+\strong{Intervals for} \eqn{R}, the inconsistent values in this article:
+\code{R_support_8} (and one per \code{support_c}) holds every \eqn{R} whose
+likelihood is at least 1/8 of the largest; for equal \eqn{q},
+\eqn{L(R) \propto {R \choose F} (1 - q)^{R - F}}. \code{R_exact_95} holds
+every \eqn{R} for which the observed \eqn{F} lies in neither 2.5\% tail;
+it is \code{NA} exactly when the model is rejected. With unequal \eqn{q_i} it
+is computed for up to 500 informative values and is \code{NA} beyond that.
+Assumptions: A0, U, I, X.
+\item \strong{Model-predicted inconsistency rate} \eqn{\lambda}, with
+\eqn{P(f_i = 1) = \lambda q_i}. The moment estimator
+\eqn{\tilde\lambda = F/E} is unbiased under M but unbounded. The MLE
+\eqn{\hat\lambda} (best fit) is restricted to \eqn{[0, 1]}; when all
+\eqn{q_i} are equal it is \eqn{\min(1, O/E)}. The cap biases
+\eqn{\hat\lambda} downward when \eqn{k q} is small. Assumptions: A0, U, I,
 M.
+\item \strong{Intervals for} \eqn{\lambda}: likelihood support intervals
+\eqn{\{\lambda : \ell(\lambda) \ge \ell(\hat\lambda) - \log c\}} for each
+\code{support_c} (Royall's 8 and 32); optionally (\code{ci = TRUE}) a confidence
+interval from inverting Poisson-binomial tails. Inconsistencies with one
+shared cause, such as one wrong \code{n}, count as several and make
+\eqn{\lambda} look too certain. Assumptions: A0, U, I, M.
 \item \strong{Authentic baseline} (only with \code{eps}): \eqn{E_A = \sum
    \varepsilon_i}, the standardized inconsistency ratio \eqn{SIR = F /
    E_A}, and \code{p_vs_baseline} \eqn{= P(F' \ge F)} under
@@ -173,13 +242,32 @@ dat <- data.frame(
 res <- grim_aggregate(dat, digits_x = 2, items_averaged = 1)
 res
 res$summary
+
+# 3 of 10 values are GRIM-inconsistent, at n = 20 and at n = 90. GRIM catches 80\%
+# of inconsistent values at n = 20 but only 10\% at n = 90, assuming uniformly
+# random endings. So at n = 90, a few GRIM inconsistencies fit best with every
+# value being inconsistent.
+n20 <- data.frame(
+  x = c(3.15, 2.80, 4.05, 3.60, 2.95, 3.30, 4.20, 3.42, 2.87, 3.71),
+  n = 20
+)
+n90 <- data.frame(
+  x = c(3.14, 2.81, 4.07, 3.62, 2.94, 3.31, 4.18, 3.45, 2.85, 3.75),
+  n = 90
+)
+grim_aggregate(n20, digits_x = 2, items_averaged = 1)
+grim_aggregate(n90, digits_x = 2, items_averaged = 1)
 }
 \seealso{
 \code{\link[=grim_aggregate_by]{grim_aggregate_by()}} for one summary per group,
-\code{\link[=grim_sensitivity]{grim_sensitivity()}} for a sweep over counterfactuals.
+\code{\link[=grim_sensitivity]{grim_sensitivity()}} for a sweep over counterfactuals,
+\code{\link[=grim_aggregate_plot]{grim_aggregate_plot()}} to compare articles in a plot, and
+\code{\link[=grim_nearby_n]{grim_nearby_n()}} to look for a wrong \code{n}.
 
 Other GRIM aggregation: 
 \code{\link{grim_aggregate_by}()},
+\code{\link{grim_aggregate_plot}()},
+\code{\link{grim_nearby_n}()},
 \code{\link{grim_sensitivity}()}
 }
 \concept{GRIM aggregation}

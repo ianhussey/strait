@@ -45,7 +45,8 @@
 #' **Lifecycle.** Functions whose method is still being validated carry an
 #' *Experimental* badge on their help page and may change without a
 #' deprecation period: the SD plausibility model ([sd_plausibility()] and
-#' its helpers), GRIM aggregation ([grim_aggregate()] and its helpers) and
+#' its helpers), GRIM aggregation ([grim_aggregate()], [grim_aggregate_by()],
+#' [grim_sensitivity()], [grim_aggregate_plot()], [grim_nearby_n()]) and
 #' the alpha-conditional bounds ([sd_bounds_alpha()], [v_max_alpha()]).
 #' The GRIM aggregation functions keep scrutiny's argument names
 #' (`digits_x`, `items_averaged`) because they are expected to move to

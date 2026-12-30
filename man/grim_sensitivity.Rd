@@ -43,6 +43,8 @@ grim_sensitivity(dat, list(
 
 Other GRIM aggregation: 
 \code{\link{grim_aggregate}()},
-\code{\link{grim_aggregate_by}()}
+\code{\link{grim_aggregate_by}()},
+\code{\link{grim_aggregate_plot}()},
+\code{\link{grim_nearby_n}()}
 }
 \concept{GRIM aggregation}
