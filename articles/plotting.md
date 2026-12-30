@@ -125,7 +125,7 @@ value that cannot be reported.
 
 ``` r
 
-um  <- umbrella_data(scale_min = 1, scale_max = 7, n = 14, digits = 2)
+um  <- umbrella_data(scale_min = 1, scale_max = 7, n = 14, digits_mean = 2, granularity = "integer")
 cur <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 14, granularity = "quasiinteger")
 umbrella_plot(um, bounds = cur)
 ```

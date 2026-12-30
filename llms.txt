@@ -236,7 +236,7 @@ sd_bounds_plot(curve, reports = points)
 sd_bounds_pomp_plot(curve, reports = points, reference = "sharp")
 
 # The umbrella of all jointly GRIM + GRIMMER + bounds consistent values
-umbrella_data(scale_min = 1, scale_max = 7, n = 14, digits = 2) |>
+umbrella_data(scale_min = 1, scale_max = 7, n = 14, digits_mean = 2, granularity = "integer") |>
   umbrella_plot()
 ```
 
@@ -388,7 +388,7 @@ The closed-form SD bounds and a sample attaining them.
 The builders behind the plots, returned as data.
 
 - [`sd_bounds_curve()`](https://ianhussey.github.io/strait/reference/sd_bounds_curve.md)
-  : SD-bound curves across the mean (hole-free under granularity)
+  : SD-bound curves across the mean
 - [`sd_region_data()`](https://ianhussey.github.io/strait/reference/sd_region_data.md)
   : Feasible-region data for one constraint set
 - [`umbrella_data()`](https://ianhussey.github.io/strait/reference/umbrella_data.md)

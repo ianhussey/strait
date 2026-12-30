@@ -20,7 +20,8 @@ sd_region_data(
   scoring = NULL,
   n_items = 1,
   alpha = NULL,
-  digits = 2,
+  digits_mean = 2,
+  digits_sd = digits_mean,
   by = NULL,
   round_digits = NULL,
   rounding = "up"
@@ -60,15 +61,16 @@ sd_region_data(
 
   Reported Cronbach's alpha; required by the alpha rules.
 
-- digits:
+- digits_mean, digits_sd:
 
-  Reported decimal places, used by the rounded lattice rules (default
-  2); ignored by the exact `"attainable"` rules.
+  Decimal places of the reported means (default 2) and SDs (default: the
+  same as `digits_mean`), used by the rounded lattice rules; ignored by
+  the exact `"attainable"` rules.
 
 - by:
 
   Optional mean-grid spacing (default `(u - l) / 1000`); ignored by the
-  lattice rules, which step by `10^-digits`.
+  lattice rules, which step by `10^-digits_mean`.
 
 - round_digits:
 
@@ -152,8 +154,9 @@ rule in mean-score units for a composite of that many integer items):
   [`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md)
   admits. Built via
   [`umbrella_data()`](https://ianhussey.github.io/strait/reference/umbrella_data.md),
-  so the pairs are rounded to `digits`. A set of points, because no band
-  is defined at means and SDs integer data cannot produce.
+  so the pairs are rounded to `digits_mean` and `digits_sd`. A set of
+  points, because no band is defined at means and SDs integer data
+  cannot produce.
 
 - `"integer_alpha"`:
 
@@ -162,8 +165,8 @@ rule in mean-score units for a composite of that many integer items):
 - `"attainable"`:
 
   the EXACT attainable `(mean, sd)` tuples of strictly integer data,
-  with no reporting grid and so no `digits`. Unlike `"integer"` this
-  shows the true interior holes, which rounding to a reporting grid
+  with no reporting grid and so no decimal places. Unlike `"integer"`
+  this shows the true interior holes, which rounding to a reporting grid
   smears shut; it is enumerated by dynamic programming and errors if the
   lattice is too large.
 
@@ -174,8 +177,8 @@ rule in mean-score units for a composite of that many integer items):
 The two lattice rules are easy to confuse and the difference is not
 small. GRIMMER is necessary but not sufficient for an integer sample to
 exist, so the attainable set is a strict subset of the
-GRIMMER-consistent one. At `l = 1, u = 5, n = 10, digits = 2` there are
-491 GRIMMER-consistent reported pairs against 447 attainable ones
+GRIMMER-consistent one. At `l = 1, u = 5, n = 10, digits_mean = 2` there
+are 491 GRIMMER-consistent reported pairs against 447 attainable ones
 rounded to the same grid: 9 percent pass `"integer"` without being
 attainable, and none go the other way. At `l = 0, u = 6, n = 23` with
 two items it is 49,030 against 47,871. Use
@@ -183,9 +186,10 @@ two items it is 49,030 against 47,871. Use
 to certify a single tuple rather than rounding a lattice to compare
 against.
 
-Note also that `"integer"` returns pairs already rounded to `digits`, so
-testing membership means rounding the candidate first: an exact sample
-SD of 0.5270463 matches nothing until it becomes 0.53.
+Note also that `"integer"` returns pairs already rounded to
+`digits_mean` and `digits_sd`, so testing membership means rounding the
+candidate first: an exact sample SD of 0.5270463 matches nothing until
+it becomes 0.53.
 
 ## See also
 

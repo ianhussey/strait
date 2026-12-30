@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -167,7 +167,7 @@ GRIMMER-inconsistent, or out of bounds. <code><a href="../reference/umbrella_plo
 draws only the consistent ones by default, since every other cell is a
 value that cannot be reported.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">um</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/umbrella_data.html">umbrella_data</a></span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">14</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">um</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/umbrella_data.html">umbrella_data</a></span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">14</span>, digits_mean <span class="op">=</span> <span class="fl">2</span>, granularity <span class="op">=</span> <span class="st">"integer"</span><span class="op">)</span></span>
 <span><span class="va">cur</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sd_bounds_curve.html">sd_bounds_curve</a></span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span>, n <span class="op">=</span> <span class="fl">14</span>, granularity <span class="op">=</span> <span class="st">"quasiinteger"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/umbrella_plot.html">umbrella_plot</a></span><span class="op">(</span><span class="va">um</span>, bounds <span class="op">=</span> <span class="va">cur</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plotting_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="672"></p>

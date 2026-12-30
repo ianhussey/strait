@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,6 +52,16 @@
       <small>Source: <a href="https://github.com/ianhussey/strait/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.8.0" id="strait-080">strait 0.8.0<a class="anchor" aria-label="anchor" href="#strait-080"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-0-8-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-8-0"></a></h3>
+<ul><li>
+<code>granularity</code> now defaults to <code>"continuous"</code> in every function that offers it. <code><a href="../reference/sd_bounds_curve.html">sd_bounds_curve()</a></code> used to default to <code>"quasiinteger"</code> and <code><a href="../reference/umbrella_data.html">umbrella_data()</a></code> to <code>"integer"</code>, so a curve could show a report as impossible that <code><a href="../reference/brimmer.html">brimmer()</a></code> accepts. <strong>Calls that leave <code>granularity</code> out give different results.</strong> For whole-number responses, add <code>granularity = "quasiinteger"</code> to <code><a href="../reference/sd_bounds_curve.html">sd_bounds_curve()</a></code> and <code>granularity = "integer"</code> to <code><a href="../reference/umbrella_data.html">umbrella_data()</a></code> to get the earlier results.</li>
+<li>
+<code><a href="../reference/umbrella_data.html">umbrella_data()</a></code> and <code><a href="../reference/sd_region_data.html">sd_region_data()</a></code> take <code>digits_mean</code> and <code>digits_sd</code> instead of <code>digits</code>, like the other functions. <code>digits_sd</code> defaults to <code>digits_mean</code>, and the two can now differ, as they often do in articles.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.7.1" id="strait-071">strait 0.7.1<a class="anchor" aria-label="anchor" href="#strait-071"></a></h2>
 <div class="section level3">

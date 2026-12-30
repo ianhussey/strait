@@ -55,7 +55,8 @@ Other plots:
 ## Examples
 
 ``` r
-curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.1)
+curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30,
+                         granularity = "quasiinteger", by = 0.1)
 
 # "sharp" makes the feasible region exactly the unit square
 sd_bounds_pomp_plot(curve)

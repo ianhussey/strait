@@ -9,7 +9,7 @@ continuous region they are drawn from. What is drawn follows from data."><meta p
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -163,7 +163,7 @@ tuples themselves: at each mean, the lowest and highest consistent SD, from
 <code>umbrella_contour()</code>. Where the striping of the lattice would only add noise,
 this shows the shape of the umbrella.</p>
 <p>A band, with <code>min_sd</code> and <code>max_sd</code> instead of <code>sd</code>, is the umbrella itself,
-filled in <code>fill</code>. <code><a href="sd_bounds_curve.html">sd_bounds_curve()</a></code> gives the sharp one: under its default
+filled in <code>fill</code>. <code><a href="sd_bounds_curve.html">sd_bounds_curve()</a></code> gives the sharp one: under
 <code>granularity = "quasiinteger"</code>, every <code>(mean, SD)</code> of <code>n</code> values in <code>[l, u]</code> that are
 whole numbers, except possibly one, which lets the mean take any value. The
 tuples of a lattice are this region rounded to the reporting grid and
@@ -196,7 +196,8 @@ factor of three at <code>l = 0, u = 6, n = 23</code> with two items.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="umbrella_data.html">umbrella_data</a></span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="fl">12</span>, digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="umbrella_data.html">umbrella_data</a></span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="fl">12</span>, digits_mean <span class="op">=</span> <span class="fl">1</span>,</span></span>
+<span class="r-in"><span>                      granularity <span class="op">=</span> <span class="st">"integer"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">umbrella_plot</span><span class="op">(</span><span class="va">grid</span>, title <span class="op">=</span> <span class="st">"n = 12, 1-3 scale"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="umbrella_plot-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
@@ -209,7 +210,8 @@ factor of three at <code>l = 0, u = 6, n = 23</code> with two items.</p>
 <span class="r-plt img"><img src="umbrella_plot-3.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># the continuous umbrella that the tuples are drawn from</span></span></span>
-<span class="r-in"><span><span class="fu">umbrella_plot</span><span class="op">(</span><span class="fu"><a href="sd_bounds_curve.html">sd_bounds_curve</a></span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">umbrella_plot</span><span class="op">(</span><span class="fu"><a href="sd_bounds_curve.html">sd_bounds_curve</a></span><span class="op">(</span>scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="fl">12</span>,</span></span>
+<span class="r-in"><span>                              granularity <span class="op">=</span> <span class="st">"quasiinteger"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="umbrella_plot-4.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># the same without kinks: its edges are smooth arcs</span></span></span>

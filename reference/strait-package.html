@@ -35,7 +35,7 @@ sd_bounds_pomp_plot(), umbrella_plot())."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -111,7 +111,8 @@ the accompanying article write them \(l\), \(u\), \(a\) and
 its decimal places in <code>digits_&lt;argument&gt;</code> (<code>digits_mean</code>, <code>digits_sd</code>),
 as in scrutiny, and the number of items in a composite is <code>n_items</code>
 (\(k\) in the article). <code>granularity</code> is <code>"continuous"</code>, <code>"integer"</code> or
-<code>"quasiinteger"</code>, and <code>scoring</code> is <code>"singleitem"</code>, <code>"sumscored"</code> or
+<code>"quasiinteger"</code>, with <code>"continuous"</code> the default because it assumes nothing
+about the responses, and <code>scoring</code> is <code>"singleitem"</code>, <code>"sumscored"</code> or
 <code>"meanscored"</code>. <code>rounding</code> takes roundwork's method names, <code>"up_or_down"</code>
 by default when values are reported. Functions that warn take
 <code>quiet = TRUE</code> to stay silent.</p>

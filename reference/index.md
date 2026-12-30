@@ -63,7 +63,7 @@ The closed-form SD bounds and a sample attaining them.
 The builders behind the plots, returned as data.
 
 - [`sd_bounds_curve()`](https://ianhussey.github.io/strait/reference/sd_bounds_curve.md)
-  : SD-bound curves across the mean (hole-free under granularity)
+  : SD-bound curves across the mean
 - [`sd_region_data()`](https://ianhussey.github.io/strait/reference/sd_region_data.md)
   : Feasible-region data for one constraint set
 - [`umbrella_data()`](https://ianhussey.github.io/strait/reference/umbrella_data.md)

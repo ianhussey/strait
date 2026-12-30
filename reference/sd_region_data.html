@@ -11,7 +11,7 @@ it, and umbrella_plot() draws the bands of the umbrella-shaped rules."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">strait</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,8 @@ it, and <code><a href="umbrella_plot.html">umbrella_plot()</a></code> draws the 
 <span>  scoring <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n_items <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  digits <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  digits_mean <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  digits_sd <span class="op">=</span> <span class="va">digits_mean</span>,</span>
 <span>  by <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  round_digits <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  rounding <span class="op">=</span> <span class="st">"up"</span></span>
@@ -115,14 +116,15 @@ composite's limits and the reported values live on the unit grid, so
 <dd><p>Reported Cronbach's alpha; required by the alpha rules.</p></dd>
 
 
-<dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
-<dd><p>Reported decimal places, used by the rounded lattice rules
-(default 2); ignored by the exact <code>"attainable"</code> rules.</p></dd>
+<dt id="arg-digits-mean-digits-sd">digits_mean, digits_sd<a class="anchor" aria-label="anchor" href="#arg-digits-mean-digits-sd"></a></dt>
+<dd><p>Decimal places of the reported means (default 2)
+and SDs (default: the same as <code>digits_mean</code>), used by the rounded lattice
+rules; ignored by the exact <code>"attainable"</code> rules.</p></dd>
 
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
 <dd><p>Optional mean-grid spacing (default <code>(u - l) / 1000</code>); ignored by
-the lattice rules, which step by <code>10^-digits</code>.</p></dd>
+the lattice rules, which step by <code>10^-digits_mean</code>.</p></dd>
 
 
 <dt id="arg-round-digits">round_digits<a class="anchor" aria-label="anchor" href="#arg-round-digits"></a></dt>
@@ -197,7 +199,7 @@ needs <code>n_items &gt;= 2</code>.</p></dd>
 <dd><p>strictly integer data: the lattice of reported
 <code>(mean, sd)</code> tuples passing GRIM, GRIMMER and the bounds — that is,
 exactly what <code><a href="brimmer.html">brimmer()</a></code> admits. Built via <code><a href="umbrella_data.html">umbrella_data()</a></code>, so the
-pairs are rounded to <code>digits</code>. A set of points, because no band is
+pairs are rounded to <code>digits_mean</code> and <code>digits_sd</code>. A set of points, because no band is
 defined at means and SDs integer data cannot produce.</p></dd>
 
 <dt><code>"integer_alpha"</code></dt>
@@ -206,7 +208,7 @@ alpha-conditional bounds.</p></dd>
 
 <dt><code>"attainable"</code></dt>
 <dd><p>the EXACT attainable <code>(mean, sd)</code> tuples of strictly
-integer data, with no reporting grid and so no <code>digits</code>. Unlike
+integer data, with no reporting grid and so no decimal places. Unlike
 <code>"integer"</code> this shows the true interior holes, which rounding to a
 reporting grid smears shut; it is enumerated by dynamic programming and
 errors if the lattice is too large.</p></dd>
@@ -219,14 +221,14 @@ alpha-conditional bounds.</p></dd>
 </dl><p>The two lattice rules are easy to confuse and the difference is not small.
 GRIMMER is necessary but not sufficient for an integer sample to exist, so
 the attainable set is a strict subset of the GRIMMER-consistent one. At
-<code>l = 1, u = 5, n = 10, digits = 2</code> there are 491 GRIMMER-consistent reported
+<code>l = 1, u = 5, n = 10, digits_mean = 2</code> there are 491 GRIMMER-consistent reported
 pairs against 447 attainable ones rounded to the same grid: 9 percent pass
 <code>"integer"</code> without being attainable, and none go the other way. At
 <code>l = 0, u = 6, n = 23</code> with two items it is 49,030 against 47,871. Use
 <code><a href="brimmest.html">brimmest()</a></code> to certify a single tuple rather than rounding a lattice to
 compare against.</p>
-<p>Note also that <code>"integer"</code> returns pairs already rounded to <code>digits</code>, so
-testing membership means rounding the candidate first: an exact sample SD of
+<p>Note also that <code>"integer"</code> returns pairs already rounded to <code>digits_mean</code> and
+<code>digits_sd</code>, so testing membership means rounding the candidate first: an exact sample SD of
 0.5270463 matches nothing until it becomes 0.53.</p>
     </div>
     <div class="section level2">

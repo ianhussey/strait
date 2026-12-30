@@ -236,7 +236,7 @@ sd_bounds_plot(curve, reports = points)
 sd_bounds_pomp_plot(curve, reports = points, reference = "sharp")
 
 # The umbrella of all jointly GRIM + GRIMMER + bounds consistent values
-umbrella_data(scale_min = 1, scale_max = 7, n = 14, digits = 2) |>
+umbrella_data(scale_min = 1, scale_max = 7, n = 14, digits_mean = 2, granularity = "integer") |>
   umbrella_plot()
 ```
 

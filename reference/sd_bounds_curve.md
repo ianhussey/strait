@@ -1,13 +1,10 @@
-# SD-bound curves across the mean (hole-free under granularity)
+# SD-bound curves across the mean
 
 Traces the minimum and maximum sample SD as the mean sweeps `[l, u]`, on
 a grid dense enough to resolve the piecewise floors and the Structure S
 ceiling (their kinks fall on the `1/(n * m)` lattice, `m = n_items` for
-mean-scored data else 1). Under a granularity constraint the
-quasi-integer floor is defined at every mean, so the curves have no gaps
-— unlike a strict-integer floor, which exists only at GRIM means.
-Returns raw bounds and their parity-normalised counterparts for the POMP
-plot.
+mean-scored data else 1). Returns raw bounds and their parity-normalised
+counterparts for the POMP plot.
 
 ## Usage
 
@@ -16,7 +13,7 @@ sd_bounds_curve(
   scale_min,
   scale_max,
   n,
-  granularity = c("quasiinteger", "integer", "continuous"),
+  granularity = c("continuous", "integer", "quasiinteger"),
   scoring = c("singleitem", "sumscored", "meanscored"),
   n_items = 1,
   alpha = NULL,
@@ -36,7 +33,13 @@ sd_bounds_curve(
 
 - granularity:
 
-  `"quasiinteger"` (default) gives a hole-free floor.
+  `"continuous"` (default, as in
+  [`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md))
+  assumes nothing about the responses, so the floor is 0. For
+  whole-number responses use `"quasiinteger"`, whose floor is defined at
+  every mean, so the curve has no gaps. The `"integer"` floor exists
+  only at GRIM-consistent means. Use the same value as in the check
+  whose reports you draw on the curve.
 
 - scoring:
 
@@ -79,7 +82,8 @@ Other plot data:
 ## Examples
 
 ``` r
-curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.1)
+curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30,
+                         granularity = "quasiinteger", by = 0.1)
 head(curve[, c("mean", "min_sd", "max_sd")])
 #> # A tibble: 6 × 3
 #>    mean        min_sd        max_sd

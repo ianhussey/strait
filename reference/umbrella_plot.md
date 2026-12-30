@@ -121,9 +121,9 @@ lattice would only add noise, this shows the shape of the umbrella.
 A band, with `min_sd` and `max_sd` instead of `sd`, is the umbrella
 itself, filled in `fill`.
 [`sd_bounds_curve()`](https://ianhussey.github.io/strait/reference/sd_bounds_curve.md)
-gives the sharp one: under its default `granularity = "quasiinteger"`,
-every `(mean, SD)` of `n` values in `[l, u]` that are whole numbers,
-except possibly one, which lets the mean take any value. The tuples of a
+gives the sharp one: under `granularity = "quasiinteger"`, every
+`(mean, SD)` of `n` values in `[l, u]` that are whole numbers, except
+possibly one, which lets the mean take any value. The tuples of a
 lattice are this region rounded to the reporting grid and thinned by
 GRIM and GRIMMER, so the region is their outline, free of the grid. Its
 edges are smooth between kinks at multiples of `1 / n`, which
@@ -160,7 +160,8 @@ Other plots:
 ## Examples
 
 ``` r
-grid <- umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits = 1)
+grid <- umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits_mean = 1,
+                      granularity = "integer")
 umbrella_plot(grid, title = "n = 12, 1-3 scale")
 
 
@@ -173,7 +174,8 @@ umbrella_plot(grid, style = "contour")
 
 
 # the continuous umbrella that the tuples are drawn from
-umbrella_plot(sd_bounds_curve(scale_min = 1, scale_max = 3, n = 12))
+umbrella_plot(sd_bounds_curve(scale_min = 1, scale_max = 3, n = 12,
+                              granularity = "quasiinteger"))
 
 
 # the same without kinks: its edges are smooth arcs

@@ -44,7 +44,8 @@ sd_bounds_sample(
 - granularity:
 
   `"quasiinteger"` (default, one observation may be non-integer) or
-  `"integer"` (requires a GRIM-consistent mean).
+  `"integer"` (requires a GRIM-consistent mean). `"continuous"` is not
+  available here, because its minimum is 0 at every mean.
 
 ## Value
 

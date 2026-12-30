@@ -1,13 +1,13 @@
 # Build the GRIM x GRIMMER x bounds umbrella grid (full, with verdicts)
 
-For each reported mean on the `10^-digits` grid over `[l, u]`, computes
-the SD-bounds envelope once, then evaluates every reported SD on the
-same grid from 0 up to that mean's ceiling, tagging each `(mean, sd)`
-cell with the bounds-overlap and (under `granularity = "integer"`)
-GRIMMER verdicts. This returns the FULL grid — feasible means x
-candidate SDs — with verdict columns, rather than only the passing
-tuples, so the plotting layer can render failures as well as the passing
-"umbrella".
+For each reported mean on the `10^-digits_mean` grid over `[l, u]`,
+computes the SD-bounds envelope once, then evaluates every reported SD
+on the `10^-digits_sd` grid from 0 up to that mean's ceiling, tagging
+each `(mean, sd)` cell with the bounds-overlap and (under
+`granularity = "integer"`) GRIMMER verdicts. This returns the FULL grid
+— feasible means x candidate SDs — with verdict columns, rather than
+only the passing tuples, so the plotting layer can render failures as
+well as the passing "umbrella".
 
 ## Usage
 
@@ -16,8 +16,9 @@ umbrella_data(
   scale_min,
   scale_max,
   n,
-  digits = 2,
-  granularity = c("integer", "quasiinteger", "continuous"),
+  digits_mean = 2,
+  digits_sd = digits_mean,
+  granularity = c("continuous", "integer", "quasiinteger"),
   scoring = c("singleitem", "sumscored", "meanscored"),
   n_items = 1,
   alpha = NULL,
@@ -35,13 +36,18 @@ umbrella_data(
 
   Whole number or NULL, sample size (`n >= 2` when given).
 
-- digits:
+- digits_mean, digits_sd:
 
-  Integer, reported decimal places (grid step `10^-digits`).
+  Whole numbers, decimal places of the reported means (default 2) and
+  SDs (default: the same as `digits_mean`).
 
 - granularity:
 
-  Response granularity (default `"integer"`).
+  `"continuous"` (default, as in
+  [`brimmer()`](https://ianhussey.github.io/strait/reference/brimmer.md))
+  assumes nothing about the responses, so only the bounds are tested.
+  Use `"integer"` for whole-number responses, which adds GRIM and
+  GRIMMER and gives the characteristic umbrella.
 
 - scoring:
 
@@ -82,7 +88,8 @@ Other plot data:
 ``` r
 # the full grid of reportable (mean, sd) pairs for a small design
 # (a 3-point scale at 1 decimal place, to keep the example quick)
-grid <- umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits = 1)
+grid <- umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits_mean = 1,
+                      granularity = "integer")
 head(grid)
 #> # A tibble: 6 × 7
 #>    mean    sd min_sd max_sd in_bounds grimmer consistent
