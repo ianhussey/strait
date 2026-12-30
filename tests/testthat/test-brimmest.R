@@ -68,6 +68,18 @@ test_that("brimmest() validates its arguments", {
                             digits_mean = 2, digits_sd = 1)), 1L)
 })
 
+# unsum after 0.3.0 requires `items_averaged`, which 0.3.0 calls `items` and
+# sets to 1. This gives a single item under either version.
+closure_single <- function(...) {
+  item <- if ("items_averaged" %in% names(formals(unsum::closure_generate))) {
+    list(items_averaged = 1)
+  }
+  # it warns when no sample fits
+  suppressWarnings(suppressMessages(
+    do.call(unsum::closure_generate, c(list(...), item))
+  ))
+}
+
 test_that("brimmest() matches CLOSURE cell for cell", {
   skip_on_cran()
   skip_if_not_installed("unsum")
@@ -75,11 +87,10 @@ test_that("brimmest() matches CLOSURE cell for cell", {
                                        granularity = "integer"))
   cr <- brimmest(scale_min = 1, scale_max = 5, n = 9, mean = um$mean, sd = um$sd, digits_mean = 1, digits_sd = 1)
   cl <- vapply(seq_len(nrow(um)), function(i) {
-    r <- try(suppressWarnings(unsum::closure_generate(
+    r <- closure_single(
       mean = sprintf("%.1f", um$mean[i]), sd = sprintf("%.1f", um$sd[i]),
-      n = 9, scale_min = 1, scale_max = 5, rounding = "up_or_down")),
-      silent = TRUE)
-    if (inherits(r, "try-error")) FALSE else nrow(r$results) > 0
+      n = 9, scale_min = 1, scale_max = 5, rounding = "up_or_down")
+    nrow(r$results) > 0
   }, logical(1))
   expect_identical(cr$consistent, cl)
 })
