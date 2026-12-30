@@ -57,10 +57,10 @@ quasi <- sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "quasi")
 sd_region_plot(quasi)                                   # sharp, GRIM-free
 sd_region_plot(sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "mean"),
                reference = quasi)                       # Bhatia-Davis
-# digits = 1 keeps the reporting grid small: the lattice rules screen every
+# digits_mean = 1 keeps the reporting grid small: the lattice rules screen every
 # cell with GRIMMER
 sd_region_plot(sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "integer",
-                              digits = 1),
+                              digits_mean = 1),
                reference = quasi)                       # attainable tuples
 sd_region_plot(sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "alpha",
                               n_items = 2, alpha = 0.7),

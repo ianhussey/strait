@@ -249,12 +249,12 @@ is_band <- function(data) {
 #'   \item{`"integer"`}{strictly integer data: the lattice of reported
 #'     `(mean, sd)` tuples passing GRIM, GRIMMER and the bounds — that is,
 #'     exactly what [brimmer()] admits. Built via [umbrella_data()], so the
-#'     pairs are rounded to `digits`. A set of points, because no band is
+#'     pairs are rounded to `digits_mean` and `digits_sd`. A set of points, because no band is
 #'     defined at means and SDs integer data cannot produce.}
 #'   \item{`"integer_alpha"`}{that lattice, additionally inside the
 #'     alpha-conditional bounds.}
 #'   \item{`"attainable"`}{the EXACT attainable `(mean, sd)` tuples of strictly
-#'     integer data, with no reporting grid and so no `digits`. Unlike
+#'     integer data, with no reporting grid and so no decimal places. Unlike
 #'     `"integer"` this shows the true interior holes, which rounding to a
 #'     reporting grid smears shut; it is enumerated by dynamic programming and
 #'     errors if the lattice is too large.}
@@ -265,15 +265,15 @@ is_band <- function(data) {
 #' The two lattice rules are easy to confuse and the difference is not small.
 #' GRIMMER is necessary but not sufficient for an integer sample to exist, so
 #' the attainable set is a strict subset of the GRIMMER-consistent one. At
-#' `l = 1, u = 5, n = 10, digits = 2` there are 491 GRIMMER-consistent reported
+#' `l = 1, u = 5, n = 10, digits_mean = 2` there are 491 GRIMMER-consistent reported
 #' pairs against 447 attainable ones rounded to the same grid: 9 percent pass
 #' `"integer"` without being attainable, and none go the other way. At
 #' `l = 0, u = 6, n = 23` with two items it is 49,030 against 47,871. Use
 #' [brimmest()] to certify a single tuple rather than rounding a lattice to
 #' compare against.
 #'
-#' Note also that `"integer"` returns pairs already rounded to `digits`, so
-#' testing membership means rounding the candidate first: an exact sample SD of
+#' Note also that `"integer"` returns pairs already rounded to `digits_mean` and
+#' `digits_sd`, so testing membership means rounding the candidate first: an exact sample SD of
 #' 0.5270463 matches nothing until it becomes 0.53.
 #'
 #' @inheritParams sd_bounds
@@ -287,8 +287,9 @@ is_band <- function(data) {
 #'   `n_items` enters only as Cronbach's alpha's `k`.
 #' @param n_items Integer, number of items in the composite (default 1).
 #' @param alpha Reported Cronbach's alpha; required by the alpha rules.
-#' @param digits Reported decimal places, used by the rounded lattice rules
-#'   (default 2); ignored by the exact `"attainable"` rules.
+#' @param digits_mean,digits_sd Decimal places of the reported means (default 2)
+#'   and SDs (default: the same as `digits_mean`), used by the rounded lattice
+#'   rules; ignored by the exact `"attainable"` rules.
 #' @param round_digits Optionally round the returned `(mean, sd)` lattice to
 #'   this many decimal places, collapsing pairs that round together. `NULL`
 #'   (default) returns them unrounded, which for the `"attainable"` rules means
@@ -299,7 +300,7 @@ is_band <- function(data) {
 #'   `"even"`, `"ceiling"`, `"floor"`, `"trunc"`, or `"anti_trunc"`, applied
 #'   by [roundwork::reround()].
 #' @param by Optional mean-grid spacing (default `(u - l) / 1000`); ignored by
-#'   the lattice rules, which step by `10^-digits`.
+#'   the lattice rules, which step by `10^-digits_mean`.
 #' @return A tibble with `mean`, `min_sd`, `max_sd` and `sd`, and a `type`
 #'   attribute of `"band"` or `"points"`. Band rules fill `min_sd` and
 #'   `max_sd`, which are `NA` where no SD is possible, leave `sd` `NA`, and
@@ -341,7 +342,8 @@ sd_region_data <- function(
   scoring = NULL,
   n_items = 1,
   alpha = NULL,
-  digits = 2,
+  digits_mean = 2,
+  digits_sd = digits_mean,
   by = NULL,
   round_digits = NULL,
   rounding = "up"
@@ -384,7 +386,8 @@ sd_region_data <- function(
     n_items = k,
     alpha = if (grepl("alpha", rule)) alpha
   )
-  check_scalar(digits, "digits", whole = TRUE, min = 0)
+  check_scalar(digits_mean, "digits_mean", whole = TRUE, min = 0)
+  check_scalar(digits_sd, "digits_sd", whole = TRUE, min = 0)
   check_scalar(round_digits, "round_digits", whole = TRUE, min = 0)
   check_scalar(by, "by", min = .Machine$double.eps)
   geometry <- scoring_geometry(scoring, k, l, u)
@@ -397,7 +400,8 @@ sd_region_data <- function(
       scale_min = l,
       scale_max = u,
       n = n,
-      digits = digits,
+      digits_mean = digits_mean,
+      digits_sd = digits_sd,
       granularity = "integer",
       scoring = scoring,
       n_items = k,
@@ -556,10 +560,10 @@ sd_region_data <- function(
 #' sd_region_plot(quasi)                                   # sharp, GRIM-free
 #' sd_region_plot(sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "mean"),
 #'                reference = quasi)                       # Bhatia-Davis
-#' # digits = 1 keeps the reporting grid small: the lattice rules screen every
+#' # digits_mean = 1 keeps the reporting grid small: the lattice rules screen every
 #' # cell with GRIMMER
 #' sd_region_plot(sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "integer",
-#'                               digits = 1),
+#'                               digits_mean = 1),
 #'                reference = quasi)                       # attainable tuples
 #' sd_region_plot(sd_region_data(scale_min = 1, scale_max = 5, n = 7, rule = "alpha",
 #'                               n_items = 2, alpha = 0.7),

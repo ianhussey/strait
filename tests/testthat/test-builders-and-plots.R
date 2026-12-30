@@ -7,7 +7,7 @@ test_that("sd_bounds_curve() is hole-free under quasi-integer", {
 })
 
 test_that("umbrella_data() passing set matches an independent GRIMMER + bounds screen", {
-  um <- umbrella_data(n = 12, scale_min = 1, scale_max = 3, digits = 1)
+  um <- umbrella_data(n = 12, scale_min = 1, scale_max = 3, digits_mean = 1, granularity = "integer")
   expect_true(all(c("mean", "sd", "min_sd", "max_sd", "in_bounds",
                     "grimmer", "consistent") %in% names(um)))
   # all three verdict categories must be present, or this proves little
@@ -35,13 +35,13 @@ test_that("the plot functions return ggplot objects", {
   expect_s3_class(sd_bounds_plot(sd_region_data(1, 7, 30), reports = pts), "ggplot")
   expect_s3_class(sd_bounds_pomp_plot(cv, reports = pts, reference = "parity"), "ggplot")
   expect_s3_class(sd_bounds_pomp_plot(cv, reports = pts, reference = "sharp"), "ggplot")
-  um <- umbrella_data(n = 12, scale_min = 1, scale_max = 7, digits = 2)
+  um <- umbrella_data(n = 12, scale_min = 1, scale_max = 7, digits_mean = 2, granularity = "integer")
   expect_s3_class(umbrella_plot(um, bounds = sd_bounds_curve(scale_min = 1, scale_max = 7, n = 12,
                                                              granularity = "quasiinteger")), "ggplot")
 })
 
 test_that("umbrella_plot() fills a band", {
-  cv <- sd_bounds_curve(scale_min = 1, scale_max = 5, n = 12)
+  cv <- sd_bounds_curve(scale_min = 1, scale_max = 5, n = 12, granularity = "quasiinteger")
   p <- umbrella_plot(cv, fill = "red")
   expect_s3_class(p, "ggplot")
   band <- ggplot2::layer_data(p, 2)
@@ -52,7 +52,7 @@ test_that("umbrella_plot() fills a band", {
   # once rounding is undone. A reported mean stands for the interval of half a
   # step around it (1.08 at n = 12 is 13 / 12, where the SD reaches 0.2887 but
   # is at most 0.277 at 1.08 itself), and so does a reported SD.
-  um <- umbrella_data(n = 12, scale_min = 1, scale_max = 5, digits = 2)
+  um <- umbrella_data(n = 12, scale_min = 1, scale_max = 5, digits_mean = 2, granularity = "integer")
   ok <- um[um$consistent, ]
   cv <- cv[cv$feasible, ]
   h <- 0.005
@@ -74,7 +74,7 @@ test_that("umbrella_plot() fills a band", {
   expect_true(all(dashed$linetype == "dashed"))
   expect_error(umbrella_plot(cv, style = "tiles"), "needs a lattice")
   expect_error(umbrella_plot(data.frame(mean = 1, max_sd = 1)), "needs `mean` and `sd`")
-  lat <- sd_region_data(1, 5, 12, rule = "integer", digits = 1)
+  lat <- sd_region_data(1, 5, 12, rule = "integer", digits_mean = 1)
   expect_error(umbrella_plot(lat, style = "tiles"), "full umbrella_data")
 })
 
@@ -101,7 +101,7 @@ test_that("bands are not drawn across a gap", {
 })
 
 test_that("sd_region_plot() draws only the consistent tuples of a lattice", {
-  um <- umbrella_data(n = 12, scale_min = 1, scale_max = 3, digits = 1)
+  um <- umbrella_data(n = 12, scale_min = 1, scale_max = 3, digits_mean = 1, granularity = "integer")
   pts <- ggplot2::layer_data(sd_region_plot(um), 1)
   expect_equal(nrow(pts), sum(um$consistent))
 })
@@ -175,10 +175,64 @@ test_that("the grid builders validate the design before building a grid", {
   expect_error(sd_bounds_curve(7, 1, 30), "scale_max.*scale_min")
   expect_error(sd_region_data(7, 1, 30), "scale_max.*scale_min")
   expect_error(umbrella_data(1, 7, 1), "n")
-  expect_error(umbrella_data(1, 7, 30, digits = -1), "digits")
-  expect_error(umbrella_data(1.5, 7, 30), "response")
+  expect_error(umbrella_data(1, 7, 30, digits_mean = -1), "digits")
+  expect_error(umbrella_data(1.5, 7, 30, granularity = "integer"), "response")
   expect_error(sd_bounds_curve(1, 7, 30, by = 0), "by")
   # errors name the function the user called
   cnd <- rlang::catch_cnd(umbrella_data(7, 1, 30))
   expect_identical(rlang::call_name(cnd$call), "umbrella_data")
+})
+
+test_that("granularity has the same default in every function that accepts it", {
+  first <- function(f) eval(formals(f)$granularity)[1]
+  functions <- list(
+    brim, brimmer, implied_range, sd_bounds, sd_bounds_curve, umbrella_data,
+    sd_min_one_pin, sd_min_two_pin
+  )
+  for (f in functions) {
+    expect_identical(first(f), "continuous")
+  }
+  # so a report that brimmer() accepts by default is inside the default curve
+  curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.5)
+  expect_true(all(curve$min_sd == 0))
+  grid <- umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits_mean = 1)
+  expect_true(all(is.na(grid$grimmer)))
+  expect_identical(grid$consistent, grid$in_bounds)
+})
+
+test_that("umbrella_data() takes different decimal places for means and SDs", {
+  for (digits in list(c(2, 1), c(1, 2))) {
+    grid <- umbrella_data(
+      scale_min = 1,
+      scale_max = 3,
+      n = 7,
+      digits_mean = digits[1],
+      digits_sd = digits[2],
+      granularity = "integer"
+    )
+    # every cell has the verdict brimmer() gives for the same report
+    verdict <- brimmer_batch(
+      grid[c("mean", "sd")],
+      scale_min = 1,
+      scale_max = 3,
+      n = 7,
+      digits_mean = digits[1],
+      digits_sd = digits[2],
+      rounding = "up_or_down",
+      granularity = "integer"
+    )
+    expect_identical(grid$consistent, verdict$consistent)
+    expect_gt(sum(grid$consistent), 0)
+    lattice <- sd_region_data(
+      1,
+      3,
+      7,
+      rule = "integer",
+      digits_mean = digits[1],
+      digits_sd = digits[2]
+    )
+    expect_equal(lattice$sd, grid$sd[grid$consistent])
+  }
+  expect_error(umbrella_data(1, 7, 30, digits_sd = -1), "digits_sd")
+  expect_error(sd_region_data(1, 7, 30, digits_sd = -1), "digits_sd")
 })

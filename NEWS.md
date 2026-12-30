@@ -1,3 +1,18 @@
+# strait 0.8.0
+
+## Breaking changes
+
+* `granularity` now defaults to `"continuous"` in every function that offers it.
+  `sd_bounds_curve()` used to default to `"quasiinteger"` and `umbrella_data()`
+  to `"integer"`, so a curve could show a report as impossible that `brimmer()`
+  accepts. **Calls that leave `granularity` out give different results.** For
+  whole-number responses, add `granularity = "quasiinteger"` to
+  `sd_bounds_curve()` and `granularity = "integer"` to `umbrella_data()` to get
+  the earlier results.
+* `umbrella_data()` and `sd_region_data()` take `digits_mean` and `digits_sd`
+  instead of `digits`, like the other functions. `digits_sd` defaults to
+  `digits_mean`, and the two can now differ, as they often do in articles.
+
 # strait 0.7.1
 
 ## Pooling GRIM results (experimental)

@@ -31,7 +31,8 @@ the accompanying article write them \eqn{l}, \eqn{u}, \eqn{a} and
 its decimal places in \verb{digits_<argument>} (\code{digits_mean}, \code{digits_sd}),
 as in scrutiny, and the number of items in a composite is \code{n_items}
 (\eqn{k} in the article). \code{granularity} is \code{"continuous"}, \code{"integer"} or
-\code{"quasiinteger"}, and \code{scoring} is \code{"singleitem"}, \code{"sumscored"} or
+\code{"quasiinteger"}, with \code{"continuous"} the default because it assumes nothing
+about the responses, and \code{scoring} is \code{"singleitem"}, \code{"sumscored"} or
 \code{"meanscored"}. \code{rounding} takes roundwork's method names, \code{"up_or_down"}
 by default when values are reported. Functions that warn take
 \code{quiet = TRUE} to stay silent.

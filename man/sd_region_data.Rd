@@ -14,7 +14,8 @@ sd_region_data(
   scoring = NULL,
   n_items = 1,
   alpha = NULL,
-  digits = 2,
+  digits_mean = 2,
+  digits_sd = digits_mean,
   by = NULL,
   round_digits = NULL,
   rounding = "up"
@@ -38,11 +39,12 @@ composite's limits and the reported values live on the unit grid, so
 
 \item{alpha}{Reported Cronbach's alpha; required by the alpha rules.}
 
-\item{digits}{Reported decimal places, used by the rounded lattice rules
-(default 2); ignored by the exact \code{"attainable"} rules.}
+\item{digits_mean, digits_sd}{Decimal places of the reported means (default 2)
+and SDs (default: the same as \code{digits_mean}), used by the rounded lattice
+rules; ignored by the exact \code{"attainable"} rules.}
 
 \item{by}{Optional mean-grid spacing (default \code{(u - l) / 1000}); ignored by
-the lattice rules, which step by \code{10^-digits}.}
+the lattice rules, which step by \code{10^-digits_mean}.}
 
 \item{round_digits}{Optionally round the returned \verb{(mean, sd)} lattice to
 this many decimal places, collapsing pairs that round together. \code{NULL}
@@ -100,12 +102,12 @@ needs \code{n_items >= 2}.}
 \item{\code{"integer"}}{strictly integer data: the lattice of reported
 \verb{(mean, sd)} tuples passing GRIM, GRIMMER and the bounds — that is,
 exactly what \code{\link[=brimmer]{brimmer()}} admits. Built via \code{\link[=umbrella_data]{umbrella_data()}}, so the
-pairs are rounded to \code{digits}. A set of points, because no band is
+pairs are rounded to \code{digits_mean} and \code{digits_sd}. A set of points, because no band is
 defined at means and SDs integer data cannot produce.}
 \item{\code{"integer_alpha"}}{that lattice, additionally inside the
 alpha-conditional bounds.}
 \item{\code{"attainable"}}{the EXACT attainable \verb{(mean, sd)} tuples of strictly
-integer data, with no reporting grid and so no \code{digits}. Unlike
+integer data, with no reporting grid and so no decimal places. Unlike
 \code{"integer"} this shows the true interior holes, which rounding to a
 reporting grid smears shut; it is enumerated by dynamic programming and
 errors if the lattice is too large.}
@@ -116,15 +118,15 @@ alpha-conditional bounds.}
 The two lattice rules are easy to confuse and the difference is not small.
 GRIMMER is necessary but not sufficient for an integer sample to exist, so
 the attainable set is a strict subset of the GRIMMER-consistent one. At
-\verb{l = 1, u = 5, n = 10, digits = 2} there are 491 GRIMMER-consistent reported
+\verb{l = 1, u = 5, n = 10, digits_mean = 2} there are 491 GRIMMER-consistent reported
 pairs against 447 attainable ones rounded to the same grid: 9 percent pass
 \code{"integer"} without being attainable, and none go the other way. At
 \verb{l = 0, u = 6, n = 23} with two items it is 49,030 against 47,871. Use
 \code{\link[=brimmest]{brimmest()}} to certify a single tuple rather than rounding a lattice to
 compare against.
 
-Note also that \code{"integer"} returns pairs already rounded to \code{digits}, so
-testing membership means rounding the candidate first: an exact sample SD of
+Note also that \code{"integer"} returns pairs already rounded to \code{digits_mean} and
+\code{digits_sd}, so testing membership means rounding the candidate first: an exact sample SD of
 0.5270463 matches nothing until it becomes 0.53.
 }
 \examples{
