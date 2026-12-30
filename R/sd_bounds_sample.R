@@ -21,7 +21,8 @@
 #' @param mean Numeric scalar, the target mean in `[l, u]`.
 #' @param which `"max"` (default) or `"min"`.
 #' @param granularity `"quasiinteger"` (default, one observation may be non-integer) or
-#'   `"integer"` (requires a GRIM-consistent mean).
+#'   `"integer"` (requires a GRIM-consistent mean). `"continuous"` is not available
+#'   here, because its minimum is 0 at every mean.
 #' @return A numeric vector of length `n` whose mean is `mean` and whose sample
 #'   SD equals the requested bound.
 #' @family bounds

@@ -576,18 +576,20 @@ bind_inputs <- function(data, results) {
 
 # ---- Layer 7: bound curves, umbrella grid, and plots -------------------------
 
-#' SD-bound curves across the mean (hole-free under granularity)
+#' SD-bound curves across the mean
 #'
 #' Traces the minimum and maximum sample SD as the mean sweeps `[l, u]`, on a
 #' grid dense enough to resolve the piecewise floors and the Structure S ceiling
 #' (their kinks fall on the `1/(n * m)` lattice, `m = n_items` for mean-scored
-#' data else 1). Under a granularity constraint the quasi-integer floor is
-#' defined at every mean, so the curves have no gaps — unlike a strict-integer
-#' floor, which exists only at GRIM means. Returns raw bounds and their
+#' data else 1). Returns raw bounds and their
 #' parity-normalised counterparts for the POMP plot.
 #'
 #' @inheritParams sd_bounds
-#' @param granularity `"quasiinteger"` (default) gives a hole-free floor.
+#' @param granularity `"continuous"` (default, as in [brimmer()]) assumes nothing
+#'   about the responses, so the floor is 0. For whole-number responses use
+#'   `"quasiinteger"`, whose floor is defined at every mean, so the curve has no
+#'   gaps. The `"integer"` floor exists only at GRIM-consistent means. Use the
+#'   same value as in the check whose reports you draw on the curve.
 #' @param by Numeric or NULL; mean-grid spacing (default ~ `(u - l) / 1000`).
 #' @return A tibble: `mean`, `min_sd`, `max_sd`, `feasible`, `pomp_mean`,
 #'   `parity_max`, `ceil_parity` (= `max_sd / parity_max`), `floor_parity`.
@@ -599,7 +601,8 @@ bind_inputs <- function(data, results) {
 #'   and hence [sd_bounds_plot()] must) has to be told. See [sd_bounds_plot()].
 #' @family plot data
 #' @examples
-#' curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.1)
+#' curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30,
+#'                          granularity = "quasiinteger", by = 0.1)
 #' head(curve[, c("mean", "min_sd", "max_sd")])
 #'
 #' # the ceiling peaks near the scale midpoint
@@ -609,7 +612,7 @@ sd_bounds_curve <- function(
   scale_min,
   scale_max,
   n,
-  granularity = c("quasiinteger", "integer", "continuous"),
+  granularity = c("continuous", "integer", "quasiinteger"),
   scoring = c("singleitem", "sumscored", "meanscored"),
   n_items = 1,
   alpha = NULL,
@@ -672,17 +675,21 @@ sd_bounds_curve <- function(
 
 #' Build the GRIM x GRIMMER x bounds umbrella grid (full, with verdicts)
 #'
-#' For each reported mean on the `10^-digits` grid over `[l, u]`, computes the
-#' SD-bounds envelope once, then evaluates every reported SD on the same grid
-#' from 0 up to that mean's ceiling, tagging each `(mean, sd)` cell with the
+#' For each reported mean on the `10^-digits_mean` grid over `[l, u]`, computes the
+#' SD-bounds envelope once, then evaluates every reported SD on the `10^-digits_sd`
+#' grid from 0 up to that mean's ceiling, tagging each `(mean, sd)` cell with the
 #' bounds-overlap and (under `granularity = "integer"`) GRIMMER verdicts. This returns the
 #' FULL grid — feasible means x candidate SDs — with verdict columns, rather
 #' than only the passing tuples, so the plotting layer can render failures as
 #' well as the passing "umbrella".
 #'
 #' @inheritParams sd_bounds
-#' @param digits Integer, reported decimal places (grid step `10^-digits`).
-#' @param granularity Response granularity (default `"integer"`).
+#' @param digits_mean,digits_sd Whole numbers, decimal places of the reported
+#'   means (default 2) and SDs (default: the same as `digits_mean`).
+#' @param granularity `"continuous"` (default, as in [brimmer()]) assumes nothing
+#'   about the responses, so only the bounds are tested. Use `"integer"` for
+#'   whole-number responses, which adds GRIM and GRIMMER and gives the
+#'   characteristic umbrella.
 #' @param alpha Optional reported Cronbach's alpha; when supplied the bounds each
 #'   cell is tested against are the alpha-conditional ones, so the grid shows the
 #'   jointly GRIM-, GRIMMER- and alpha-consistent tuples.
@@ -697,7 +704,8 @@ sd_bounds_curve <- function(
 #' @examples
 #' # the full grid of reportable (mean, sd) pairs for a small design
 #' # (a 3-point scale at 1 decimal place, to keep the example quick)
-#' grid <- umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits = 1)
+#' grid <- umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits_mean = 1,
+#'                       granularity = "integer")
 #' head(grid)
 #'
 #' # how many pairs survive every test
@@ -707,8 +715,9 @@ umbrella_data <- function(
   scale_min,
   scale_max,
   n,
-  digits = 2,
-  granularity = c("integer", "quasiinteger", "continuous"),
+  digits_mean = 2,
+  digits_sd = digits_mean,
+  granularity = c("continuous", "integer", "quasiinteger"),
   scoring = c("singleitem", "sumscored", "meanscored"),
   n_items = 1,
   alpha = NULL,
@@ -724,14 +733,16 @@ umbrella_data <- function(
   # validate the design before building the grid, as sd_bounds() would; the
   # grid supplies the means, so the lower limit stands in for one of them
   check_grid_args(l, u, n, granularity, scoring, n_items, alpha)
-  check_scalar(digits, "digits", whole = TRUE, min = 0)
+  check_scalar(digits_mean, "digits_mean", whole = TRUE, min = 0)
+  check_scalar(digits_sd, "digits_sd", whole = TRUE, min = 0)
   check_rounding(rounding)
-  step <- 10^(-digits)
+  step_mean <- 10^(-digits_mean)
+  step_sd <- 10^(-digits_sd)
   # round() the grids back onto the nearest double to each decimal. seq() by a
   # decimal step accumulates error (seq(0, 6, by = 0.1)[4] is 0.3 + 5.6e-17),
   # and the granularity tests read the value as a decimal string, so an
   # off-by-one-ulp grid point can flip a GRIMMER verdict.
-  means <- round(seq(l, u, by = step), digits)
+  means <- round(seq(l, u, by = step_mean), digits_mean)
   # items averaged per observation, as in sd_bounds()
   m <- if (scoring == "meanscored") n_items else 1L
   use_grimmer <- granularity == "integer"
@@ -744,7 +755,7 @@ umbrella_data <- function(
       scale_max = u,
       n = n,
       mean = mean_current,
-      digits_mean = digits,
+      digits_mean = digits_mean,
       rounding = rounding,
       granularity = granularity,
       scoring = scoring,
@@ -754,10 +765,10 @@ umbrella_data <- function(
     if (!isTRUE(bounds$feasible) || is.na(bounds$max_sd)) {
       return(NULL)
     }
-    sds <- seq(0, ceiling(bounds$max_sd / step) * step, by = step) |>
-      round(digits)
+    sds <- seq(0, ceiling(bounds$max_sd / step_sd) * step_sd, by = step_sd) |>
+      round(digits_sd)
     # each SD's own rounding interval, as sd_bounds() unrounds a reported SD
-    interval <- unround_reported(sds, digits, rounding, "sd", "digits")
+    interval <- unround_reported(sds, digits_sd, rounding, "sd", "digits_sd")
     in_bounds <- interval$hi >= bounds$min_sd - TOLERANCE &
       interval$lo <= bounds$max_sd + TOLERANCE
     # GRIMMER (the expensive per-tuple test) runs only where the SD is inside
@@ -769,8 +780,8 @@ umbrella_data <- function(
         x = mean_current,
         sd = sds[in_bounds],
         n = n,
-        digits_x = digits,
-        digits_sd = digits,
+        digits_x = digits_mean,
+        digits_sd = digits_sd,
         items_averaged = m,
         data_type = "integer",
         rounding = rounding

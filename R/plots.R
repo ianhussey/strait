@@ -58,7 +58,8 @@ bounds_point_layer <- function(reports, xvar, yvar) {
 #' @return A ggplot object.
 #' @family plots
 #' @examples
-#' curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.1)
+#' curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30,
+#'                          granularity = "quasiinteger", by = 0.1)
 #' sd_bounds_plot(curve, title = "Feasible SDs, 1-7 scale, n = 30")
 #'
 #' # overlay reported values, coloured by consistency (the second is
@@ -174,7 +175,8 @@ sd_bounds_plot <- function(
 #' @return A ggplot object.
 #' @family plots
 #' @examples
-#' curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.1)
+#' curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30,
+#'                          granularity = "quasiinteger", by = 0.1)
 #'
 #' # "sharp" makes the feasible region exactly the unit square
 #' sd_bounds_pomp_plot(curve)
@@ -280,7 +282,7 @@ sd_bounds_pomp_plot <- function(
 #' this shows the shape of the umbrella.
 #'
 #' A band, with `min_sd` and `max_sd` instead of `sd`, is the umbrella itself,
-#' filled in `fill`. [sd_bounds_curve()] gives the sharp one: under its default
+#' filled in `fill`. [sd_bounds_curve()] gives the sharp one: under
 #' `granularity = "quasiinteger"`, every `(mean, SD)` of `n` values in `[l, u]` that are
 #' whole numbers, except possibly one, which lets the mean take any value. The
 #' tuples of a lattice are this region rounded to the reporting grid and
@@ -330,7 +332,8 @@ sd_bounds_pomp_plot <- function(
 #' @return A ggplot object.
 #' @family plots
 #' @examples
-#' grid <- umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits = 1)
+#' grid <- umbrella_data(scale_min = 1, scale_max = 3, n = 12, digits_mean = 1,
+#'                       granularity = "integer")
 #' umbrella_plot(grid, title = "n = 12, 1-3 scale")
 #'
 #' # the previous look, separating the two ways a tuple can be ruled out
@@ -340,7 +343,8 @@ sd_bounds_pomp_plot <- function(
 #' umbrella_plot(grid, style = "contour")
 #'
 #' # the continuous umbrella that the tuples are drawn from
-#' umbrella_plot(sd_bounds_curve(scale_min = 1, scale_max = 3, n = 12))
+#' umbrella_plot(sd_bounds_curve(scale_min = 1, scale_max = 3, n = 12,
+#'                               granularity = "quasiinteger"))
 #'
 #' # the same without kinks: its edges are smooth arcs
 #' umbrella_plot(sd_region_data(scale_min = 1, scale_max = 3, n = 12, rule = "mean_naive_floor"))

@@ -53,9 +53,9 @@ test_that("alpha only tightens, and is inert / rejected at one item", {
 })
 
 test_that("lattice rules return attainable tuples, and alpha is a strict subset", {
-  a  <- sd_region_data(l, u, n, rule = "integer", n_items = 2, digits = 2)
+  a  <- sd_region_data(l, u, n, rule = "integer", n_items = 2, digits_mean = 2)
   b  <- sd_region_data(l, u, n, rule = "integer_alpha", n_items = 2,
-                       alpha = 0.70, digits = 2)
+                       alpha = 0.70, digits_mean = 2)
   expect_identical(attr(a, "type"), "points")
   # every rule returns the same columns; a lattice leaves the band's NA
   expect_named(a, c("mean", "min_sd", "max_sd", "sd"))
@@ -95,11 +95,11 @@ test_that("every rule returns a ggplot", {
                                                 n_items = 2, alpha = 0.7),
                                  reference = quasi2), "ggplot")
   expect_s3_class(sd_region_plot(sd_region_data(l, u, n, rule = "integer",
-                                                digits = 1),
+                                                digits_mean = 1),
                                  reference = sd_region_data(l, u, n)), "ggplot")
   expect_s3_class(sd_region_plot(sd_region_data(l, u, n, rule = "integer_alpha",
                                                 n_items = 2, alpha = 0.7,
-                                                digits = 1)), "ggplot")
+                                                digits_mean = 1)), "ggplot")
 })
 
 test_that("sd_region_plot() draws its data and the reference band", {
@@ -260,7 +260,7 @@ test_that("forward-rounded exact tuples are a subset of the GRIMMER lattice", {
   for (cfg in list(c(7, 0, 3, 1), c(9, 1, 5, 1), c(12, 0, 6, 1), c(7, 1, 7, 2))) {
     n <- cfg[1]; l <- cfg[2]; u <- cfg[3]; dg <- cfg[4]
     k <- function(d) paste(sprintf("%.10f", d$mean), sprintf("%.10f", d$sd))
-    grm <- k(sd_region_data(l, u, n, rule = "integer", digits = dg))
+    grm <- k(sd_region_data(l, u, n, rule = "integer", digits_mean = dg))
     for (rr in c("up", "down")) {
       fwd <- k(sd_region_data(l, u, n, rule = "attainable",
                               round_digits = dg, rounding = rr))
@@ -272,7 +272,7 @@ test_that("forward-rounded exact tuples are a subset of the GRIMMER lattice", {
 test_that("umbrella_data's reporting grid is free of seq() drift", {
   # seq(0, 6, by = 0.1)[4] is 0.3 + 5.6e-17, and scrutiny reads the value as a
   # decimal, so an unrounded grid flips GRIMMER verdicts
-  um <- umbrella_data(n = 12, scale_min = 0, scale_max = 6, digits = 1, granularity = "integer")
+  um <- umbrella_data(n = 12, scale_min = 0, scale_max = 6, digits_mean = 1, granularity = "integer")
   expect_true(all(abs(um$mean * 10 - round(um$mean * 10)) < 1e-12))
   expect_true(all(abs(um$sd * 10 - round(um$sd * 10)) < 1e-12))
   expect_identical(sum(um$consistent), 1175L)   # 1167 before the fix

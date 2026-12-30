@@ -24,7 +24,8 @@
 #' its decimal places in `digits_<argument>` (`digits_mean`, `digits_sd`),
 #' as in scrutiny, and the number of items in a composite is `n_items`
 #' (\eqn{k} in the article). `granularity` is `"continuous"`, `"integer"` or
-#' `"quasiinteger"`, and `scoring` is `"singleitem"`, `"sumscored"` or
+#' `"quasiinteger"`, with `"continuous"` the default because it assumes nothing
+#' about the responses, and `scoring` is `"singleitem"`, `"sumscored"` or
 #' `"meanscored"`. `rounding` takes roundwork's method names, `"up_or_down"`
 #' by default when values are reported. Functions that warn take
 #' `quiet = TRUE` to stay silent.

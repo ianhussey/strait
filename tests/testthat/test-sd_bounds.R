@@ -39,7 +39,7 @@ test_that("the sharp ceiling keeps its precision next to a wall", {
     expect_true(sd_bounds(scale_min = 1, scale_max = 5, n = 12, mean = 1 + e,
                           granularity = "quasiinteger")$feasible)
   }
-  expect_true(all(sd_bounds_curve(scale_min = 1, scale_max = 5, n = 12)$feasible))
+  expect_true(all(sd_bounds_curve(scale_min = 1, scale_max = 5, n = 12, granularity = "quasiinteger")$feasible))
 })
 
 test_that("bounds match exhaustive integer enumeration (walls)", {

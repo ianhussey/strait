@@ -24,7 +24,7 @@ test_that("brimmest() never contradicts the closed-form screen's rejections", {
   # that brimmest() proves attainable
   for (cfg in list(c(9, 5), c(12, 5), c(11, 7))) {
     n <- cfg[1]; u <- cfg[2]
-    um <- suppressWarnings(umbrella_data(n = n, scale_min = 1, scale_max = u, digits = 1,
+    um <- suppressWarnings(umbrella_data(n = n, scale_min = 1, scale_max = u, digits_mean = 1,
                                          granularity = "integer"))
     cr <- brimmest(scale_min = 1, scale_max = u, n = n, mean = um$mean, sd = um$sd, digits_mean = 1, digits_sd = 1)
     expect_equal(sum(!um$consistent & cr$consistent), 0L)
@@ -71,7 +71,7 @@ test_that("brimmest() validates its arguments", {
 test_that("brimmest() matches CLOSURE cell for cell", {
   skip_on_cran()
   skip_if_not_installed("unsum")
-  um <- suppressWarnings(umbrella_data(n = 9, scale_min = 1, scale_max = 5, digits = 1,
+  um <- suppressWarnings(umbrella_data(n = 9, scale_min = 1, scale_max = 5, digits_mean = 1,
                                        granularity = "integer"))
   cr <- brimmest(scale_min = 1, scale_max = 5, n = 9, mean = um$mean, sd = um$sd, digits_mean = 1, digits_sd = 1)
   cl <- vapply(seq_len(nrow(um)), function(i) {

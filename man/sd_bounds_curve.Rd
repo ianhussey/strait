@@ -2,13 +2,13 @@
 % Please edit documentation in R/brimmer.R
 \name{sd_bounds_curve}
 \alias{sd_bounds_curve}
-\title{SD-bound curves across the mean (hole-free under granularity)}
+\title{SD-bound curves across the mean}
 \usage{
 sd_bounds_curve(
   scale_min,
   scale_max,
   n,
-  granularity = c("quasiinteger", "integer", "continuous"),
+  granularity = c("continuous", "integer", "quasiinteger"),
   scoring = c("singleitem", "sumscored", "meanscored"),
   n_items = 1,
   alpha = NULL,
@@ -20,7 +20,11 @@ sd_bounds_curve(
 
 \item{n}{Whole number or NULL, sample size (\code{n >= 2} when given).}
 
-\item{granularity}{\code{"quasiinteger"} (default) gives a hole-free floor.}
+\item{granularity}{\code{"continuous"} (default, as in \code{\link[=brimmer]{brimmer()}}) assumes nothing
+about the responses, so the floor is 0. For whole-number responses use
+\code{"quasiinteger"}, whose floor is defined at every mean, so the curve has no
+gaps. The \code{"integer"} floor exists only at GRIM-consistent means. Use the
+same value as in the check whose reports you draw on the curve.}
 
 \item{scoring}{"singleitem" (default), "sumscored", or "meanscored".}
 
@@ -46,13 +50,12 @@ and hence \code{\link[=sd_bounds_plot]{sd_bounds_plot()}} must) has to be told. 
 Traces the minimum and maximum sample SD as the mean sweeps \verb{[l, u]}, on a
 grid dense enough to resolve the piecewise floors and the Structure S ceiling
 (their kinks fall on the \code{1/(n * m)} lattice, \code{m = n_items} for mean-scored
-data else 1). Under a granularity constraint the quasi-integer floor is
-defined at every mean, so the curves have no gaps — unlike a strict-integer
-floor, which exists only at GRIM means. Returns raw bounds and their
+data else 1). Returns raw bounds and their
 parity-normalised counterparts for the POMP plot.
 }
 \examples{
-curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.1)
+curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30,
+                         granularity = "quasiinteger", by = 0.1)
 head(curve[, c("mean", "min_sd", "max_sd")])
 
 # the ceiling peaks near the scale midpoint

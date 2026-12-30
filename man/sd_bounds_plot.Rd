@@ -52,7 +52,8 @@ unreachable. \code{shade = "inside"} fills the feasible band instead, which was
 the behaviour before this argument existed.
 }
 \examples{
-curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30, by = 0.1)
+curve <- sd_bounds_curve(scale_min = 1, scale_max = 7, n = 30,
+                         granularity = "quasiinteger", by = 0.1)
 sd_bounds_plot(curve, title = "Feasible SDs, 1-7 scale, n = 30")
 
 # overlay reported values, coloured by consistency (the second is

@@ -23,7 +23,8 @@ sd_bounds_sample(
 \item{which}{\code{"max"} (default) or \code{"min"}.}
 
 \item{granularity}{\code{"quasiinteger"} (default, one observation may be non-integer) or
-\code{"integer"} (requires a GRIM-consistent mean).}
+\code{"integer"} (requires a GRIM-consistent mean). \code{"continuous"} is not available
+here, because its minimum is 0 at every mean.}
 }
 \value{
 A numeric vector of length \code{n} whose mean is \code{mean} and whose sample
