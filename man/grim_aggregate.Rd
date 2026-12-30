@@ -14,10 +14,8 @@ grim_aggregate(
   symmetric = FALSE,
   g = NULL,
   eps = NULL,
-  support_c = c(8, 32),
-  ci = FALSE,
-  conf_level = 0.9,
-  conf_level_R = 0.95,
+  support_c = 8,
+  conf_level = 0.95,
   quiet = FALSE
 )
 }
@@ -53,23 +51,15 @@ Weights are normalised to sum to 1.}
 single probability, one per row of \code{data}, or a \verb{function(q, n, d)}
 returning either.}
 
-\item{support_c}{Likelihood ratios (each > 1) defining the support
-intervals for \eqn{\lambda} and \eqn{R}. Default \code{c(8, 32)}. The printed
-headline uses the first.}
+\item{support_c}{Likelihood ratio (> 1) defining the support intervals for
+\eqn{\lambda} and \eqn{R}. A single number. Default 8, for 1/8 support
+intervals.}
 
-\item{ci}{Logical; also report a confidence interval for \eqn{\lambda}.
-Default \code{FALSE}. If even \eqn{\lambda = 1} makes the observed \code{F}
-implausibly large, the model is rejected: the interval is \code{NA}, with a
-warning.}
-
-\item{conf_level}{Confidence level for that interval, in (0, 1). Default
-0.90.}
-
-\item{conf_level_R}{Level of the exact interval for \eqn{R}, in (0, 1).
-Default 0.95. Also sets when \code{model_rejected} is 1.}
+\item{conf_level}{Confidence level of \code{R_ci} and \code{lambda_ci}, a single number
+in (0, 1). Default 0.95. Also sets when the model is rejected.}
 
 \item{quiet}{If \code{TRUE}, suppress the warnings about values that fail GRIM
-although every ending is consistent, and about a rejected mixture model.
+although every ending is consistent.
 Default \code{FALSE}.}
 }
 \value{
@@ -77,8 +67,10 @@ An object of class \code{grim_aggregate}: a list with
 \itemize{
 \item \code{summary}: a long tibble, one row per quantity in ladder order, with
 columns \code{step}, \code{quantity}, \code{value} (point quantities), \code{lower} and
-\code{upper} (intervals), \code{assumptions}, \code{interpretation} and \code{basis}
-(\code{"observed"} or \code{"model-predicted"});
+\code{upper} (intervals), \code{level}, \code{assumptions}, \code{interpretation} and
+\code{basis} (\code{"observed"} or \code{"model-predicted"}). \code{level} is the likelihood
+ratio of a support interval (8 means 1/8) and the confidence level of
+the others (such as 0.95). Names of quantities do not depend on it;
 \item \code{data}: the input as a tibble with columns \code{digits_x},
 \code{items_averaged}, \code{consistency}, \code{f}, \code{p_pass}, \code{q}, \code{informative},
 \code{flag_impossible} and, with \code{eps}, \code{eps};
@@ -185,45 +177,46 @@ informative values lies in \eqn{[F, k]} (\code{R_possible}) and their share
 \eqn{\theta} in \eqn{[F/k, 1]}. Assumptions: A0.
 \item \strong{Expected GRIM inconsistencies} \eqn{E = \sum q_i} if every value were
 inconsistent. Assumptions: A0, U.
-\item \strong{Observed-to-expected ratio} \eqn{O/E = F/E}. Needs no independence;
-not capped. 0: no GRIM inconsistencies; below 1: fewer than if all values were
-inconsistent; 1: as many; above 1: more, which can be chance or a
-misfit of the uniform model (see step 6). With small E it moves in steps
-of 1/E, so always read it next to E. The \strong{estimated number of
-inconsistent values} is \code{R_est} \eqn{= k F / E}, or \eqn{F/q} when all
-\eqn{q_i} are equal; it can exceed \eqn{k}. Assumptions: A0, U (+ X for
-\code{R_est}).
+\item \strong{Observed-to-expected ratio} \eqn{O/E = F/E}. Needs no independence; not
+capped. 0: no GRIM inconsistencies; below 1: fewer than if all values were
+inconsistent; 1: as many; above 1: more, which can be chance or a misfit of
+the uniform model (see step 6). With small E it moves in steps of 1/E, so
+always read it next to E. The \strong{estimated number of inconsistent values}
+is \code{R_est} \eqn{= k F / E}, or \eqn{F/q} when all \eqn{q_i} are equal; it
+can exceed \eqn{k}. Assumptions: A0, U (+ X for \code{R_est}).
 \item \strong{Distribution of F if all values were inconsistent}:
-Poisson-binomial\eqn{(q_1, \dots, q_k)}. \code{p_fewer_than_random}
+Poisson-binomial\eqn{(q_1, \dots, q_k)}. \code{p_F_or_fewer}
 \eqn{= P(F' \le F)} is evidence against "every value inconsistent";
-\code{p_more_than_random} \eqn{= P(F' \ge F)} is a misfit diagnostic.
-\code{model_rejected} is 1 if the latter is at most \code{(1 - conf_level_R) / 2}:
+\code{p_F_or_more} \eqn{= P(F' \ge F)} is a misfit diagnostic.
+\code{model_rejected} is 1 if the latter is at most \code{(1 - conf_level) / 2}:
 even if every value were inconsistent, so many detections would be
 unlikely. Then use only steps 0-3, and check \code{n}, items, rounding,
 extraction and repeated values; \code{\link[=grim_nearby_n]{grim_nearby_n()}} looks for one shared
 wrong \code{n}. Assumptions: A0, U, I.
 
 \strong{Intervals for} \eqn{R}, the inconsistent values in this article:
-\code{R_support_8} (and one per \code{support_c}) holds every \eqn{R} whose
-likelihood is at least 1/8 of the largest; for equal \eqn{q},
-\eqn{L(R) \propto {R \choose F} (1 - q)^{R - F}}. \code{R_exact_95} holds
-every \eqn{R} for which the observed \eqn{F} lies in neither 2.5\% tail;
+\code{R_support} holds every \eqn{R} whose likelihood is at least 1 /
+\code{support_c} of the largest; for equal \eqn{q},
+\eqn{L(R) \propto {R \choose F} (1 - q)^{R - F}}. \code{R_ci} holds
+every \eqn{R} for which the observed \eqn{F} lies in neither tail of
+probability \code{(1 - conf_level) / 2};
 it is \code{NA} exactly when the model is rejected. With unequal \eqn{q_i} it
 is computed for up to 500 informative values and is \code{NA} beyond that.
 Assumptions: A0, U, I, X.
 \item \strong{Model-predicted inconsistency rate} \eqn{\lambda}, with
 \eqn{P(f_i = 1) = \lambda q_i}. The moment estimator
-\eqn{\tilde\lambda = F/E} is unbiased under M but unbounded. The MLE
-\eqn{\hat\lambda} (best fit) is restricted to \eqn{[0, 1]}; when all
-\eqn{q_i} are equal it is \eqn{\min(1, O/E)}. The cap biases
+\eqn{\tilde\lambda = F/E} is unbiased under M but unbounded; it equals
+\code{O_E}. The MLE \eqn{\hat\lambda} (best fit) is restricted to \eqn{[0, 1]};
+when all \eqn{q_i} are equal it is \eqn{\min(1, O/E)}. The cap biases
 \eqn{\hat\lambda} downward when \eqn{k q} is small. Assumptions: A0, U, I,
 M.
 \item \strong{Intervals for} \eqn{\lambda}: likelihood support intervals
-\eqn{\{\lambda : \ell(\lambda) \ge \ell(\hat\lambda) - \log c\}} for each
-\code{support_c} (Royall's 8 and 32); optionally (\code{ci = TRUE}) a confidence
-interval from inverting Poisson-binomial tails. Inconsistencies with one
-shared cause, such as one wrong \code{n}, count as several and make
-\eqn{\lambda} look too certain. Assumptions: A0, U, I, M.
+\eqn{\{\lambda : \ell(\lambda) \ge \ell(\hat\lambda) - \log c\}},
+\code{lambda_support}, with \eqn{c} = \code{support_c} (Royall's benchmarks are 8 and
+32); and \code{lambda_ci}, a confidence interval from inverting Poisson-binomial
+tails, \code{NA} when the model is rejected. Inconsistencies with one shared
+cause, such as one wrong \code{n}, count as several and make \eqn{\lambda} look
+too certain. Assumptions: A0, U, I, M.
 \item \strong{Authentic baseline} (only with \code{eps}): \eqn{E_A = \sum
    \varepsilon_i}, the standardized inconsistency ratio \eqn{SIR = F /
    E_A}, and \code{p_vs_baseline} \eqn{= P(F' \ge F)} under

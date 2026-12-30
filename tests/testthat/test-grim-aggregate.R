@@ -65,9 +65,8 @@ test_that("F = 0 gives zero lower bounds throughout", {
   expect_equal(get(res, "theta", "upper"), 1)
   expect_equal(get(res, "O_E"), 0)
   expect_equal(get(res, "lambda_mle"), 0)
-  expect_equal(get(res, "lambda_support_8", "lower"), 0)
-  expect_equal(get(res, "lambda_support_32", "lower"), 0)
-  expect_equal(get(res, "p_more_than_random"), 1)
+  expect_equal(get(res, "lambda_support", "lower"), 0)
+  expect_equal(get(res, "p_F_or_more"), 1)
 })
 
 test_that("all informative values failing gives lambda_mle = 1", {
@@ -78,7 +77,7 @@ test_that("all informative values failing gives lambda_mle = 1", {
   expect_equal(get(res, "k"), 3)
   expect_equal(get(res, "lambda_mle"), 1)
   expect_equal(get(res, "theta", "lower"), 1)
-  expect_equal(get(res, "lambda_support_8", "upper"), 1)
+  expect_equal(get(res, "lambda_support", "upper"), 1)
 })
 
 test_that("equal q gives lambda_mle = min(1, O/E)", {
@@ -174,20 +173,19 @@ test_that("malformed input errors instead of passing GRIM", {
 
 test_that("conf_level and support_c are validated; CI label keeps decimals", {
   dat <- data.frame(x = c(5.19, 3.14, 2.40, 3.33), n = c(28, 30, 25, 27))
-  expect_error(agg(dat, ci = TRUE, conf_level = 90), "conf_level")
-  expect_error(agg(dat, ci = TRUE, conf_level = 0), "conf_level")
+  expect_error(agg(dat, conf_level = 90), "conf_level")
+  expect_error(agg(dat, conf_level = 0), "conf_level")
   expect_error(agg(dat, support_c = 1), "support_c")
   expect_error(agg(dat, support_c = -8), "support_c")
-  res <- agg(dat, ci = TRUE, conf_level = 0.975)
-  expect_true("lambda_ci_97.5" %in% res$summary$quantity)
+  res <- agg(dat, conf_level = 0.975)
+  expect_equal(get(res, "lambda_ci", "level"), 0.975)
+  expect_match(get(res, "lambda_ci", "interpretation"), "97.5%", fixed = TRUE)
+  expect_error(agg(dat, support_c = c(8, 32)), "support_c")
 })
 
-test_that("the CI is NA with a warning when even lambda = 1 is rejected", {
+test_that("the CI is NA when even lambda = 1 is rejected", {
   # three failures where each fails with probability 0.05 at most
-  expect_warning(
-    ci <- strait:::lambda_ci(c(1, 1, 1), rep(0.05, 3), 0.9),
-    "rejected"
-  )
+  ci <- strait:::lambda_ci(c(1, 1, 1), rep(0.05, 3), 0.9)
   expect_equal(ci, c(NA_real_, NA_real_))
 })
 
@@ -195,14 +193,15 @@ test_that("support intervals nest and contain the MLE; CI is ordered", {
   dat <- data.frame(
     x = c(5.19, 3.14, 2.40, 3.33, 1.25, 4.44),
                     n = c(28, 30, 25, 27, 36, 18))
-  res <- agg(dat, ci = TRUE)
+  res <- agg(dat)
   mle <- get(res, "lambda_mle")
-  s8 <- c(get(res, "lambda_support_8", "lower"),
-          get(res, "lambda_support_8", "upper"))
-  s32 <- c(get(res, "lambda_support_32", "lower"),
-           get(res, "lambda_support_32", "upper"))
+  s8 <- c(get(res, "lambda_support", "lower"),
+          get(res, "lambda_support", "upper"))
+  wider <- agg(dat, support_c = 32)
+  s32 <- c(get(wider, "lambda_support", "lower"),
+           get(wider, "lambda_support", "upper"))
   expect_true(s32[1] <= s8[1] && s8[1] <= mle && mle <= s8[2] && s8[2] <= s32[2])
-  ci <- c(get(res, "lambda_ci_90", "lower"), get(res, "lambda_ci_90", "upper"))
+  ci <- c(get(res, "lambda_ci", "lower"), get(res, "lambda_ci", "upper"))
   expect_true(0 <= ci[1] && ci[1] <= ci[2] && ci[2] <= 1)
 })
 
@@ -245,7 +244,7 @@ test_that("grim_aggregate_by and grim_sensitivity return one row per unit", {
   expect_s3_class(by, "tbl_df")
   expect_equal(nrow(by), 2)
   expect_true(all(c("paper", "k", "F", "O_E", "theta_lower",
-                    "lambda_support_8_upper") %in% names(by)))
+                    "lambda_support_upper") %in% names(by)))
   sens <- grim_sensitivity(
     dat,
     list(heap = function(d) ifelse(d == 0, 5, 1)),
@@ -352,16 +351,16 @@ test_that("3 of 10 inconsistencies: a low rate fits n = 20, a rate of 1 fits n =
   expect_equal(get(low, "E"), 8)
   expect_equal(get(low, "R_est"), 3.75)
   expect_equal(get(low, "lambda_mle"), 0.375)
-  expect_equal(bounds(low, "lambda_support_8"), c(0.0989, 0.7732), tolerance = 1e-3)
-  expect_equal(bounds(low, "R_support_8"), c(3, 6))
-  expect_equal(bounds(low, "R_exact_95"), c(3, 7))
+  expect_equal(bounds(low, "lambda_support"), c(0.0989, 0.7732), tolerance = 1e-3)
+  expect_equal(bounds(low, "R_support"), c(3, 6))
+  expect_equal(bounds(low, "R_ci"), c(3, 7))
 
   expect_equal(get(high, "E"), 1)
   expect_equal(get(high, "lambda_mle"), 1)
-  expect_equal(bounds(high, "lambda_support_8"), c(0.4337, 1), tolerance = 1e-3)
-  expect_equal(bounds(high, "R_support_8"), c(5, 10))
-  expect_equal(bounds(high, "R_exact_95"), c(7, 10))
-  expect_equal(get(high, "p_more_than_random"), 0.07019, tolerance = 1e-3)
+  expect_equal(bounds(high, "lambda_support"), c(0.4337, 1), tolerance = 1e-3)
+  expect_equal(bounds(high, "R_support"), c(5, 10))
+  expect_equal(bounds(high, "R_ci"), c(7, 10))
+  expect_equal(get(high, "p_F_or_more"), 0.07019, tolerance = 1e-3)
 })
 
 test_that("the exact interval for R is NA exactly when the model is rejected", {
@@ -371,34 +370,35 @@ test_that("the exact interval for R is NA exactly when the model is rejected", {
   res <- agg(data.frame(x = x, n = 90))
   expect_equal(get(res, "F"), 4)
   expect_equal(get(res, "model_rejected"), 1)
-  expect_equal(bounds(res, "R_exact_95"), c(NA_real_, NA_real_))
+  expect_equal(bounds(res, "R_ci"), c(NA_real_, NA_real_))
+  expect_equal(bounds(res, "lambda_ci"), c(NA_real_, NA_real_))
   expect_equal(bounds(res, "R_possible"), c(4, 10))
   expect_output(print(res), "Model rejected")
   # a higher level moves both together
-  res <- agg(data.frame(x = x, n = 90), conf_level_R = 0.99)
+  res <- agg(data.frame(x = x, n = 90), conf_level = 0.99)
   expect_equal(get(res, "model_rejected"), 0)
-  expect_false(anyNA(bounds(res, "R_exact_99")))
-  expect_error(agg(n90, conf_level_R = 95), "conf_level_R")
+  expect_false(anyNA(bounds(res, "R_ci")))
+  expect_error(agg(n90, conf_level = 95), "conf_level")
 })
 
 test_that("intervals for R lie within F to k, also without or with only inconsistencies", {
   none <- agg(data.frame(x = c(3.15, 2.80, 4.05), n = 20))
   expect_equal(bounds(none, "R_possible"), c(0, 3))
   expect_equal(get(none, "R_est"), 0)
-  expect_equal(bounds(none, "R_support_8")[1], 0)
+  expect_equal(bounds(none, "R_support")[1], 0)
   all_fail <- agg(data.frame(x = c(3.42, 2.87, 3.71), n = 20))
-  expect_equal(bounds(all_fail, "R_support_8"), c(3, 3))
-  expect_equal(bounds(all_fail, "R_exact_95"), c(3, 3))
+  expect_equal(bounds(all_fail, "R_support"), c(3, 3))
+  expect_equal(bounds(all_fail, "R_ci"), c(3, 3))
 })
 
 test_that("summary$basis splits observed from model-predicted; print shows both", {
   res <- agg(n90)
   basis <- setNames(res$summary$basis, res$summary$quantity)
   expect_true(all(
-    basis[c("N", "k", "F", "theta", "R_possible")] == "observed"
+    basis[c("n", "k", "F", "theta", "R_possible")] == "observed"
   ))
   expect_true(all(
-    basis[c("E", "R_est", "lambda_mle", "R_support_8", "lambda_support_8")] ==
+    basis[c("E", "R_est", "lambda_mle", "R_support", "lambda_support")] ==
       "model-predicted"
   ))
   out <- paste(capture.output(print(res)), collapse = "\n")
@@ -422,4 +422,54 @@ test_that("the exact interval says so when it is not computed", {
   expect_match(rows[[2]]$interpretation, "not computed")
   rows <- grim_aggregate_inconsistent_rows(rep(0, 600), rep(0.1, 600), 8, 0.95)
   expect_false(is.na(rows[[2]]$upper))
+})
+
+test_that("interval names do not depend on their level, which has its own column", {
+  default <- agg(n90)
+  other <- agg(
+    n90,
+    support_c = 32,
+    conf_level = 0.99
+  )
+  expect_equal(other$summary$quantity, default$summary$quantity)
+  levels <- function(res) {
+    vapply(
+      c("lambda_support", "R_support", "lambda_ci", "R_ci"),
+      function(quantity) get(res, quantity, "level"),
+      numeric(1),
+      USE.NAMES = FALSE
+    )
+  }
+  expect_equal(levels(default), c(8, 8, 0.95, 0.95))
+  expect_equal(levels(other), c(32, 32, 0.99, 0.99))
+  expect_true(is.na(get(default, "theta", "level")))
+
+  n90$paper <- "A"
+  wide <- grim_aggregate_by(n90, by = "paper", digits_x = 2, items_averaged = 1)
+  expect_equal(wide$lambda_support_level, 8)
+  expect_equal(wide$R_ci_level, 0.95)
+  expect_output(print(other), "1/32 support interval")
+})
+
+test_that("grim_sensitivity() matches grim_aggregate_by(), also if untestable", {
+  uniform <- function(d) rep(1, 10)
+  sens <- grim_sensitivity(
+    n90,
+    list(same = uniform),
+    digits_x = 2,
+    items_averaged = 1
+  )
+  expect_equal(sens[1, -1], sens[2, -1])
+  n90$paper <- "A"
+  wide <- grim_aggregate_by(n90, by = "paper", digits_x = 2, items_averaged = 1)
+  expect_equal(sens[1, -1], wide[names(sens)[-1]])
+  expect_identical(sens$model_rejected, c(FALSE, FALSE))
+  none <- grim_sensitivity(
+    data.frame(x = 3.14, n = 150),
+    list(same = uniform),
+    digits_x = 2,
+    items_averaged = 1
+  )
+  expect_equal(none$k, c(0, 0))
+  expect_true(all(is.na(none$lambda_mle)))
 })
