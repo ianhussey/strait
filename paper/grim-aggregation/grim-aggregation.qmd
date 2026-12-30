@@ -23,6 +23,31 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 pkgload::load_all(here::here(), quiet = TRUE)
 library(ggplot2)
 theme_set(theme_minimal(base_size = 12))
+
+# Detection rate q of a single-item mean at two decimals
+q_at <- function(n, g = NULL) {
+  grim_aggregate(data.frame(x = 1, n = n), digits_x = 2, items_averaged = 1,
+                 g = g, quiet = TRUE)$data$q
+}
+# All results for F GRIM-inconsistent means of k, all at the same n
+results_at <- function(F, k, n, support_c = 8, conf_level = 0.95) {
+  q <- rep(q_at(n), k)
+  f <- rep(1:0, c(F, k - F))
+  mle <- strait:::lambda_mle(f, q)
+  list(
+    q = q, f = f, F = F, k = k, R_est = k * F / sum(q),
+    rel_lik = strait:::inconsistent_rel_lik(q[f == 0], k),
+    R_support = strait:::inconsistent_support(
+      strait:::inconsistent_rel_lik(q[f == 0], k), F, support_c),
+    R_ci = strait:::inconsistent_exact(q, F, conf_level),
+    lambda_support = strait:::lambda_support(f, q, mle, support_c),
+    p_F_or_more = strait:::poisbinom_tails(q, F)[["upper"]]
+  )
+}
+interval <- function(x, digits = 0) {
+  if (anyNA(x)) return("none")
+  sprintf("%.*f to %.*f", digits, x[1], digits, x[2])
+}
 ```
 
 # The problem
@@ -30,7 +55,7 @@ theme_set(theme_minimal(base_size = 12))
 A single GRIM test is a clean deductive instrument. A reported mean either is
 or is not reachable as $S/(Nm)$ for some integer sum $S$ after rounding to the
 reported precision (Brown & Heathers, 2017). But forensic questions are rarely
-about one mean. They are about a paper, a lab, or a literature, and the
+about one mean. They are about an article, a lab, or a literature, and the
 question becomes: *what do many GRIM results say together?*
 
 The naive summary, "3 of 20 means are GRIM-inconsistent", is hard to read for two reasons.
@@ -48,8 +73,8 @@ The naive summary, "3 of 20 means are GRIM-inconsistent", is hard to read for tw
 `grim_aggregate()` answers the pooling question as an **assumption ladder**.
 Each quantity is reported next to the assumptions it rests on. The reader
 climbs only as far as they are willing to defend. The results come in two
-groups. **Observed** results (rungs 0–3) need no model of how inconsistent
-values arise. **Model-predicted** results (rungs 4–8) do.
+groups. **Observed** results (steps 0–3) need no model of how inconsistent
+values arise. **Model-predicted** results (steps 4–8) do.
 
 Two terms are kept apart. An **inconsistent** value does not match its data, for
 whatever reason, whether or not GRIM detects it. A **GRIM-inconsistent** value is
@@ -58,44 +83,122 @@ and fabrication can look alike.
 
 These functions are experimental, so their names and output may still change.
 
+# Two questions, and two views of GRIM inconsistencies
+
+## The article or the process
+
+The same results can answer two questions.
+
+- **What is in this article?** The article's $k$ values are then the whole
+  population of interest. Some number of them, $R$, are inconsistent. $R$ is a
+  fixed fact that we know only in part, because GRIM misses some inconsistent
+  values.
+- **What does this say about the process that produced the article?** The values
+  are then a sample of what the process would produce, and the question is about
+  its rate, $\lambda$.
+
+Deming (1953) called the first kind of study enumerative and the second
+analytic. The difference shows in the uncertainty that remains. If GRIM detected
+every inconsistent value ($q = 1$), the first question would be answered in full,
+because $R = F$. The second would still be open, because another article from the
+same process could have come out differently. Steps 3 and 6 give intervals for the
+article, step 8 for the process.
+
+## Three levels
+
+It helps to separate three things.
+
+1. **GRIM inconsistencies**, which are observed.
+2. **Inconsistent values**, which are facts of the article, detected or not.
+3. **The trustworthiness of the research process**, which is latent.
+
+Some people treat a GRIM inconsistency as a problem in itself. Level 2 is then
+what matters, and the inconsistencies make up the problem, much as causal-formative
+indicators make up a construct (Bollen & Diamantopoulos, 2017). Others treat it as a
+reflective indicator, one visible symptom of level 3. The functions serve both
+views: $R$ is for the first, and $\lambda$ is a step towards the second.
+
+"Noise" also means something different in each view:
+
+- Between levels 1 and 2, noise is a *consistent* value flagged by GRIM, because
+  $N$, the number of items, the rounding or the extraction is mistaken.
+- Between levels 2 and 3, noise is a value that really is *inconsistent*, but only
+  through an ordinary slip.
+
+One "noise coefficient" would mix the two, and there is no gold standard to
+estimate either from. So steps 0--8 use none.
+
+## The two views can disagree
+
+Suppose, for illustration only, that an untrustworthy process makes 40% of values
+inconsistent and an ordinary one 3%. The likelihood ratio says how strongly each
+result at $N = 20$ favours the untrustworthy process. The two rates are invented,
+and the ratios depend on them.
+
+```{r}
+lr <- function(F, k, q = q_at(20), high = 0.40, low = 0.03) {
+  (high / low)^F * ((1 - high * q) / (1 - low * q))^(k - F)
+}
+data.frame(F = c(1, 2, 4, 1, 4), k = c(1, 4, 8, 10, 40)) |>
+  transform(share = F / k, likelihood_ratio = format(signif(lr(F, k), 2), big.mark = ",",
+                                      scientific = FALSE, drop0trailing = TRUE)) |>
+  knitr::kable(align = "r",
+               col.names = c("F", "k", "Share F/k", "Likelihood ratio"))
+```
+
+One of one has the highest share of GRIM inconsistencies, but two of four says more
+about the process, and four of eight far more. Four of 40 contains four
+inconsistencies, which is a problem in the first view, yet it favours the ordinary
+process in the second.
+
+The views also part when inconsistencies share a cause. If one mistake makes five
+means inconsistent, the article really has five inconsistent values, but the
+process slipped once.
+
+Other checks can be indicators of the same latent variable, but only if they do not
+reuse the same inputs. GRIM and GRIMMER on the same mean are not independent
+evidence: both use that mean and its $N$, so one mistake in either can trip both.
+Estimating the latent variable properly needs many articles and several
+indicators, and is left for separate work.
+
 # Notation and assumptions
 
 Value $i = 1, \dots, n$ has reported mean $x_i$ with $d_i$ decimals, sample
-size $N_i$ and $m_i$ items. Means are supplied as **character** strings, so
-that trailing zeros fix $d_i$: `"5.10"` has $d = 2$, while `5.1` has lost
-that information. The rounding rule (default `"up_or_down"`) is used
+size $N_i$ and $m_i$ items. The number of decimals is supplied separately, as
+`digits_x`, because a number does not keep its trailing zeros: a mean reported as
+5.10 is stored as 5.1. The rounding rule (default `"up_or_down"`) is used
 identically everywhere, for observed consistency and for pass rates.
 
 | Label | Assumption | Fails when |
 |---|---|---|
 | **A0** | Consistent values are never GRIM-inconsistent | the rounding convention, items or $N$ are wrong, or a value was mis-extracted |
 | **U** | Uniform counterfactual: an inconsistent value is equally likely to be any value on the reporting grid | fabricators favour or avoid particular digits |
-| **I** | Independence: each value is GRIM-inconsistent or not independently of the others | a shared wrong $N$; copied or derived values |
+| **I** | Independence: each value is GRIM-inconsistent or not independently of the others | one mistake behind several values; copied or derived values |
 | **X** | Exchangeability: which $R$ of the $k$ values are inconsistent is unrelated to their $N$ | small or large samples are more often inconsistent |
 | **M** | Mixture: each value is inconsistent with probability $\lambda$, otherwise consistent | inconsistent values are clustered or structured |
-| **B** | Authentic baseline: an authentic value is GRIM-inconsistent with known probability $\varepsilon_i$ | the calibration corpus does not match the paper |
+| **B** | Authentic baseline: an authentic value is GRIM-inconsistent with known probability $\varepsilon_i$ | the calibration corpus does not match the article |
 
 : The assumptions, and the ways each can fail. {#tbl-assumptions}
 
-The rest of the document climbs the ladder one rung at a time, using a
+The rest of the document climbs the ladder one step at a time, using a
 running example. The example is **illustrative only** and is not from any
-real paper. Nine of its twelve means are computed from integer sums, so they
+real article. Nine of its twelve means are computed from integer sums, so they
 are consistent. The other three were chosen to be GRIM-inconsistent.
 
 ```{r}
-paper <- data.frame(
+article <- data.frame(
   x = c(3.39, 2.87, 4.12, 3.05, 2.65, 3.89,
         1.93, 4.45, 3.27, 2.14, 3.71, 5.06),
   n = c(28, 31, 45, 22, 37, 19, 26, 33, 41, 24, 150, 17),
   digits_x = 2, items_averaged = 1
 )
-res <- grim_aggregate(paper)
+res <- grim_aggregate(article)
 res
 ```
 
-# Rungs 0–2: counting (no assumptions)
+# Steps 0–2: counting (no assumptions)
 
-## Rung 0: the GRIM result per value
+## Step 0: the GRIM result per value
 
 $$
 c_i = \mathbb{1}\Big[\exists\, S \in \mathbb{Z} : \operatorname{round}_{d_i}\!\big(S / (N_i m_i)\big) = x_i\Big],
@@ -105,7 +208,7 @@ $$
 This is computed by `scrutiny::grim_map()` (Jung, scrutiny package). No assumption is
 involved. It is arithmetic about the reported numbers.
 
-## Rung 1: pass rate and detection rate
+## Step 1: pass rate and detection rate
 
 How often *could* GRIM detect value $i$, if it were inconsistent? Let $\text{grid}_d = \{0, 10^{-d}, \dots,
 1 - 10^{-d}\}$ be the $10^d$ possible decimal endings. The pass rate is the
@@ -154,7 +257,7 @@ With `items` $= m$, the relevant denominator is $N m$. A 4-item scale with
 $N = 30$ therefore behaves like $N = 120$: at two decimals it can never be
 GRIM-inconsistent.
 
-## Rung 2: informative values, k and F
+## Step 2: informative values, k and F
 
 A value with $q_i = 0$ can never be GRIM-inconsistent. It carries no information
 about inconsistency, and including it would dilute every rate below. So it is
@@ -175,7 +278,7 @@ In the example, the $N = 150$ mean is uninformative:
 res$data[, c("x", "n", "consistency", "p_pass", "q", "informative")]
 ```
 
-# Rung 3: a bound that needs only A0
+# Step 3: a bound that needs only A0
 
 Let $\theta$ be the proportion of informative values that are inconsistent,
 whether through error or fabrication. Under A0, every GRIM-inconsistent value is
@@ -192,9 +295,56 @@ No probability is involved. The lower bound $F/k$ is a minimum, not an
 estimate. The upper bound is always 1, and that is the point. Without a model of
 how inconsistent values arise, GRIM-consistent values are silent. Everything that narrows this interval costs an assumption.
 
-# Rungs 4–6: if every value were inconsistent
+## Why a model of how values arise matters {#sec-mechanisms}
 
-## Rung 4: expected GRIM inconsistencies if all inconsistent (A0, U)
+Suppose that none of 20 means at $N = 20$ is GRIM-inconsistent. How many could be
+inconsistent depends on how inconsistent values arise. Each row below is one
+mechanism. The last column uses the 1/8 support interval of step 6.
+
+```{r}
+gi <- function(hundredths, n = 20) {
+  grim_aggregate(data.frame(x = hundredths / 100, n = n), digits_x = 2,
+                 items_averaged = 1, quiet = TRUE)$data$f
+}
+possible_20 <- 100:199
+possible_20 <- possible_20[gi(possible_20) == 0]
+# one of the two decimals replaced by a different digit, all equally likely
+one_digit <- unlist(lapply(possible_20, function(v) {
+  tens <- v %/% 10 %% 10
+  ones <- v %% 10
+  c(v + (setdiff(0:9, tens) - tens) * 10, v + setdiff(0:9, ones) - ones)
+}))
+mechanisms <- c(
+  "Last digit off by 1" = mean(gi(c(possible_20 - 1, possible_20 + 1))),
+  "Correct mean of 19 values, reported with N = 20" =
+    mean(gi(round(100 * (19:37) / 19))),
+  "Uniform on the reporting grid (assumption U)" = q_at(20),
+  "One of the two decimals replaced at random" = mean(gi(one_digit)),
+  "Fabricated so as to pass GRIM" = 0
+)
+data.frame(
+  mechanism = names(mechanisms),
+  detected = sprintf("%.0f%%", 100 * mechanisms),
+  R = vapply(mechanisms, function(q) {
+    # with F = 0, L(R) = (1 - q)^R
+    highest <- max(which((1 - q)^(0:20) >= 1 / 8) - 1)
+    if (highest == 0) "0" else paste("0 to", highest)
+  }, "")
+) |>
+  knitr::kable(
+    row.names = FALSE,
+    col.names = c("How inconsistent values arise", "Detected by GRIM",
+                  "Inconsistent values, given 0 of 20 detected")
+  )
+```
+
+Without choosing a mechanism, the answer is always 0 to 20. The uniform model is
+one choice among several, which is why the package reports the range of step 3
+first and everything that uses the model separately.
+
+# Steps 4–6: if every value were inconsistent
+
+## Step 4: expected GRIM inconsistencies if all inconsistent (A0, U)
 
 If every value were inconsistent, and so uniform on the grid, value $i$ would be
 GRIM-inconsistent with probability $q_i$. The expected number is
@@ -204,12 +354,12 @@ E = \sum_{i=1}^{k} q_i .
 $$
 
 $E$ does not depend on the results. It is a single number that is comparable
-between papers with different $N$, decimals and numbers of tests. A paper whose
+between articles with different $N$, decimals and numbers of tests. An article whose
 means all come from large samples might have $k = 20$ and $E = 1.5$: even if all
 20 were inconsistent, GRIM would detect only one or two. Report $E$ next to every
 ratio below.
 
-## Rung 5: observed-to-expected ratio (A0, U)
+## Step 5: observed-to-expected ratio (A0, U)
 
 $$
 O/E = \frac{F}{E}.
@@ -226,15 +376,15 @@ assumption I. It is not capped at 1. Read it as follows:
 | $> 1$ | more than expected even then: well above 1, the uniform model misfits |
 
 The last row is diagnostic. With small $E$, a ratio above 1 is often chance. When
-chance cannot explain it (rung 6), it points at a systematic cause: a shared wrong $N$, a wrong rounding
-rule or number of items (which make $q_i$ wrong), or extraction errors.
+chance cannot explain it (step 6), something systematic is going on. @sec-excess
+lists what can and cannot cause it.
 With small $E$ the ratio moves in steps of $1/E$. The package does not
 suppress it, but always read it next to $E$.
 
 Dividing by the mean detection rate instead gives an estimate of the number of
-inconsistent values in the paper, `R_est` $= kF/E$ (A0, U, X). It can exceed $k$.
+inconsistent values in the article, `R_est` $= kF/E$ (A0, U, X). It can exceed $k$.
 
-## Rung 6: the distribution of F if all values were inconsistent (A0, U, I)
+## Step 6: the distribution of F if all values were inconsistent (A0, U, I)
 
 Adding independence gives the full distribution. If every value is
 inconsistent, $F' = \sum f'_i$ with $f'_i \sim \text{Bernoulli}(q_i)$ independent,
@@ -259,9 +409,9 @@ Two one-sided tail probabilities follow:
   against "every value is inconsistent".
 - `p_F_or_more` $= P(F' \ge F)$. Small values mean more than
   expected even if all values were inconsistent, which is a misfit diagnostic (see
-  rung 5). At 0.025 or less, `model_rejected` is set. Then use only rungs 0–3, and
-  check $N$, the items, the rounding and the extraction. `grim_nearby_n()` looks
-  for one shared mis-reported $N$.
+  step 5). At 0.025 or less, `model_rejected` is set. Then use only steps 0–3, and
+  check $N$, the items, the rounding, the extraction and repeated values
+  (@sec-excess).
 
 These are randomisation-test statements about a *specified mechanism*, not
 inferences about a population.
@@ -281,9 +431,47 @@ ggplot(pmf, aes(F, p, fill = F <= F_obs)) +
   labs(x = "GRIM inconsistencies F' if all values were inconsistent", y = "probability")
 ```
 
+### What causes more GRIM inconsistencies than expected {#sec-excess}
+
+A mis-reported $N$ is an obvious suspect, but if the true $N$ is close to the
+reported one it usually does **not** cause an excess. A mean calculated from one $N$
+and tested against a nearby one behaves much like a uniform value, so it is
+GRIM-inconsistent about as often as $E$ already expects. The table takes every
+possible mean between 1 and 5 for a true $N$ and tests it against a reported $N$ of
+90, where a uniform value is GRIM-inconsistent 10% of the time.
+
+```{r}
+true_n <- c(87, 85, 60, 40, 30, 20)
+data.frame(
+  true_n,
+  share = vapply(true_n, function(m) {
+    mean(gi(round(100 * (m:(5 * m)) / m + 1e-9), n = 90))
+  }, 0)
+) |>
+  transform(share = sprintf("%.0f%%", 100 * share)) |>
+  knitr::kable(col.names = c("True N", "GRIM-inconsistent at a reported N of 90"))
+```
+
+What can give an excess is:
+
+- **a true $N$ whose means have special endings**, such as 20, where all end in 0
+  or 5. It is usually well away from the reported $N$, and it can also give fewer
+  inconsistencies than expected, as 30 does here;
+- **habits in the final digit.** At $N = 90$ all ten GRIM-inconsistent endings end
+  in 5, so a preference for 5 raises the detection rate (@sec-digits);
+- **another rounding rule.** Rounding down, for example, makes correct means
+  GRIM-inconsistent at some $N$;
+- **one value counted more than once**, or values derived from each other;
+- **a wrong number of items**, or extraction errors.
+
+A mis-reported $N$ is better looked for directly. `grim_nearby_n()` asks whether one
+other $N$ near the reported one makes all the means possible. That works well with
+ten means around $N = 30$, and not at all around $N = 90$, where almost every $N$
+fits almost every mean.
+
 ### Intervals for the number of inconsistent values, R (A0, U, I, X)
 
-The same model narrows rung 3's range for the paper's own values. If $R$ of the
+The same model narrows step 3's range for the article's own values. If $R$ of the
 $k$ values are inconsistent and all $q_i = q$, then
 $F \sim \text{Binomial}(R, q)$ and
 
@@ -296,9 +484,85 @@ are inconsistent. `R_support` holds every $R$ whose likelihood is at least $1/8$
 the largest. `R_ci` holds every $R$ for which the observed $F$ lies in neither
 2.5% tail. It is empty exactly when the model is rejected.
 
-# Rungs 7–8: the model-predicted inconsistency rate (A0, U, I, M)
+**A worked example.** Eight of 16 means are GRIM-inconsistent at $N = 20$, where
+$q = 0.8$. The table gives the chance of exactly eight GRIM inconsistencies for each
+$R$, and how many times better the best $R$ fits.
 
-Rung 6 asks whether *all* values could be inconsistent. A more useful model lets
+```{r}
+ex <- results_at(8, 16, 20)
+R <- 8:16
+chance <- dbinom(8, R, 0.8)
+data.frame(
+  R = R,
+  chance = sprintf("%.1f%%", 100 * chance),
+  ratio = sprintf("%.1f", max(chance) / chance),
+  kept = ifelse(max(chance) / chance <= 8, "yes", "no")
+) |>
+  knitr::kable(col.names = c("Inconsistent values R", "Chance of exactly 8",
+                             "Best fit is better by", "In the 1/8 interval"))
+```
+
+The 1/8 interval is therefore `r interval(ex$R_support)`. The model-free range is 8
+to 16.
+
+**Different results, side by side.**
+
+```{r}
+cases <- data.frame(F = c(8, 3, 0, 0, 3, 10), k = c(16, 10, 20, 40, 10, 40),
+                    n = c(20, 20, 20, 90, 90, 90))
+do.call(rbind, Map(function(F, k, n) {
+  r <- results_at(F, k, n)
+  data.frame(
+    result = paste(F, "of", k), n = n, R_est = sprintf("%.2f", r$R_est),
+    R_possible = interval(c(F, k)), R_support = interval(r$R_support),
+    R_ci = interval(r$R_ci),
+    model_rejected = ifelse(r$p_F_or_more <= 0.025, "yes", "no")
+  )
+}, cases$F, cases$k, cases$n)) |>
+  knitr::kable()
+```
+
+In the last row, 10 of 40 is more than the model can explain even if all 40 were
+inconsistent. `R_support` still returns a narrow range near 40, because it only
+compares values of $R$ with each other. `R_ci` returns none. That is why the
+package reports both, and says to use only the observed results when the model is
+rejected.
+
+### Why 1/8?
+
+A cut-off of 8 is a convention, not a derived value. Royall (1997) calls a
+likelihood ratio of 8 fairly strong evidence and 32 strong, and offers an urn as a
+yardstick. One urn holds only white balls, and another holds half white and half
+black. Drawing three white balls in a row, with replacement, favours the all-white
+urn by $2 \times 2 \times 2 = 8$. In large samples a 1/8 interval is close to a 96%
+confidence interval. With few values it is not, so it should be read as "these
+values fit at most eight times worse than the best one", and not as "95% confident"
+or "95% probable".
+
+The upper ends below show how much the cut-off matters. They are shares, $R/k$, at
+$N = 20$. The lower end is always $F/k = 0.50$.
+
+```{r}
+cut_offs <- c(4, 8, 16, 32)
+ends <- sapply(cut_offs, function(support_c) {
+  mapply(function(F, k) results_at(F, k, 20, support_c)$R_support[2] / k,
+         c(2, 4, 8), c(4, 8, 16))
+})
+stopifnot(sapply(cut_offs, function(support_c) {
+  mapply(function(F, k) results_at(F, k, 20, support_c)$R_support[1] == F,
+         c(2, 4, 8), c(4, 8, 16))
+}))
+data.frame(result = c("2 of 4", "4 of 8", "8 of 16"),
+           matrix(sprintf("%.2f", ends), 3)) |>
+  knitr::kable(col.names = c("Result", paste0("1/", cut_offs)))
+```
+
+The upper end reaches 1 when there are few values, when $N$ is large so that GRIM
+misses most inconsistent values, or when no model is used.
+
+# Steps 7–8: the model-predicted inconsistency rate (A0, U, I, M)
+
+Step 6 asks whether *all* values could be inconsistent. A more useful model lets
 only some of them be. Suppose each value is independently inconsistent with
 probability $\lambda$, and an inconsistent value is uniform on the grid. Under
 A0, a consistent value is never GRIM-inconsistent, so
@@ -309,11 +573,11 @@ P(f_i = 1) = \lambda\, q_i ,
 \ell(\lambda) = \sum_i \Big[ f_i \log(\lambda q_i) + (1 - f_i) \log(1 - \lambda q_i) \Big].
 $$
 
-## Rung 7: estimators
+## Step 7: estimators
 
 - **Moment estimator.** $\mathbb{E}F = \lambda E$, so $\tilde\lambda = F/E =
   O/E$ is unbiased under M. It is also unbounded: values above 1 are the
-  misfit signal of rung 5.
+  misfit signal of step 5.
 - **Maximum likelihood** on $[0, 1]$. $\hat\lambda = 0$ if $F = 0$ and
   $\hat\lambda = 1$ if $F = k$. Otherwise, $\ell$ is concave (a sum of
   logs of linear functions), so $\hat\lambda$ solves
@@ -328,7 +592,7 @@ The cap at 1 biases $\hat\lambda$ **downward** when $kq$ is small, because
 the upper tail of $F/E$ is truncated while the lower tail is not (see
 @fig-calibration).
 
-## Rung 8: intervals
+## Step 8: intervals
 
 The default is a **likelihood support interval** (Royall, 1997):
 
@@ -351,7 +615,7 @@ fi <- res$data$f[res$data$informative]
 lam <- seq(0.001, 1, length.out = 400)
 ll <- vapply(lam, strait:::lambda_loglik, 0, f = fi, q = qi)
 si <- function(support_c) {
-  s <- grim_aggregate(paper, support_c = support_c)$summary
+  s <- grim_aggregate(article, support_c = support_c)$summary
   unlist(s[s$quantity == "lambda_support", c("lower", "upper")])
 }
 ggplot(data.frame(lam, rl = exp(ll - max(ll))), aes(lam, rl)) +
@@ -367,8 +631,32 @@ ggplot(data.frame(lam, rl = exp(ll - max(ll))), aes(lam, rl)) +
 ```
 
 **$\lambda$ speaks to a latent variable.** It describes the process that produced
-the values, whereas $\theta$ and $R$ describe the paper's own values. For a single
-paper its interval is often wide.
+the values, whereas $\theta$ and $R$ describe the article's own values. For a single
+article its interval is often wide.
+
+## More tests at the same share
+
+Two of four and four of eight are the same share, and at the same $N$ they give the
+same $O/E$. The intervals tell them apart.
+
+```{r}
+same_share <- expand.grid(F = c(2, 4), n = c(20, 50))
+do.call(rbind, Map(function(F, n) {
+  r <- results_at(F, 2 * F, n)
+  data.frame(result = paste(F, "of", 2 * F), n = n,
+             O_E = sprintf("%.2f", F / sum(r$q)),
+             R_share = interval(r$R_support / r$k, 2),
+             lambda = interval(r$lambda_support, 2))
+}, same_share$F, same_share$n)) |>
+  knitr::kable(col.names = c("Result", "N", "O/E", "R/k, 1/8 support",
+                             "λ, 1/8 support"))
+```
+
+At $N = 20$, more tests narrow both intervals. At $N = 50$ GRIM misses half of the
+inconsistent values, and eight tests are too few to narrow the article's range. The
+lower end for $\lambda$ still rises, because more observed inconsistencies make a
+low rate harder to believe. When sample sizes differ, compare $E$ rather than $k$:
+$E$ counts each value by how much it can show.
 
 ## The same share can mean different rates
 
@@ -394,7 +682,7 @@ inconsistencies at a large $N$ can therefore imply an inconsistency rate close t
 100%, if inconsistent values are uniform on the grid. The interval is wide, and the
 observed statement is still "at least 3 of 10".
 
-# Rung 9: comparison with an authentic baseline (B)
+# Step 9: comparison with an authentic baseline (B)
 
 Assumption A0 is an idealisation. In real corpora, some authentic values are
 GRIM-inconsistent because of rounding conventions, unreported item counts and typos. Suppose an
@@ -413,17 +701,40 @@ against authentic data rather than against all-inconsistent data. If the baselin
 is a fixed fraction of the detection rate, $\varepsilon_i = \tau q_i$, then $E_A = \tau E$
 and $\mathrm{SIR} = (O/E)/\tau$.
 
-$\varepsilon$ is deliberately kept out of rungs 0–8. Those rungs are about
-what the numbers themselves imply. Rung 9 is only as good as the calibration
+$\varepsilon$ is deliberately kept out of steps 0–8. Those steps are about
+what the numbers themselves imply. Step 9 is only as good as the calibration
 corpus.
 
 ```{r}
 # illustrative baseline: authentic values are GRIM-inconsistent at 3% of rate q
-grim_aggregate(paper, eps = function(q, n, d) 0.03 * q)$summary |>
+grim_aggregate(article, eps = function(q, n, d) 0.03 * q)$summary |>
   subset(step == 9, select = c(quantity, value, assumptions))
 ```
 
-# Sensitivity to the counterfactual
+# Summaries considered and not used
+
+- **A standard error**, $\hat R \pm 1.96\,\mathrm{SE}$ with $\hat R = F/q$. For 8 of 16 at
+  $N = 20$ it gives `r {se <- sqrt(8 * 0.2) / 0.8; sprintf("%.2f to %.2f", 10 - 1.96 * se, 10 + 1.96 * se)}`,
+  which reaches below the eight inconsistencies that were observed. With $F = 0$ its
+  width is zero, as if nothing could have been missed. A standard error also blurs
+  the two questions. For $\theta = \lambda$, the variance of the estimated rate is
+  $$
+  \frac{\theta(1 - \theta)}{k} + \frac{\theta(1 - q)}{kq} .
+  $$
+  The first term is sampling, and only the process question has it. The second is
+  inconsistent values that GRIM missed, and both questions have it.
+- **$O/E$ alone.** It is the same for 2 of 4 and 4 of 8, and has no uncertainty.
+- **The most likely whole number $R$.** It duplicates $kF/E$ apart from rounding, can
+  be tied (9 and 10 fit 8 of 16 equally well) and stops at $k$, so it hides a model
+  that does not fit. `R_est` can exceed $k$ and shows it.
+- **A lower confidence limit for $\lambda$ as the only headline.** One of one
+  GRIM-inconsistent at $N = 90$ gives a one-sided 95% limit of
+  `r sprintf("%.2f", 0.05 / q_at(90))`: half of all values, from a single mean. The
+  limit is valid, but alone it hides that it rests on one value.
+- **A Bayesian limit.** It needs a prior for $\lambda$, and with so few values the
+  prior would decide much of the answer.
+
+# Sensitivity to the counterfactual {#sec-digits}
 
 Assumption U says that an inconsistent value is uniform on the grid. People who
 invent numbers are not uniform: they avoid or favour particular final digits
@@ -435,10 +746,10 @@ p_i(g) = \sum_{j} g(j)\, c\big(j / 10^{d_i};\ N_i, m_i, d_i\big),
 $$
 
 given either as a function of the final digit or as one weight per grid
-value. `grim_sensitivity()` reruns rungs 2–8 under a list of counterfactuals:
+value. `grim_sensitivity()` reruns steps 2–8 under a list of counterfactuals:
 
 ```{r}
-grim_sensitivity(paper, list(
+grim_sensitivity(article, list(
   avoid_0_5   = function(d) ifelse(d %in% c(0, 5), 0.3, 1),
   heap_0_5    = function(d) ifelse(d %in% c(0, 5), 4, 1),
   heap_even   = function(d) ifelse(d %% 2 == 0, 3, 1),
@@ -446,44 +757,87 @@ grim_sensitivity(paper, list(
 ))
 ```
 
-Preferences over the **final digit** barely move anything at $N < 100$. The
-consistent endings for a given $N$ spread almost evenly across final digits,
-so reweighting digits leaves $p_i$ nearly unchanged. Two things would move
-it. One is a counterfactual that concentrates on endings that the design
-happens to favour or disfavour. The other is a small $N$, where only a few
-endings are consistent. Either way, running the check costs nothing, and
-conclusions that survive it do not depend on U in this form.
+In this example, preferences over the **final digit** change little. That is not a
+general rule. It holds when the consistent endings for a given $N$ spread evenly
+over the final digits, as at $N = 28$. It fails when they do not. At $N = 20$ every
+consistent ending is a 0 or a 5, and at $N = 90$ every *inconsistent* ending is a 5.
+The table gives $q$ under each preference.
 
-# Many papers at once
+```{r}
+ns <- c(20, 28, 45, 70, 75, 90, 95)
+data.frame(
+  n = ns,
+  uniform = q_at(ns),
+  avoid_0_5 = q_at(ns, function(d) ifelse(d %in% c(0, 5), 0.3, 1)),
+  heap_0_5 = q_at(ns, function(d) ifelse(d %in% c(0, 5), 4, 1)),
+  heap_even = q_at(ns, function(d) ifelse(d %% 2 == 0, 3, 1))
+) |>
+  knitr::kable(
+    digits = 2,
+    col.names = c("N", "Uniform", "Avoids 0 and 5", "Favours 0 and 5",
+                  "Favours even digits")
+  )
+```
+
+Large samples are the most sensitive in relative terms. At $N = 90$ the detection
+rate, and so $E$ and everything built on it, can be a third or two and a half times
+the uniform value. Run the check for the sample sizes at hand. Conclusions that
+survive it do not depend on U in this form. It does not cover the other mechanisms
+of @sec-mechanisms.
+
+# The same problem in other fields
+
+Counting something with a test that misses cases is an old problem, and other fields
+have solved versions of it.
+
+- **Prevalence from an imperfect diagnostic test** is the closest. The detection rate
+  $q$ is the test's sensitivity, and A0 says that its specificity is perfect. $O/E$ is
+  then the Rogan--Gladen estimator (Rogan & Gladen, 1978). There too, an estimate
+  above 1 is a sign that the assumed test properties are wrong for the data. Lewis
+  and Torgerson (2012) review methods for the case without a gold standard, which is
+  the case for GRIM.
+- **Species surveys.** A species not seen at a site may still be there. Occupancy
+  models estimate the detection chance beside the occupancy rate (MacKenzie et al.,
+  2002). They can because sites are visited repeatedly, whereas a mean is GRIM-tested
+  once. That is why $q$ has to come from arithmetic and assumption U.
+- **Randomised primality tests** have the same one-sided error. A "composite" verdict
+  is certain, and a "probably prime" verdict only means that this test found nothing.
+- **Error-detecting codes**, such as the check digit of a card number, catch a known
+  share of errors of a specified kind. As in @sec-mechanisms, that share depends on
+  the kind of error.
+- **Auditing** infers the errors left in a set of accounts from those a check found,
+  and separates the accounts at hand from the system that produced them.
+
+# Many articles at once
 
 `grim_aggregate_by()` runs the ladder within groups and returns one row per
 group. `grim_aggregate_plot()` draws them side by side.
 
 ```{r}
 set.seed(1)
-make_paper <- function(id, k, lambda) {
+make_article <- function(id, k, lambda) {
   n <- sample(12:95, k, replace = TRUE)
   fake <- runif(k) < lambda
   x_real <- vapply(n, function(nn) sample(nn:(5 * nn), 1) / nn, 0)
   x_fake <- sample(100:599, k, replace = TRUE) / 100
-  data.frame(paper = id, n = n, x = round(ifelse(fake, x_fake, x_real), 2),
+  data.frame(article = id, n = n, x = round(ifelse(fake, x_fake, x_real), 2),
              digits_x = 2, items_averaged = 1)
 }
-lit <- do.call(rbind, Map(make_paper, LETTERS[1:6],
+lit <- do.call(rbind, Map(make_article, LETTERS[1:6],
                           k = c(8, 15, 20, 10, 25, 12),
                           lambda = c(0, 0, 0.1, 0, 0.6, 1)))
-by_paper <- grim_aggregate_by(lit, by = "paper")
-by_paper[, c("paper", "k", "F", "theta_lower", "E", "O_E",
+by_article <- grim_aggregate_by(lit, by = "article")
+by_article[, c("article", "k", "F", "theta_lower", "E", "O_E",
              "p_F_or_fewer", "lambda_mle")]
-grim_aggregate_plot(by_paper)
+grim_aggregate_plot(by_article)
 ```
 
-These are simulated papers with true $\lambda$ = 0, 0, 0.1, 0, 0.6 and 1.
-Paper F, with every value inconsistent, shows $O/E$ near 1 and a large
-`p_F_or_fewer`. Paper E shows the intermediate signature. The fully
-consistent papers show $O/E = 0$. So does paper C: GRIM did not detect any
+These are simulated articles with true $\lambda$ = 0, 0, 0.1, 0, 0.6 and 1.
+Article F, with every value inconsistent, shows $O/E$ near 1 and a large
+`p_F_or_fewer`. Article E shows the intermediate signature. The fully
+consistent articles show $O/E = 0$. So does article C: GRIM did not detect any
 inconsistent values it has. A low inconsistency rate is often invisible in a single
-paper, and the interval for $\lambda$ shows how high the rate could still be.
+article, and the interval for $\lambda$ shows how high the rate could still be.
 
 # Calibration
 
@@ -527,12 +881,12 @@ ggplot(cal, aes(lambda, mean, colour = estimator)) +
 
 - **A single GRIM inconsistency is not proof of fabrication.** It is proof
   that the reported numbers are inconsistent *given* the assumed rounding,
-  items and $N$. Rung 3's lower bound inherits that caveat.
-- **O/E well above 1 is not "extra-strong evidence".** It says the uniform
-  model does not fit, most often because $q_i$ is wrong (rounding, items) or
-  because the inconsistencies share a cause (one wrong $N$ behind several means).
-- **Independence is assumed only where listed.** Rungs 0–5 do not use it.
-  Rungs 6–8 do, and derived or copied values break it.
+  items and $N$. Step 3's lower bound inherits that caveat.
+- **O/E well above 1 is not "extra-strong evidence".** It says that the uniform
+  model does not fit. @sec-excess lists possible causes. A slightly wrong $N$ behind
+  several means is usually not among them.
+- **Independence is assumed only where listed.** Steps 0–5 do not use it.
+  Steps 6–8 do, and derived or copied values break it.
 - **$\lambda = 1$ as the best fit does not show that every value is inconsistent.**
   Report its interval, and $F$ and $k$ beside it.
 
@@ -546,17 +900,38 @@ ggplot(cal, aes(lambda, mean, colour = estimator)) +
 | `grim_aggregate_plot(data)` | plot of the observed and model-predicted intervals per group |
 | `grim_nearby_n(data)` | whether one other $N$ near the reported one makes all means consistent |
 
+The functions are checked in `validation/validate_grim_aggregation.qmd`.
+
 # References {.unnumbered}
+
+Bollen, K. A., & Diamantopoulos, A. (2017). In defense of causal-formative
+indicators: A minority report. *Psychological Methods, 22*(3), 581–596.
+https://doi.org/10.1037/met0000056
 
 Brown, N. J. L., & Heathers, J. A. J. (2017). The GRIM test: A simple
 technique detects numerous anomalies in the reporting of results in
 psychology. *Social Psychological and Personality Science, 8*(4), 363–369.
 
+Deming, W. E. (1953). On the distinction between enumerative and analytic surveys.
+*Journal of the American Statistical Association, 48*(262), 244–255.
+
 Jung, L. scrutiny: Error detection in science (version 1.0.0). R package.
 https://github.com/lhdjung/scrutiny
 
+Lewis, F. I., & Torgerson, P. R. (2012). A tutorial in estimating the prevalence of
+disease in humans and animals in the absence of a gold standard diagnostic. *Emerging
+Themes in Epidemiology, 9*, 9. https://doi.org/10.1186/1742-7622-9-9
+
+MacKenzie, D. I., Nichols, J. D., Lachman, G. B., Droege, S., Royle, J. A., &
+Langtimm, C. A. (2002). Estimating site occupancy rates when detection probabilities
+are less than one. *Ecology, 83*(8), 2248–2255.
+
 Mosimann, J. E., Wiseman, C. V., & Edelman, R. E. (1995). Data fabrication:
 Can people generate random digits? *Accountability in Research, 4*(1), 31–55.
+
+Rogan, W. J., & Gladen, B. (1978). Estimating prevalence from the results of a
+screening test. *American Journal of Epidemiology, 107*(1), 71–76.
+https://doi.org/10.1093/oxfordjournals.aje.a112510
 
 Royall, R. (1997). *Statistical evidence: A likelihood paradigm*. Chapman &
 Hall.

@@ -1,0 +1,459 @@
+---
+title: "Validate grim_aggregate(): detection rates, likelihoods, intervals and error rates"
+author: "Ian Hussey"
+format:
+  html:
+    embed-resources: true
+    toc: true
+    code-fold: true
+    theme: flatly
+execute:
+  warning: false
+  message: false
+---
+
+This document checks the GRIM aggregation functions against calculations that do not
+use the package's own code. The reasoning behind the functions is in
+`paper/grim-aggregation/grim-aggregation.qmd`.
+
+- Parts 1 to 3 check that the **calculations** are right: against exhaustive
+  enumeration, and against a separate JavaScript implementation.
+- Parts 4 to 6 check how the results **behave**: how often the intervals miss the
+  true value, whether the estimates are unbiased, and how well the search for a
+  mis-reported $N$ works.
+
+Parts 4 to 6 assume the package's model: inconsistent values are uniform on the
+reporting grid. They say nothing about how often that is true of real articles.
+
+```{r}
+# Used only by this dev-time validation document (excluded from the build via
+# .Rbuildignore); not runtime dependencies of the package.
+library(knitr)
+
+# Load the package under development from the repo root.
+pkgload::load_all("..", quiet = TRUE)
+
+ok_tally <- list()
+check <- function(ok, label) {
+  ok_tally[[label]] <<- isTRUE(ok)
+  invisible(ok)
+}
+near <- function(a, b, tol = 1e-8) {
+  length(a) == length(b) && !anyNA(a) && !anyNA(b) && all(abs(a - b) < tol)
+}
+
+# Simulations are cached, so re-rendering is cheap. Delete the grim_aggregation_*.rds
+# files in models/ to run them again.
+dir.create("models", showWarnings = FALSE)
+cached <- function(file, expr) {
+  path <- file.path("models", file)
+  if (file.exists(path)) readRDS(path) else { x <- force(expr); saveRDS(x, path); x }
+}
+```
+
+# Part 1: detection rates
+
+The detection rate $q$ is the share of decimal endings that GRIM would flag. Here it
+is recalculated in whole-number arithmetic: every sum $S$ is divided by $N \times$
+items, rounded to the nearest ending, and a tie counts in both directions.
+
+```{r}
+endings_possible <- function(n_total, d) {
+  grid <- 10^d
+  ok <- logical(grid)
+  S <- 0:n_total
+  # S / n_total in units of the last decimal is S * grid / n_total
+  lo <- (S * grid) %/% n_total
+  rest <- 2 * ((S * grid) %% n_total)
+  ok[lo[rest <= n_total] %% grid + 1] <- TRUE
+  ok[(lo[rest >= n_total] + 1) %% grid + 1] <- TRUE
+  ok
+}
+q_check <- function(n, m, d) 1 - mean(endings_possible(n * m, d))
+
+designs <- rbind(
+  expand.grid(n = 1:120, m = 1, d = 1:2),
+  expand.grid(n = c(5, 12, 20, 25, 33, 40), m = 2:5, d = 2),
+  expand.grid(n = c(20, 90, 250, 400, 640, 900), m = 1, d = 3)
+)
+q_package <- grim_aggregate(
+  data.frame(x = 1, n = designs$n, digits_x = designs$d, items_averaged = designs$m),
+  quiet = TRUE
+)$data$q
+q_direct <- mapply(q_check, designs$n, designs$m, designs$d)
+check(near(q_package, q_direct), "Detection rates equal whole-number arithmetic")
+```
+
+The two agree for `r sum(abs(q_package - q_direct) < 1e-8)` of `r nrow(designs)`
+designs.
+
+The verdict on each mean is checked in the same way, for every mean from 1.00 to 1.99
+at every $N$ from 1 to 120.
+
+```{r}
+all_means <- expand.grid(ending = 0:99, n = 1:120)
+f_package <- grim_aggregate(
+  data.frame(x = 1 + all_means$ending / 100, n = all_means$n),
+  digits_x = 2, items_averaged = 1, quiet = TRUE
+)$data$f
+f_direct <- unlist(lapply(1:120, function(n) !endings_possible(n, 2)))
+check(all(f_package == f_direct), "GRIM verdicts equal whole-number arithmetic")
+```
+
+They agree for `r format(sum(f_package == f_direct), big.mark = ",")` of
+`r format(nrow(all_means), big.mark = ",")` means.
+
+# Part 2: likelihoods and tail probabilities
+
+With few values, every possible outcome can be listed. For each random set of 3 to 8
+detection rates, all subsets of values that could be inconsistent are listed, and
+within each subset all patterns of detection. Sums over that list are the exact
+answers.
+
+```{r}
+set.seed(1)
+enumerate_set <- function(q, f) {
+  k <- length(q)
+  F <- sum(f)
+  sets <- as.matrix(expand.grid(rep(list(0:1), k)))
+  R <- rowSums(sets)
+  # P(pattern g | set s): inconsistent values are detected with q, others never
+  prob <- vapply(seq_len(nrow(sets)), function(i) {
+    p <- sets[i, ] * q
+    apply(sets, 1, function(g) prod(ifelse(g == 1, p, 1 - p)))
+  }, numeric(nrow(sets)))
+  by_R <- function(rows) {
+    vapply(0:k, function(r) {
+      mean(colSums(prob[rows, R == r, drop = FALSE]))
+    }, 0)
+  }
+  observed <- which(colSums(t(sets) == f) == k)
+  lik <- by_R(observed)[F:k + 1]
+  list(rel_lik = lik / max(lik), lower = by_R(R <= F), upper = by_R(R >= F))
+}
+few <- lapply(1:60, function(i) {
+  k <- sample(3:8, 1)
+  q <- if (i %% 3 == 0) rep(sample(1:99, 1) / 100, k) else sample(1:99, k) / 100
+  f <- rbinom(k, 1, runif(1))
+  list(q = q, f = f)
+})
+agree <- vapply(few, function(s) {
+  F <- sum(s$f)
+  k <- length(s$q)
+  truth <- enumerate_set(s$q, s$f)
+  tails <- inconsistent_tails(s$q, F)
+  all_inconsistent <- poisbinom_tails(s$q, F)
+  c(
+    likelihood = near(inconsistent_rel_lik(s$q[s$f == 0], k), truth$rel_lik),
+    tails = near(tails$lower, truth$lower) && near(tails$upper, truth$upper),
+    # if all k are inconsistent, F is Poisson binomial
+    all_k = near(all_inconsistent[["lower"]], truth$lower[k + 1]) &&
+      near(all_inconsistent[["upper"]], truth$upper[k + 1])
+  )
+}, logical(3))
+check(all(agree["likelihood", ]), "Likelihood of R equals enumeration")
+check(all(agree["tails", ]), "Tail probabilities for each R equal enumeration")
+check(all(agree["all_k", ]), "p_F_or_fewer and p_F_or_more equal enumeration")
+```
+
+All three quantities agree in `r sum(colSums(agree) == 3)` of `r ncol(agree)` sets.
+
+The estimate of $\lambda$ and its support interval are found numerically by the
+package. Here they are checked against a fine grid of rates.
+
+```{r}
+grid <- seq(0, 1, by = 1e-4)
+lambda_gaps <- t(vapply(few, function(s) {
+  F <- sum(s$f)
+  log_lik <- (if (F > 0) F * log(grid) else 0) +
+    rowSums(vapply(s$q[s$f == 0], function(q) log1p(-grid * q), numeric(length(grid))))
+  inside <- range(grid[log_lik >= max(log_lik) - log(8)])
+  mle <- lambda_mle(s$f, s$q)
+  c(mle = abs(mle - grid[which.max(log_lik)]),
+    support = max(abs(lambda_support(s$f, s$q, mle, 8) - inside)))
+}, numeric(2)))
+check(max(lambda_gaps) < 1.5e-4, "Estimate and support interval of lambda match a grid search")
+```
+
+The largest difference is `r sprintf("%.6f", max(lambda_gaps))`, within the grid's step of
+0.0001.
+
+# Part 3: a separate implementation
+
+The interactive explorer calculates the same quantities in JavaScript, without any of
+the package's code. `grim_aggregation.js` holds that code and writes its results for
+random sets of 2 to 15 means, with $N$ from 5 to 94, and for ten sets with more GRIM
+inconsistencies than the model can explain.
+
+```{r}
+js <- read.csv("models/grim_aggregation_javascript.csv")
+js_sets <- js[!duplicated(js$set), ]
+r_sets <- grim_aggregate_by(js[c("set", "x", "n")], by = "set", digits_x = 2,
+                            items_averaged = 1)
+stopifnot(all(r_sets$set == js_sets$set))
+quantities <- setdiff(names(js), c("set", "x", "n"))
+comparison <- do.call(rbind, lapply(quantities, function(v) {
+  a <- r_sets[[v]]
+  b <- js_sets[[v]]
+  data.frame(quantity = v, sets = length(a),
+             missing_differs = sum(is.na(a) != is.na(b)),
+             largest_difference = max(abs(a - b), na.rm = TRUE))
+}))
+check(all(comparison$missing_differs == 0) && all(comparison$largest_difference < 1e-6),
+      "All quantities equal the JavaScript implementation")
+kable(transform(comparison, largest_difference = signif(largest_difference, 1)),
+      col.names = c("Quantity", "Sets", "Missing in only one", "Largest difference"))
+```
+
+The `r nrow(js_sets)` sets include `r sum(js_sets$model_rejected)` where the model is
+rejected and `r sum(js_sets$F == 0)` without any GRIM inconsistency.
+
+# Part 4: how often the intervals miss the true value
+
+These error rates are calculated exactly, not simulated. For every true value and
+every possible $F$, the chance of that $F$ is known, and so is whether the interval
+would contain the true value.
+
+```{r}
+q_n <- c("20" = q_check(20, 1, 2), "50" = q_check(50, 1, 2), "90" = q_check(90, 1, 2))
+ks <- c(1:12, 16, 20, 30, 40, 60)
+lambdas <- seq(0.01, 1, by = 0.01)
+
+# one row per F: the four intervals
+intervals <- function(q1, k) {
+  q <- rep(q1, k)
+  t(vapply(0:k, function(F) {
+    f <- rep(1:0, c(F, k - F))
+    mle <- lambda_mle(f, q)
+    c(inconsistent_support(inconsistent_rel_lik(q[f == 0], k), F, 8),
+      inconsistent_exact(q, F, 0.95),
+      lambda_support(f, q, mle, 8),
+      if (poisbinom_tails(q, F)[["upper"]] <= 0.025) c(NA, NA) else lambda_ci(f, q, 0.95))
+  }, numeric(8)))
+}
+# chance that the lower end is above, or the upper end below, the truth; an empty
+# interval counts as a miss on the low-R side
+misses <- function(lower, upper, truth, prob, tol = 1e-9) {
+  empty <- is.na(lower)
+  c(too_high = sum(prob[!empty & lower > truth + tol]),
+    too_low = sum(prob[!empty & upper < truth - tol]),
+    empty = sum(prob[empty]))
+}
+error_rates <- cached("grim_aggregation_error_rates.rds", {
+  do.call(rbind, lapply(names(q_n), function(n) {
+    do.call(rbind, lapply(ks, function(k) {
+      ci <- intervals(q_n[[n]], k)
+      F <- 0:k
+      one <- function(name, cols, truths, size, p) {
+        m <- t(vapply(truths, function(v) {
+          misses(ci[, cols[1]], ci[, cols[2]], v, dbinom(F, size(v), p(v)))
+        }, numeric(3)))
+        data.frame(n = as.integer(n), k = k, interval = name, truth = truths, m)
+      }
+      q1 <- q_n[[n]]
+      rbind(
+        one("R_support", 1:2, 0:k, function(v) v, function(v) q1),
+        one("R_ci", 3:4, 0:k, function(v) v, function(v) q1),
+        one("lambda_support", 5:6, lambdas, function(v) k, function(v) v * q1),
+        one("lambda_ci", 7:8, lambdas, function(v) k, function(v) v * q1)
+      )
+    }))
+  }))
+})
+error_rates$either <- with(error_rates, too_high + too_low + empty)
+worst <- aggregate(cbind(too_high, too_low, empty, either) ~ interval,
+                   data = error_rates, FUN = max)
+worst <- worst[match(c("R_ci", "lambda_ci", "R_support", "lambda_support"), worst$interval), ]
+percent <- function(x) sprintf("%.1f%%", 100 * x)
+kable(data.frame(worst$interval, lapply(worst[-1], percent)), row.names = FALSE,
+      col.names = c("Interval", "Lower end too high", "Upper end too low", "Empty",
+                    "Any miss"),
+      caption = "Highest chance of each error, over N = 20, 50 and 90, 1 to 60 means, and every true value. Each column has its own maximum.")
+```
+
+```{r}
+of <- function(name) error_rates[error_rates$interval == name, ]
+check(max(of("R_ci")$either) <= 0.05, "R_ci misses the true R at most 5% of the time")
+check(max(of("lambda_ci")$either) <= 0.05 + 1e-9,
+      "lambda_ci misses the true rate at most 5% of the time")
+```
+
+The two 95% intervals miss at most 5% of the time, as they should. Usually it is less
+often, because $F$ is a whole number.
+
+The 1/8 support intervals make no such promise, because they compare how well values
+fit. The table shows what the convention amounts to here. The upper end is too low up
+to `r percent(max(of("R_support")$too_low))` of the time for $R$ and
+`r percent(max(of("lambda_support")$too_low))` for $\lambda$. For a claim
+with a stated error rate, use `R_ci` and `lambda_ci`.
+
+The lower ends are too high less often. For $\lambda$ the highest figure comes from a
+single mean, and with two or more means it is at most
+`r percent(max(of("lambda_support")$too_high[of("lambda_support")$k > 1]))`. With a
+single mean the lower end of `lambda_support` is `r sprintf("%.3f", 1/8)`
+whenever that mean is GRIM-inconsistent, and it is too high up to
+`r percent(max(of("lambda_support")$too_high[of("lambda_support")$k == 1]))` of the
+time.
+
+The same calculation for $R$ with sample sizes that differ:
+
+```{r}
+mixed_n <- list(c(20, 20, 50, 90, 90, 90), c(12, 25, 33, 47, 60, 71, 88, 95),
+                rep(c(20, 90), 10))
+mixed_error <- vapply(mixed_n, function(n) {
+  q <- vapply(n, q_check, 0, m = 1, d = 2)
+  k <- length(q)
+  # P(F = j | R) from the cumulative tails, which Part 2 checks
+  cumulative <- vapply(0:k, function(F) inconsistent_tails(q, F)$lower, numeric(k + 1))
+  prob <- cumulative - cbind(0, cumulative[, -(k + 1)])
+  ci <- t(vapply(0:k, function(F) inconsistent_exact(q, F, 0.95), numeric(2)))
+  max(vapply(0:k, function(R) {
+    sum(misses(ci[, 1], ci[, 2], R, prob[R + 1, ]))
+  }, 0))
+}, 0)
+check(max(mixed_error) <= 0.05, "R_ci misses at most 5% of the time with mixed sample sizes")
+```
+
+`R_ci` misses at most `r percent(max(mixed_error))` of the time in these three sets.
+
+## When the model is rejected
+
+`model_rejected` should be 1 exactly when `R_ci` and `lambda_ci` are missing, for
+every result that could occur.
+
+```{r}
+rejection <- do.call(rbind, lapply(names(q_n), function(n) {
+  do.call(rbind, lapply(ks, function(k) {
+    ci <- intervals(q_n[[n]], k)
+    p_more <- pbinom(0:k - 1, k, q_n[[n]], lower.tail = FALSE)
+    data.frame(rejected = p_more <= 0.025, no_R = is.na(ci[, 3]))
+  }))
+}))
+check(all(rejection$rejected == rejection$no_R), "model_rejected exactly when R_ci is empty")
+# and as returned by the function itself: F of 10 means at N = 90
+reported <- lapply(0:10, function(F) {
+  x <- c(rep(3.15, F), rep(3.14, 10 - F))
+  s <- grim_aggregate(data.frame(x = x, n = 90), digits_x = 2, items_averaged = 1,
+                      quiet = TRUE)$summary
+  c(F = s$value[s$quantity == "F"],
+    rejected = s$value[s$quantity == "model_rejected"],
+    no_R = is.na(s$lower[s$quantity == "R_ci"]),
+    no_lambda = is.na(s$lower[s$quantity == "lambda_ci"]))
+})
+reported <- as.data.frame(do.call(rbind, reported))
+check(all(reported$F == 0:10) && all(reported$rejected == reported$no_R) &&
+        all(reported$rejected == reported$no_lambda) &&
+        all(reported$rejected == (pbinom(0:10 - 1, 10, 0.1, lower.tail = FALSE) <= 0.025)),
+      "grim_aggregate() reports rejection and missing intervals together")
+```
+
+The two agree in all `r nrow(rejection)` results.
+
+# Part 5: estimates from simulated articles
+
+This part runs the whole function on simulated means. Each article has 12 means, with
+$N$ from 12 to 90. Each is inconsistent with probability $\lambda$, and then uniform on
+the grid. The others are calculated from a whole-number sum.
+
+```{r}
+simulated <- cached("grim_aggregation_estimates.rds", {
+  set.seed(2)
+  n <- round(seq(12, 90, length.out = 12))
+  articles <- 400
+  do.call(rbind, lapply(c(0, 0.2, 0.5, 1), function(lambda) {
+    N <- rep(n, articles)
+    inconsistent <- runif(length(N)) < lambda
+    consistent_x <- roundwork::round_up(floor(N + runif(length(N)) * 4 * N) / N, 2)
+    x <- ifelse(inconsistent, sample(100:499, length(N), TRUE) / 100, consistent_x)
+    article <- rep(seq_len(articles), each = length(n))
+    out <- grim_aggregate_by(data.frame(article, x, n = N), by = "article",
+                             digits_x = 2, items_averaged = 1)
+    data.frame(lambda = lambda, F = out$F, O_E = out$O_E, lambda_mle = out$lambda_mle,
+               true_share = as.numeric(tapply(inconsistent, article, mean)))
+  }))
+})
+estimates <- do.call(rbind, lapply(split(simulated, simulated$lambda), function(d) {
+  data.frame(lambda = d$lambda[1], articles = nrow(d), O_E = mean(d$O_E),
+             se = sd(d$O_E) / sqrt(nrow(d)), lambda_mle = mean(d$lambda_mle))
+}))
+check(all(simulated$F[simulated$lambda == 0] == 0),
+      "No consistent mean is GRIM-inconsistent in simulated articles")
+check(all(abs(estimates$O_E - estimates$lambda) <= 3.5 * estimates$se),
+      "O/E averages to the true rate")
+kable(estimates, digits = 3, row.names = FALSE,
+      col.names = c("True rate", "Articles", "Mean O/E", "Standard error of that mean",
+                    "Mean best-fitting rate"))
+```
+
+$O/E$ averages to the true rate, within simulation error. The best-fitting rate stops
+at 1, so its average falls below the true rate when that rate is high.
+
+# Part 6: searching for a mis-reported N
+
+`grim_nearby_n()` lists the sample sizes within 10 of the reported one that make every
+mean possible. The simulation has ten means per article, reported with one $N$.
+
+- **Mis-reported N:** the means were calculated from an $N$ three lower than the reported one.
+- **Random means:** uniform on the grid, so no $N$ is the right one.
+
+```{r}
+nearby <- cached("grim_aggregation_nearby_n.rds", {
+  set.seed(3)
+  runs <- 300
+  one <- function(reported, kind) {
+    fits <- replicate(runs, {
+      true_n <- reported - 3
+      x <- if (kind == "Mis-reported N") {
+        roundwork::round_up(sample(true_n:(5 * true_n), 10, TRUE) / true_n, 2)
+      } else {
+        sample(100:499, 10, TRUE) / 100
+      }
+      res <- grim_nearby_n(data.frame(x = x, n = reported), digits_x = 2,
+                           items_averaged = 1)
+      # no GRIM inconsistency at the reported N: nothing to explain
+      if (nrow(res) == 0) return(c(NA, NA))
+      found <- res$fits[[1]]
+      c(true_n %in% found, length(found))
+    })
+    searched <- !is.na(fits[1, ])
+    data.frame(
+      reported, kind, runs, searched = sum(searched),
+      true_found = if (kind == "Mis-reported N") mean(fits[1, searched]) else NA,
+      only_one = mean(fits[2, searched] == 1),
+      any = mean(fits[2, searched] > 0)
+    )
+  }
+  do.call(rbind, Map(one, rep(c(30, 60, 90), each = 2),
+                     rep(c("Mis-reported N", "Random means"), 3)))
+})
+misreported <- nearby$kind == "Mis-reported N"
+check(all(nearby$true_found[misreported] == 1), "The true N is always among those that fit")
+check(nearby$only_one[misreported & nearby$reported == 30] > 0.95 &&
+        nearby$any[!misreported & nearby$reported == 30] < 0.05,
+      "Near N = 30, ten means usually single out the true N")
+share <- function(x) ifelse(is.na(x), "", sprintf("%.0f%%", 100 * x))
+kable(transform(nearby, true_found = share(true_found), only_one = share(only_one),
+                any = share(any)),
+      col.names = c("Reported N", "Means", "Articles", "With a GRIM inconsistency",
+                    "True N fits", "Exactly one N fits", "At least one N fits"),
+      caption = "Shares are of the articles with a GRIM inconsistency.")
+```
+
+Around $N = 30$ a fit is informative: it nearly always singles out the true $N$, and
+random means almost never have one. Around $N = 90$ almost any $N$ fits, so a fit says
+nothing. `expected_fits` in the function's output warns of this.
+
+# Summary
+
+```{r}
+summary_tbl <- data.frame(check = names(ok_tally), passed = unlist(ok_tally),
+                          row.names = NULL)
+kable(summary_tbl, caption = "All validation checks in this document.")
+stopifnot(all(summary_tbl$passed))
+```
+
+# Session info
+
+```{r}
+sessionInfo()
+```
