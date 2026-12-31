@@ -42,7 +42,7 @@ A ggplot object.
 }
 \description{
 The feasible SD band (floor to ceiling) against the mean, optionally with
-reported points coloured by consistency (green/red outlined dots).
+reported points coloured by consistency (blue/red outlined dots).
 }
 \details{
 \code{shade = "outside"} (default) shades the infeasible region and leaves the
