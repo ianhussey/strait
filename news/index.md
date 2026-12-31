@@ -1,5 +1,13 @@
 # Changelog
 
+## strait 0.8.2
+
+- The text under the app’s plot gives the right colour for a consistent
+  report (blue, not green), and says that shading marks what is possible
+  when the SD is standardised against the Popoviciu maximum.
+  [`?sd_bounds_plot`](https://ianhussey.github.io/strait/reference/sd_bounds_plot.md)
+  gives the right colours too.
+
 ## strait 0.8.1
 
 - The Shiny app is on the

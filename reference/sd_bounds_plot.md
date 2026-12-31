@@ -1,7 +1,7 @@
 # Plot SD bounds on the native scale
 
 The feasible SD band (floor to ceiling) against the mean, optionally
-with reported points coloured by consistency (green/red outlined dots).
+with reported points coloured by consistency (blue/red outlined dots).
 
 ## Usage
 
