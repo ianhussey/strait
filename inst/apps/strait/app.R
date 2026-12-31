@@ -13,21 +13,22 @@
 # Hussey, I. (2026). strait: Bounds checks for reported summary statistics.
 # https://doi.org/10.5281/zenodo.21439905
 #
-# Run with: strait::run_app(). Online: https://errors.shinyapps.io/brimmer/
-# Redeploy with rsconnect::deployApp("inst/apps/strait",
-#                                    appName = "brimmer").
+# Run with: strait::run_app(). Online: https://ianhussey.github.io/strait/app/,
+# built from this file by .github/build-app.R. An older address,
+# https://errors.shinyapps.io/brimmer/, is redeployed with
+# rsconnect::deployApp("inst/apps/strait", appName = "brimmer").
 
 library(shiny)
 library(bslib)
 library(ggplot2)
 library(strait)
 
-# The plots are drawn by sd_bounds_plot() and sd_bounds_pomp_plot(), which took
-# these names, and `reports` in place of `points`, in 0.5.0. An older install
-# fails on the first plot, so refuse to start rather than deploy a broken app.
-if (utils::packageVersion("strait") < "0.5.0") {
+# The app uses the argument names of 0.6.0 and brimmer_batch(), named so in
+# 0.6.2. An older install fails on the first check, so refuse to start rather
+# than deploy a broken app.
+if (utils::packageVersion("strait") < "0.6.2") {
   stop(
-    "This app needs strait >= 0.5.0 (installed: ",
+    "This app needs strait >= 0.6.2 (installed: ",
     utils::packageVersion("strait"),
     "). Update with remotes::install_github('ianhussey/strait').",
     call. = FALSE
@@ -42,6 +43,15 @@ strait_citation <- paste0(
   "[Computer software] https://github.com/ianhussey/strait ",
   "doi:10.5281/zenodo.21439905"
 )
+
+# On the website, R runs in the browser. Chrome cancels a download from a link
+# that has the attribute `download`, because it does not ask the service worker
+# that has the file. Browsers save the file without the attribute too.
+downloadButton <- function(...) {
+  button <- shiny::downloadButton(...)
+  button$attribs$download <- NULL
+  button
+}
 
 # ---- presentation -----------------------------------------------------------
 
@@ -749,7 +759,7 @@ server <- function(input, output, session) {
       ))
     }
 
-    if (granularity %in% c("integer", "quasiinteger")) {
+    if (Z %in% c("integer", "quasiinteger")) {
       lims <- c(num$l, num$u, a, b)
       validate(need(
         all(abs(lims - round(lims)) < 1e-9),
@@ -774,13 +784,13 @@ server <- function(input, output, session) {
   # the constraint arguments shared by every strait entry point below
   constraints <- function(p) {
     x <- list(
-      l = p$l, u = p$u, n = p$n,
+      scale_min = p$l, scale_max = p$u, n = p$n,
       digits_mean = p$digits_mean, digits_sd = p$digits_sd,
       rounding = p$rounding, granularity = p$granularity, scoring = p$scoring, n_items = p$k
     )
     if (p$use_ab) {
-      x$a <- p$a
-      x$b <- p$b
+      x$observed_min <- p$a
+      x$observed_max <- p$b
     }
     if (!is.null(p$alpha)) {
       x$alpha <- p$alpha
@@ -1066,11 +1076,11 @@ server <- function(input, output, session) {
       return(alpha_note)
     }
     cert <- certificate()
-    if (!is.null(cert$error)) {
+    if (!is.null(cert[["error"]])) {
       return(div(class = "strait-banner strait-warn", div(
         class = "strait-verdict",
         "CERTIFICATION FAILED"
-      ), div(class = "strait-gloss", cert$error)))
+      ), div(class = "strait-gloss", cert[["error"]])))
     }
     possible <- isTRUE(cert$consistent[1])
     tagList(

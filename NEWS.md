@@ -1,3 +1,11 @@
+# strait 0.8.1
+
+* The Shiny app is on the [website](https://ianhussey.github.io/strait/app/),
+  where it runs entirely in the browser, so the values entered never leave the
+  user's computer. The README, the website's menu bar and `?run_app` link to it.
+* The app shows results again. It stopped with "object 'granularity' not found"
+  for every report, because it had not followed the argument names of 0.6.0.
+
 # strait 0.8.0
 
 ## Breaking changes

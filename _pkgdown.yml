@@ -10,7 +10,7 @@ navbar:
   components:
     app:
       text: Shiny app
-      href: https://errors.shinyapps.io/brimmer/
+      href: https://ianhussey.github.io/strait/app/
 
 articles:
   - title: Checking reports
