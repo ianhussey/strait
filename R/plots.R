@@ -30,7 +30,7 @@ bounds_point_layer <- function(reports, xvar, yvar) {
 #' Plot SD bounds on the native scale
 #'
 #' The feasible SD band (floor to ceiling) against the mean, optionally with
-#' reported points coloured by consistency (green/red outlined dots).
+#' reported points coloured by consistency (blue/red outlined dots).
 #'
 #' `shade = "outside"` (default) shades the infeasible region and leaves the
 #' feasible one clear, matching [sd_bounds_pomp_plot()] with

@@ -906,10 +906,20 @@ server <- function(input, output, session) {
     p <- params()
     r <- report()
     cur <- curve()
+    # sd_bounds_pomp_plot(reference = "parity") fills the feasible band; the
+    # other two plots shade what is outside it
+    parity <- !identical(p$units, "native") && identical(p$reference, "parity")
     base <- paste(
-      "Shading marks what is ruled out, so the clear region is what the",
-      "constraints allow. The point is the reported (mean, SD), green if the",
-      "bounds admit it and red if not."
+      if (parity) {
+        "Shading marks what the constraints allow."
+      } else {
+        paste(
+          "Shading marks what is ruled out, so the clear region is what the",
+          "constraints allow."
+        )
+      },
+      "The point is the reported (mean, SD), blue if it passes every test",
+      "applied and red if not."
     )
     extra <- if (identical(p$units, "native")) {
       NULL
