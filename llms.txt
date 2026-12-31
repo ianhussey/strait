@@ -284,9 +284,10 @@ a missing verdict.
 ## Shiny app
 
 A point-and-click app checks one reported mean, SD and sample size, with
-the bounds, verdicts and plots. Use it online at
-<https://errors.shinyapps.io/brimmer/>, or run it on your own computer
-with
+the bounds, verdicts and plots. [Open the
+app](https://ianhussey.github.io/strait/app/): it runs entirely in your
+browser, so you do not need R and the numbers you enter stay on your
+computer. Or run it on your own computer with
 [`run_app()`](https://ianhussey.github.io/strait/reference/run_app.md)
 (it needs the suggested packages ‘shiny’ and ‘bslib’).
 
