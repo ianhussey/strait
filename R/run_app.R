@@ -4,8 +4,9 @@
 #' mean, SD and sample size on a bounded scale, and the app checks them
 #' against the smallest and largest SDs the scale allows, with the verdicts,
 #' the bounds and the plots from [brimmer()], [sd_bounds_plot()] and
-#' [sd_bounds_pomp_plot()], in the measure's own units or in POMP units. An
-#' online version is at \url{https://errors.shinyapps.io/brimmer/}.
+#' [sd_bounds_pomp_plot()], in the measure's own units or in POMP units. The
+#' same app is at \url{https://ianhussey.github.io/strait/app/}, where it runs in
+#' your browser and does not need R.
 #'
 #' The app needs the 'shiny' and 'bslib' packages, which strait only
 #' suggests. `run_app()` asks to install them if they are missing.
